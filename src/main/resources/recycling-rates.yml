@@ -1,0 +1,82 @@
+# Guild gear recycling at every hall. Restart Paper after editing this file.
+# The first button press quotes all guaranteed items. The second press, within
+# 15 seconds, confirms the exchange and rolls for surprise items. A confirmed
+# payout keeps its saved items and claim deadline through later rate changes.
+
+# Guaranteed base payment for one piece of each issued rarity. List at least
+# one Minecraft item and a positive whole quantity per tier. Multiple entries
+# pay together. For example, rare: {EMERALD: 1, IRON_INGOT: 4} pays both items.
+tiers:
+  common:
+    GOLD_NUGGET: 2
+  uncommon:
+    GOLD_NUGGET: 6
+  rare:
+    EMERALD: 1
+  epic:
+    DIAMOND: 1
+
+gear:
+  # Added once per piece on top of its rarity payment. Use an equipment family
+  # such as iron (IRON_SWORD, IRON_BOOTS, etc.) or an exact name like BOW.
+  # Each piece can match one entry. Use {} to turn off material payments.
+  materials:
+    leather: {GOLD_NUGGET: 1}
+    iron: {GOLD_NUGGET: 2}
+    diamond: {GOLD_NUGGET: 4}
+    netherite: {GOLD_NUGGET: 6}
+  # An epic netherite piece also earns these items. Use {} to disable.
+  epic-netherite:
+    NETHERITE_SCRAP: 1
+
+# Guaranteed enchantment payments. Both apply to each piece before the quote.
+# Efficiency III + Unbreaking II counts as 2 distinct enchantments and 5 total
+# levels (3 + 2). At the defaults below, they add 2 x 1 + 5 x 2 = 12 nuggets.
+# Gear records up to 12 of each at issue. Gear marked through RC12 recorded only
+# total levels, so a positive total earns one distinct-enchantment payment.
+enchantments:
+  # Count each different enchantment once. Efficiency III counts as one.
+  # RC13 called these settings gear.per-enchantment and gear.max-enchantments.
+  distinct:
+    # Items per different enchantment. Use {} for no payment from this rule.
+    payout: {GOLD_NUGGET: 1}
+    # Maximum different enchantments paid per piece, 0-12. Zero disables this rule.
+    cap: 12
+  # Sum all original levels. Efficiency III contributes three to this sum.
+  # RC13 called these bonuses.per-enchantment-level and bonuses.max-enchantment-levels.
+  total-levels:
+    # Items per level in the sum. Use {} for no payment from this rule.
+    payout: {GOLD_NUGGET: 2}
+    # Maximum levels paid per piece, 0-12. The two caps apply independently.
+    # With this cap set to 3, the example above adds 2 x 1 + 3 x 2 = 8 nuggets.
+    cap: 12
+
+# Surprise items are added to the guaranteed payment after confirmation.
+bonus-loot:
+  # Set false to turn off all surprise items while keeping guaranteed prices.
+  enabled: true
+  # PER_PIECE rolls each listed drop for every piece. With the same rates and
+  # reputation, splitting a tray into separate exchanges gives the same result.
+  # PER_EXCHANGE rolls each listed drop once for the entire confirmed tray.
+  roll-mode: PER_PIECE
+  # At confirmation the hunter's personal guild reputation selects the highest
+  # qualifying min-reputation. Give each table a unique minimum and list all
+  # drops for that bracket. Below the first minimum, only the guaranteed items pay.
+  # Each drop rolls independently. Chance is a percentage from 0 to 100 (e.g.
+  # 4.5 means 4.5%). A win pays a whole quantity from min through max, inclusive.
+  # Use min: 1 and max: 1 for a single item. Use tables: {} for no bonus tables.
+  tables:
+    newcomer:
+      min-reputation: 0
+      drops:
+        COPPER_INGOT: {chance: 8, min: 1, max: 2}
+    guild-laureate:
+      min-reputation: 1000
+      drops:
+        COPPER_INGOT: {chance: 12, min: 1, max: 3}
+        EMERALD: {chance: 4, min: 1, max: 1}
+    master-tracker:
+      min-reputation: 10500
+      drops:
+        EMERALD: {chance: 8, min: 1, max: 2}
+        DIAMOND: {chance: 1, min: 1, max: 1}

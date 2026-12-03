@@ -1,0 +1,1408 @@
+# Mark & Mantle bounty catalogue. Each top-level key is a permanent contract ID.
+# rank: D, C, B, A or S (or a list of ranks). Add, edit or remove entries freely;
+# keep at least one entry per rank. Restart the server to load changes.
+# Combat values are HP; 2 HP = 1 heart. Omitted combat values inherit rank defaults.
+# Gear uses vanilla item names and enchantment IDs. Rewards use MATERIAL amount.
+snow-prowler:
+  rank: D
+  name: The Snow Prowler
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+frozen-runner:
+  rank: D
+  name: The Frozen Runner
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+snowdrift-sneak:
+  rank: D
+  name: The Snowdrift Sneak
+  mob: ZOMBIE
+  combat:
+    health: 24
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+rimefoot-thief:
+  rank: D
+  name: The Rimefoot Thief
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+coldtrail-lookout:
+  rank: D
+  name: The Coldtrail Lookout
+  mob: STRAY
+  combat:
+    health: 28
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+icicle-runner:
+  rank: D
+  name: The Icicle Runner
+  mob: ZOMBIE
+  combat:
+    health: 30
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+pale-pine-scout:
+  rank: D
+  name: The Pale Pine Scout
+  mob: STRAY
+  combat:
+    health: 25
+    attack-damage: 3
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+frozen-pass-lurker:
+  rank: D
+  name: The Frozen Pass Lurker
+  mob: ZOMBIE
+  combat:
+    health: 27
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+frosted-ford-pilferer:
+  rank: D
+  name: The Frosted Ford Pilferer
+  mob: ZOMBIE
+  combat:
+    health: 29
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+sleet-cloak-deserter:
+  rank: D
+  name: The Sleet Cloak Deserter
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+frost-archer:
+  rank: C
+  name: The Frost Archer
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+whiteout-scout:
+  rank: C
+  name: The Whiteout Scout
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+glacier-bow:
+  rank: C
+  name: The Glacier Bow
+  mob: STRAY
+  combat:
+    health: 32
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+hailstone-sentry:
+  rank: C
+  name: The Hailstone Sentry
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+northwind-fugitive:
+  rank: C
+  name: The Northwind Fugitive
+  mob: ZOMBIE
+  combat:
+    health: 36
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+white-pine-archer:
+  rank: C
+  name: The White Pine Archer
+  mob: STRAY
+  combat:
+    health: 38
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+rimeveil-scout:
+  rank: C
+  name: The Rimeveil Scout
+  mob: STRAY
+  combat:
+    health: 33
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+coldwatch-raider:
+  rank: C
+  name: The Coldwatch Raider
+  mob: ZOMBIE
+  combat:
+    health: 35
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+snowcrest-marksman:
+  rank: C
+  name: The Snowcrest Marksman
+  mob: STRAY
+  combat:
+    health: 37
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+icefall-skirmisher:
+  rank: C
+  name: The Icefall Skirmisher
+  mob: ZOMBIE
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+rime-sentinel:
+  rank: B
+  name: The Rime Sentinel
+  mob: STRAY
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+iron-roamer:
+  rank: B
+  name: The Iron Roamer
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+frostiron-reaver:
+  rank: B
+  name: The Frostiron Reaver
+  mob: ZOMBIE
+  combat:
+    health: 46
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+icebridge-enforcer:
+  rank: B
+  name: The Icebridge Enforcer
+  mob: VINDICATOR
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+avalanche-hunter:
+  rank: B
+  name: The Avalanche Hunter
+  mob: STRAY
+  combat:
+    health: 50
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+whitepeak-duelist:
+  rank: B
+  name: The Whitepeak Duelist
+  mob: VINDICATOR
+  combat:
+    health: 52
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+permafrost-sentinel:
+  rank: B
+  name: The Permafrost Sentinel
+  mob: STRAY
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+shiversteel-renegade:
+  rank: B
+  name: The Shiversteel Renegade
+  mob: ZOMBIE
+  combat:
+    health: 49
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+north-pass-marauder:
+  rank: B
+  name: The North Pass Marauder
+  mob: VINDICATOR
+  combat:
+    health: 51
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+hoarfrost-sharpshot:
+  rank: B
+  name: The Hoarfrost Sharpshot
+  mob: STRAY
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+icebound-captain:
+  rank: A
+  name: The Icebound Captain
+  mob: VINDICATOR
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+ravine-captain:
+  rank: A
+  name: The Ravine Captain
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+glacierhold-captain:
+  rank: A
+  name: The Glacierhold Captain
+  mob: VINDICATOR
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+winterpass-commander:
+  rank: A
+  name: The Winterpass Commander
+  mob: VINDICATOR
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+snowblind-huntmaster:
+  rank: A
+  name: The Snowblind Huntmaster
+  mob: STRAY
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+icewall-breaker:
+  rank: A
+  name: The Icewall Breaker
+  mob: ZOMBIE
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+boreal-castellan:
+  rank: A
+  name: The Boreal Castellan
+  mob: WITHER_SKELETON
+  combat:
+    health: 68
+    attack-damage: 7.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+frostgate-executioner:
+  rank: A
+  name: The Frostgate Executioner
+  mob: VINDICATOR
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+pale-banner-lieutenant:
+  rank: A
+  name: The Pale Banner Lieutenant
+  mob: STRAY
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+stormpeak-warden:
+  rank: A
+  name: The Stormpeak Warden
+  mob: ZOMBIE
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Look for signs of an encampment in
+    the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+winter-warden:
+  rank: S
+  name: The Winter Warden
+  mob: STRAY
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+hollow-king:
+  rank: S
+  name: The Hollow King
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+glacier-crown-sovereign:
+  rank: S
+  name: The Glacier Crown Sovereign
+  mob: STRAY
+  combat:
+    health: 88
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+frostveil-monarch:
+  rank: S
+  name: The Frostveil Monarch
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+black-ice-regent:
+  rank: S
+  name: The Black Ice Regent
+  mob: WITHER_SKELETON
+  combat:
+    health: 92
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+northern-oathbreaker:
+  rank: S
+  name: The Northern Oathbreaker
+  mob: VINDICATOR
+  combat:
+    health: 94
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+white-storm-tyrant:
+  rank: S
+  name: The White Storm Tyrant
+  mob: STRAY
+  combat:
+    health: 89
+    attack-damage: 9
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+frozen-throne-revenant:
+  rank: S
+  name: The Frozen Throne Revenant
+  mob: WITHER_SKELETON
+  combat:
+    health: 91
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+last-winter-champion:
+  rank: S
+  name: The Last Winter Champion
+  mob: ZOMBIE
+  combat:
+    health: 93
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+aurora-warlord:
+  rank: S
+  name: The Aurora Warlord
+  mob: VINDICATOR
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Northern scouts delivered this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2

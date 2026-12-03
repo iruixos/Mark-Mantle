@@ -1,0 +1,391 @@
+# Expanded encounter catalogue; added once to built-in profiles.
+frontier:
+  dev9-skirmishers:
+    rank: C
+    name: "Briarwood Skirmishers"
+    mob: PILLAGER
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 1.5
+    combat:
+      health: 30
+      attack-damage: 5
+      abilities: [SPLASH_POTION]
+      ability-cooldown-seconds: 16
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 16
+          attack-damage: 4
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 16
+          ranged-damage: 4
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev9-elite-guard:
+    rank: B
+    name: "The Timberguard"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2
+    combat:
+      health: 48
+      attack-damage: 7
+      abilities: [CHARGE, SHIELD]
+      ability-cooldown-seconds: 14
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 22
+          ranged-damage: 5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 24
+      - GOLD_INGOT 16
+  dev9-banner-company:
+    rank: A
+    name: "The Broken Crown"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2.5
+    combat:
+      health: 69
+      attack-damage: 9
+      abilities: [GROUND_SLAM, REINFORCEMENTS]
+      ability-cooldown-seconds: 12
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 2
+        combat:
+          health: 34
+          attack-damage: 7.5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 2
+        combat:
+          health: 30
+          ranged-damage: 6.5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 40
+      - DIAMOND 5
+  dev9-elite-host:
+    rank: S
+    name: "The Warden's Host"
+    mob: WITHER_SKELETON
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 3
+    combat:
+      health: 100
+      attack-damage: 12
+      abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
+      ability-cooldown-seconds: 12
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+          enchantments:
+            sharpness: 2
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 3
+        combat:
+          health: 45
+          attack-damage: 8
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 2
+        combat:
+          health: 36
+          ranged-damage: 8
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 56
+      - DIAMOND 10
+badlands:
+  dev9-skirmishers:
+    rank: C
+    name: "Dustroad Skirmishers"
+    mob: PILLAGER
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 1.5
+    combat:
+      health: 30
+      attack-damage: 5
+      abilities: [SPLASH_POTION]
+      ability-cooldown-seconds: 16
+    companions:
+      melee:
+        name: Elite Guard
+        mob: HUSK
+        count: 1
+        combat:
+          health: 16
+          attack-damage: 4
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 16
+          ranged-damage: 4
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev9-elite-guard:
+    rank: B
+    name: "The Suncleft Guard"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2
+    combat:
+      health: 48
+      attack-damage: 7
+      abilities: [CHARGE, SHIELD]
+      ability-cooldown-seconds: 14
+    companions:
+      melee:
+        name: Elite Guard
+        mob: HUSK
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 22
+          ranged-damage: 5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 24
+      - GOLD_INGOT 16
+  dev9-banner-company:
+    rank: A
+    name: "The Crimson Banner"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2.5
+    combat:
+      health: 69
+      attack-damage: 9
+      abilities: [GROUND_SLAM, REINFORCEMENTS]
+      ability-cooldown-seconds: 12
+    companions:
+      melee:
+        name: Elite Guard
+        mob: HUSK
+        count: 2
+        combat:
+          health: 34
+          attack-damage: 7.5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 2
+        combat:
+          health: 30
+          ranged-damage: 6.5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 40
+      - DIAMOND 5
+  dev9-elite-host:
+    rank: S
+    name: "The Cinder King's Host"
+    mob: HUSK
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 3
+    combat:
+      health: 100
+      attack-damage: 12
+      abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
+      ability-cooldown-seconds: 12
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+          enchantments:
+            sharpness: 2
+    companions:
+      melee:
+        name: Elite Guard
+        mob: HUSK
+        count: 3
+        combat:
+          health: 45
+          attack-damage: 8
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 2
+        combat:
+          health: 36
+          ranged-damage: 8
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 56
+      - DIAMOND 10
+frost:
+  dev9-skirmishers:
+    rank: C
+    name: "Snowdrift Skirmishers"
+    mob: PILLAGER
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 1.5
+    combat:
+      health: 30
+      attack-damage: 5
+      abilities: [SPLASH_POTION]
+      ability-cooldown-seconds: 16
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 16
+          attack-damage: 4
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: STRAY
+        count: 1
+        combat:
+          health: 16
+          ranged-damage: 4
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev9-elite-guard:
+    rank: B
+    name: "The Rimeguard"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2
+    combat:
+      health: 48
+      attack-damage: 7
+      abilities: [CHARGE, SHIELD]
+      ability-cooldown-seconds: 14
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: STRAY
+        count: 1
+        combat:
+          health: 22
+          ranged-damage: 5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 24
+      - GOLD_INGOT 16
+  dev9-banner-company:
+    rank: A
+    name: "The Winter Banner"
+    mob: VINDICATOR
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 2.5
+    combat:
+      health: 69
+      attack-damage: 9
+      abilities: [GROUND_SLAM, REINFORCEMENTS]
+      ability-cooldown-seconds: 12
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 2
+        combat:
+          health: 34
+          attack-damage: 7.5
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: STRAY
+        count: 2
+        combat:
+          health: 30
+          ranged-damage: 6.5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 40
+      - DIAMOND 5
+  dev9-elite-host:
+    rank: S
+    name: "The Glacier Host"
+    mob: WITHER_SKELETON
+    clue: Defeat the leader and all marked companions in the search area.
+    xp-multiplier: 3
+    combat:
+      health: 100
+      attack-damage: 12
+      abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
+      ability-cooldown-seconds: 12
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+          enchantments:
+            sharpness: 2
+    companions:
+      melee:
+        name: Elite Guard
+        mob: ZOMBIE
+        count: 3
+        combat:
+          health: 45
+          attack-damage: 8
+          heavy-attack-damage: 0
+      ranged:
+        name: Veteran Marksman
+        mob: STRAY
+        count: 2
+        combat:
+          health: 36
+          ranged-damage: 8
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 56
+      - DIAMOND 10

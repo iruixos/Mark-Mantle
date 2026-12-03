@@ -1,0 +1,90 @@
+# Rank access and reputation are independent. Existing players start at D;
+# earlier completions cannot be reconstructed from the old bounty state.
+# Back up guild-progress/ (one journal per player), guild-state.yml, delivery records
+# and player data together. guild-progress.yml is kept as the original migration backup.
+enabled: true
+starting-rank: D
+requirement-mode: ALL
+promotions:
+  C: {required-rank: D, completed-bounties: 5, defeated-targets: 5}
+  B: {required-rank: C, completed-bounties: 10, defeated-targets: 15}
+  A: {required-rank: B, completed-bounties: 15, defeated-targets: 25}
+  S: {required-rank: A, completed-bounties: 20, defeated-targets: 40}
+effects:
+  title: true
+  particles: true
+  sound: true
+reputation:
+  by-rank: {D: 5, C: 10, B: 20, A: 50, S: 100}
+  multi-target-multiplier: 1.5
+  paperwork-return-bonus: 2
+paperwork:
+  default: KEEP
+# Managed once on upgrade. Keep this number when editing your track.
+milestone-track-version: 2
+milestones:
+  # A reward requires both the listed reputation and the earned rank (D when omitted).
+  # Write each item as 'MATERIAL amount enchantment=level ...'. Enchantments are optional.
+  # Keep milestone IDs stable. Player claim receipts use these IDs.
+  first-steps: {reputation: 25, name: First Steps, items: ['EMERALD 3'], xp: 50}
+  trailhand: {reputation: 60, name: Trailhand, items: ['ARROW 16', 'COOKED_BEEF 4'], xp: 65}
+  seasoned: {reputation: 100, name: Seasoned Adventurer, items: ['EMERALD 8'], xp: 150}
+  wayfarer: {reputation: 175, name: Wayfarer, items: ['IRON_HELMET 1 projectile_protection=2'], xp: 110}
+  veteran: {reputation: 250, name: Veteran Hunter, items: ['DIAMOND 2'], xp: 300}
+  outrider: {reputation: 375, name: Outrider, items: ['BOW 1 power=2', 'ARROW 16'], xp: 175}
+  champion: {reputation: 500, name: Guild Champion, items: ['DIAMOND 4', 'DIAMOND_SWORD 1 sharpness=2 unbreaking=1'], xp: 500}
+  pathfinder: {reputation: 750, name: Pathfinder, items: ['IRON_BOOTS 1 feather_falling=2 unbreaking=2'], xp: 250}
+  # RC7 used this ID for the 1,000-reputation ingot. Existing claims still use it.
+  legendary: {reputation: 1000, name: Guild Laureate, items: ['NETHERITE_INGOT 1'], xp: 1000}
+  trail-warden: {reputation: 1500, required-rank: C, name: Trail Warden, items: ['DIAMOND_AXE 1 efficiency=2'], xp: 300}
+  watch-captain: {reputation: 2100, required-rank: B, name: Watch Captain, items: ['CROSSBOW 1 quick_charge=2 unbreaking=1'], xp: 340}
+  ironwarden: {reputation: 3000, required-rank: B, name: Ironwarden, items: ['IRON_CHESTPLATE 1 protection=3 unbreaking=2'], xp: 380}
+  deep-delver: {reputation: 4000, required-rank: B, name: Deep Delver, items: ['DIAMOND_PICKAXE 1 efficiency=3 unbreaking=2'], xp: 420}
+  eagle-eye: {reputation: 5250, required-rank: A, name: Eagle Eye, items: ['BOW 1 power=3 punch=1'], xp: 460}
+  shieldbearer: {reputation: 6750, required-rank: A, name: Shieldbearer, items: ['SHIELD 1 unbreaking=3'], xp: 500}
+  night-warden: {reputation: 8500, required-rank: A, name: Night Warden, items: ['DIAMOND_HELMET 1 protection=3 respiration=2'], xp: 550}
+  master-tracker: {reputation: 10500, required-rank: A, name: Master Tracker, items: ['DIAMOND_BOOTS 1 feather_falling=3 unbreaking=2'], xp: 600}
+  rift-sentinel: {reputation: 13000, required-rank: A, name: Rift Sentinel, items: ['DIAMOND_AXE 1 sharpness=4 unbreaking=2'], xp: 650}
+  guild-marshal: {reputation: 15500, required-rank: S, name: Guild Marshal, items: ['DIAMOND_LEGGINGS 1 protection=3 unbreaking=3'], xp: 700}
+  forgekeeper: {reputation: 18000, required-rank: S, name: Forgekeeper, items: ['NETHERITE_UPGRADE_SMITHING_TEMPLATE 1'], xp: 750}
+  stormshot: {reputation: 21500, required-rank: S, name: Stormshot, items: ['CROSSBOW 1 quick_charge=3 piercing=3'], xp: 850}
+  citadel-warden: {reputation: 25500, required-rank: S, name: Citadel Warden, items: ['DIAMOND_CHESTPLATE 1 protection=4 unbreaking=3'], xp: 950}
+  master-at-arms: {reputation: 30000, required-rank: S, name: Master-at-Arms, items: ['BOW 1 power=4 flame=1 unbreaking=3'], xp: 1050}
+  guild-paragon: {reputation: 35000, required-rank: S, name: Guild Paragon, items: ['DIAMOND_BOOTS 1 feather_falling=4 depth_strider=3 unbreaking=3'], xp: 1200}
+  legendary-hunter: {reputation: 40000, required-rank: S, name: Legendary Hunter, items: ['DIAMOND_SWORD 1 sharpness=5 looting=3 unbreaking=3'], xp: 1600}
+titles:
+  enabled: true
+  display-distance: 32
+  entries:
+    # A milestone title is available as soon as its requirements are met.
+    adventurer: {name: Adventurer, rarity: COMMON, reputation: 0}
+    novice-hunter: {name: Novice Hunter, rarity: COMMON, milestone: first-steps}
+    trailhand: {name: Trailhand, rarity: COMMON, milestone: trailhand}
+    vanguard: {name: Vanguard, rarity: UNCOMMON, milestone: seasoned}
+    wayfarer: {name: Wayfarer, rarity: COMMON, milestone: wayfarer}
+    veteran-hunter: {name: Veteran Hunter, rarity: UNCOMMON, milestone: veteran}
+    outrider: {name: Outrider, rarity: UNCOMMON, milestone: outrider}
+    champion: {name: Guild Champion, rarity: RARE, milestone: champion}
+    pathfinder: {name: Pathfinder, rarity: UNCOMMON, milestone: pathfinder}
+    guild-laureate: {name: Guild Laureate, rarity: RARE, milestone: legendary}
+    trail-warden: {name: Trail Warden, rarity: UNCOMMON, milestone: trail-warden}
+    watch-captain: {name: Watch Captain, rarity: RARE, milestone: watch-captain}
+    ironwarden: {name: Ironwarden, rarity: RARE, milestone: ironwarden}
+    deep-delver: {name: Deep Delver, rarity: RARE, milestone: deep-delver}
+    eagle-eye: {name: Eagle Eye, rarity: RARE, milestone: eagle-eye}
+    shieldbearer: {name: Shieldbearer, rarity: RARE, milestone: shieldbearer}
+    night-warden: {name: Night Warden, rarity: RARE, milestone: night-warden}
+    master-tracker: {name: Master Tracker, rarity: RARE, milestone: master-tracker}
+    rift-sentinel: {name: Rift Sentinel, rarity: RARE, milestone: rift-sentinel}
+    guild-marshal: {name: Guild Marshal, rarity: EPIC, milestone: guild-marshal}
+    forgekeeper: {name: Forgekeeper, rarity: EPIC, milestone: forgekeeper}
+    stormshot: {name: Stormshot, rarity: EPIC, milestone: stormshot}
+    citadel-warden: {name: Citadel Warden, rarity: EPIC, milestone: citadel-warden}
+    master-at-arms: {name: Master-at-Arms, rarity: EPIC, milestone: master-at-arms}
+    guild-paragon: {name: Guild Paragon, rarity: EPIC, milestone: guild-paragon}
+    legendary: {name: Legendary Hunter, rarity: EPIC, milestone: legendary-hunter}
+    frontier-scout: {name: Frontier Scout, rarity: COMMON, profile: frontier, unique-contracts: 10}
+    frostwalker: {name: Frostwalker, rarity: UNCOMMON, profile: frost, complete-profile: true}
+    dune-slayer: {name: Dune Slayer, rarity: UNCOMMON, profile: badlands, complete-profile: true}
+    packbreaker: {name: Packbreaker, rarity: RARE, multi-target-completions: 50}
+    guild-master: {name: Guild Master, rarity: EPIC, complete-all-profiles: true}

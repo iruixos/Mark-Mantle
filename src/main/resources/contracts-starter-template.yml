@@ -1,0 +1,1404 @@
+# Mark & Mantle bounty catalogue. Each top-level key is a permanent contract ID.
+# rank: D, C, B, A or S (or a list of ranks). Add, edit or remove entries freely;
+# keep at least one entry per rank. Restart the server to load changes.
+# Combat values are HP; 2 HP = 1 heart. Omitted combat values inherit rank defaults.
+# Gear uses vanilla item names and enchantment IDs. Rewards use MATERIAL amount.
+wayward-scout:
+  rank: D
+  name: The Wayward Scout
+  mob: ZOMBIE
+  combat:
+    health: 24
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+lost-patrolman:
+  rank: D
+  name: The Lost Patrolman
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+wandering-cutpurse:
+  rank: D
+  name: The Wandering Cutpurse
+  mob: ZOMBIE
+  combat:
+    health: 28
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+quiet-lookout:
+  rank: D
+  name: The Quiet Lookout
+  mob: SKELETON
+  combat:
+    health: 30
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+tattered-deserter:
+  rank: D
+  name: The Tattered Deserter
+  mob: ZOMBIE
+  combat:
+    health: 25
+    attack-damage: 3
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+roadside-sneak:
+  rank: D
+  name: The Roadside Sneak
+  mob: ZOMBIE
+  combat:
+    health: 27
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+rogue-forager:
+  rank: D
+  name: The Rogue Forager
+  mob: HUSK
+  combat:
+    health: 29
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+broken-arrow:
+  rank: D
+  name: The Broken Arrow
+  mob: SKELETON
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+stray-vagabond:
+  rank: D
+  name: The Stray Vagabond
+  mob: ZOMBIE
+  combat:
+    health: 28
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+dusty-runner:
+  rank: D
+  name: The Dusty Runner
+  mob: HUSK
+  combat:
+    health: 24
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area. The target is a lone
+    opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+rogue-bowman:
+  rank: C
+  name: The Rogue Bowman
+  mob: SKELETON
+  combat:
+    health: 32
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+wandering-sentry:
+  rank: C
+  name: The Wandering Sentry
+  mob: ZOMBIE
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+greycloak-outlaw:
+  rank: C
+  name: The Greycloak Outlaw
+  mob: HUSK
+  combat:
+    health: 36
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+distant-marksman:
+  rank: C
+  name: The Distant Marksman
+  mob: SKELETON
+  combat:
+    health: 38
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+old-guard-deserter:
+  rank: C
+  name: The Old Guard Deserter
+  mob: ZOMBIE
+  combat:
+    health: 33
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+tarnished-scout:
+  rank: C
+  name: The Tarnished Scout
+  mob: STRAY
+  combat:
+    health: 35
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+broken-bow:
+  rank: C
+  name: The Broken Bow
+  mob: SKELETON
+  combat:
+    health: 37
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+lost-watchman:
+  rank: C
+  name: The Lost Watchman
+  mob: HUSK
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+pale-archer:
+  rank: C
+  name: The Pale Archer
+  mob: STRAY
+  combat:
+    health: 36
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+trailside-raider:
+  rank: C
+  name: The Trailside Raider
+  mob: ZOMBIE
+  combat:
+    health: 32
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
+    ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+rogue-enforcer:
+  rank: B
+  name: The Rogue Enforcer
+  mob: VINDICATOR
+  combat:
+    health: 46
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+wandering-reaver:
+  rank: B
+  name: The Wandering Reaver
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+fallen-guard:
+  rank: B
+  name: The Fallen Guard
+  mob: ZOMBIE
+  combat:
+    health: 50
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+tarnished-duelist:
+  rank: B
+  name: The Tarnished Duelist
+  mob: VINDICATOR
+  combat:
+    health: 52
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+worn-sentinel:
+  rank: B
+  name: The Worn Sentinel
+  mob: STRAY
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+broken-shield:
+  rank: B
+  name: The Broken Shield
+  mob: ZOMBIE
+  combat:
+    health: 49
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+lone-sharpshooter:
+  rank: B
+  name: The Lone Sharpshooter
+  mob: SKELETON
+  combat:
+    health: 51
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+grey-iron-raider:
+  rank: B
+  name: The Grey Iron Raider
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+oathless-sentry:
+  rank: B
+  name: The Oathless Sentry
+  mob: VINDICATOR
+  combat:
+    health: 50
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+ironcloak-hunter:
+  rank: B
+  name: The Ironcloak Hunter
+  mob: SKELETON
+  combat:
+    health: 46
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+lost-company-captain:
+  rank: A
+  name: The Lost Company Captain
+  mob: VINDICATOR
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+wandering-commander:
+  rank: A
+  name: The Wandering Commander
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+rogue-huntmaster:
+  rank: A
+  name: The Rogue Huntmaster
+  mob: SKELETON
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+broken-standard:
+  rank: A
+  name: The Broken Standard
+  mob: VINDICATOR
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+forsaken-lieutenant:
+  rank: A
+  name: The Forsaken Lieutenant
+  mob: ZOMBIE
+  combat:
+    health: 68
+    attack-damage: 7.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+tarnished-castellan:
+  rank: A
+  name: The Tarnished Castellan
+  mob: WITHER_SKELETON
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+greycloak-warden:
+  rank: A
+  name: The Greycloak Warden
+  mob: STRAY
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+fallen-executioner:
+  rank: A
+  name: The Fallen Executioner
+  mob: VINDICATOR
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+last-patrol-chief:
+  rank: A
+  name: The Last Patrol Chief
+  mob: ZOMBIE
+  combat:
+    health: 71
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+exiled-sentinel:
+  rank: A
+  name: The Exiled Sentinel
+  mob: HUSK
+  combat:
+    health: 67
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+forsaken-regent:
+  rank: S
+  name: The Forsaken Regent
+  mob: WITHER_SKELETON
+  combat:
+    health: 88
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+wandering-sovereign:
+  rank: S
+  name: The Wandering Sovereign
+  mob: VINDICATOR
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+fallen-monarch:
+  rank: S
+  name: The Fallen Monarch
+  mob: WITHER_SKELETON
+  combat:
+    health: 92
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+nameless-warden:
+  rank: S
+  name: The Nameless Warden
+  mob: STRAY
+  combat:
+    health: 94
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+oathless-marshal:
+  rank: S
+  name: The Oathless Marshal
+  mob: HUSK
+  combat:
+    health: 89
+    attack-damage: 9
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+broken-crown-champion:
+  rank: S
+  name: The Broken Crown Champion
+  mob: ZOMBIE
+  combat:
+    health: 91
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+exiled-tyrant:
+  rank: S
+  name: The Exiled Tyrant
+  mob: VINDICATOR
+  combat:
+    health: 93
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+twilight-revenant:
+  rank: S
+  name: The Twilight Revenant
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+last-banner-lord:
+  rank: S
+  name: The Last Banner Lord
+  mob: STRAY
+  combat:
+    health: 92
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+forgotten-conqueror:
+  rank: S
+  name: The Forgotten Conqueror
+  mob: HUSK
+  combat:
+    health: 88
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Guild scouts filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2

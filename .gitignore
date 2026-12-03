@@ -1,0 +1,4 @@
+/target/
+/MarkAndMantle-*-source.zip
+__pycache__/
+*.pyc

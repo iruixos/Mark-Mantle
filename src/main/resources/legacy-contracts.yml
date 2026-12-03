@@ -1,0 +1,418 @@
+# Bounty templates referenced from the hall profiles in config.yml.
+# Rank labels for assigned contracts follow the profiles and are refreshed on startup.
+# Combat overrides belong to this contract. Omitted health, damage and slots use defaults.
+# Damage is in health points (2 HP = 1 heart). attack-damage sets the base melee attribute.
+# Add ranged-damage to override projectile hit damage. Omit for vanilla projectile damage.
+# heavy-attack-damage applies to S-rank heavy strikes. Set it to 0 to disable the strike.
+# Use material: AIR to leave a slot empty. Use Minecraft enchantment IDs and vanilla levels.
+roadside-thief:
+  rank: D
+  name: The Roadside Thief
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+night-pilferer:
+  rank: D
+  name: The Night Pilferer
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+sand-scavenger:
+  rank: D
+  name: The Sand Scavenger
+  mob: HUSK
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+road-bandit:
+  rank: D
+  name: The Road Bandit
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+snow-prowler:
+  rank: D
+  name: The Snow Prowler
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+frozen-runner:
+  rank: D
+  name: The Frozen Runner
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: "Travel to the marked area and check open ground just beyond the larger obstacles."
+  rewards: ["IRON_INGOT 8", "EMERALD 4"]
+
+hollow-archer:
+  rank: C
+  name: The Hollow Archer
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+grave-sentry:
+  rank: C
+  name: The Grave Sentry
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+sunken-marksman:
+  rank: C
+  name: The Sunken Marksman
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+bone-scout:
+  rank: C
+  name: The Bone Scout
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+frost-archer:
+  rank: C
+  name: The Frost Archer
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+whiteout-scout:
+  rank: C
+  name: The Whiteout Scout
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: "Check the open ground near the outer edge of the marked area. Bring cover for ranged attacks."
+  rewards: ["EMERALD 8", "GOLD_INGOT 8"]
+
+dune-reaver:
+  rank: B
+  name: The Dune Reaver
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: "Search the marked area on foot. The target favours open ground with room to swing."
+  rewards: ["EMERALD 12", "DIAMOND 2"]
+
+iron-roamer:
+  rank: B
+  name: The Iron Roamer
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: "Search the marked area on foot. The target favours open ground with room to swing."
+  rewards: ["EMERALD 12", "DIAMOND 2"]
+
+mesa-enforcer:
+  rank: B
+  name: The Mesa Enforcer
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: "Search the marked area on foot. The target favours open ground with room to swing."
+  rewards: ["EMERALD 12", "DIAMOND 2"]
+
+rime-sentinel:
+  rank: B
+  name: The Rime Sentinel
+  mob: STRAY
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+      off-hand: {material: AIR}
+  clue: "Search the marked area on foot. The target favours open ground with room to swing."
+  rewards: ["EMERALD 12", "DIAMOND 2"]
+
+ravine-captain:
+  rank: A
+  name: The Ravine Captain
+  mob: VINDICATOR
+  combat:
+    health: 65
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: IRON_BOOTS}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: "Approach carefully. The target is known to call for help when wounded."
+  rewards: ["DIAMOND 5", "EMERALD 20"]
+
+watch-breaker:
+  rank: A
+  name: The Watch Breaker
+  mob: HUSK
+  combat:
+    health: 65
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: IRON_BOOTS}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: "Approach carefully. The target is known to call for help when wounded."
+  rewards: ["DIAMOND 5", "EMERALD 20"]
+
+canyon-captain:
+  rank: A
+  name: The Canyon Captain
+  mob: VINDICATOR
+  combat:
+    health: 65
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: IRON_BOOTS}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: "Approach carefully. The target is known to call for help when wounded."
+  rewards: ["DIAMOND 5", "EMERALD 20"]
+
+icebound-captain:
+  rank: A
+  name: The Icebound Captain
+  mob: VINDICATOR
+  combat:
+    health: 65
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: IRON_BOOTS}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: "Approach carefully. The target is known to call for help when wounded."
+  rewards: ["DIAMOND 5", "EMERALD 20"]
+
+ashen-marshal:
+  rank: S
+  name: The Ashen Marshal
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: "Bring your best gear. Watch the ground and move when the target prepares a heavy strike."
+  rewards: ["DIAMOND 10", "EMERALD 32", "ECHO_SHARD 2"]
+
+hollow-king:
+  rank: S
+  name: The Hollow King
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: "Bring your best gear. Watch the ground and move when the target prepares a heavy strike."
+  rewards: ["DIAMOND 10", "EMERALD 32", "ECHO_SHARD 2"]
+
+red-mesa-warlord:
+  rank: S
+  name: The Red Mesa Warlord
+  mob: HUSK
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: "Bring your best gear. Watch the ground and move when the target prepares a heavy strike."
+  rewards: ["DIAMOND 10", "EMERALD 32", "ECHO_SHARD 2"]
+
+winter-warden:
+  rank: S
+  name: The Winter Warden
+  mob: STRAY
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 3}}
+      off-hand: {material: AIR}
+  clue: "Bring your best gear. Watch the ground and move when the target prepares a heavy strike."
+  rewards: ["DIAMOND 10", "EMERALD 32", "ECHO_SHARD 2"]

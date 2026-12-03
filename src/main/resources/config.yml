@@ -1,0 +1,173 @@
+hall-protection:
+  enabled: true
+  # Visitors can open ordinary chests, barrels and blast furnaces. Enable this for other containers.
+  # Hopper transfers stay locked.
+  public-storage: false
+
+placement:
+  max-cut-fill: 3
+
+bounties:
+  # Persistent guild parties. Disabling invitations does not remove existing parties.
+  parties:
+    enabled: true
+    max-members: 4
+    invite-seconds: 120
+    # Minimum cumulative HP damage on a credited target to count as a contributor.
+    minimum-contribution-damage: 2.0
+    scaling:
+      enabled: true
+      # Additional multiplier per member after the first, fixed at bounty acceptance.
+      health-per-member: 0.5
+      damage-per-member: 0.1
+  loot-cache:
+    # OWNER_ONLY, PARTICIPANTS (credited killer and recorded contributors), or PUBLIC
+    access: OWNER_ONLY
+  structures:
+    enabled: true
+    # Minimum distance outward from the footprint. Values below 64 are rejected.
+    build-buffer: 64
+    clear-natural-vegetation: true
+    cleanup-orphaned-canopy: true
+    # Each generated bounty barrel gets a one-time roll of ordinary supplies.
+    barrel-loot:
+      enabled: true
+      min-stacks: 3
+      max-stacks: 6
+      # MATERIAL MIN_AMOUNT MAX_AMOUNT WEIGHT
+      items:
+        - BREAD 1 4 12
+        - APPLE 1 3 10
+        - COOKED_BEEF 1 3 8
+        - CARROT 1 4 8
+        - DRIED_KELP 2 6 5
+        - ARROW 2 8 10
+        - TORCH 2 8 12
+        - STRING 1 4 8
+        - LEATHER 1 3 6
+        - STICK 2 6 8
+        - COAL 1 4 8
+        - FLINT 1 3 5
+        - PAPER 1 4 5
+        - IRON_NUGGET 2 6 3
+        - FEATHER 1 3 5
+        - WHEAT 1 4 5
+    search-expansion-blocks: 800
+    # Prefer nearer land across multiple directions before expanding beyond max-distance.
+    preferred-max-distance: 800
+    allow-remote-search: false
+    protection:
+      # Read recorded placements while surveying new wilderness bounty sites (CoreProtect 24.1/API 13).
+      # The terrain survey continues if history is unavailable. Hall upkeep, cleanup and rewards use current protections.
+      coreprotect: true
+      worldguard: true
+      nexora: true
+      waybridge: true
+    # Bounds on queued and running structure searches.
+    max-pending-searches: 8
+    # Show the issuing player a live candidate-survey boss bar.
+    show-progress-bar: true
+    search-timeout-seconds: 120
+    site-timeout-seconds: 30
+    minimum-tps: 18.0
+    # Reuse previously validated sites after a full fresh safety check.
+    site-pool:
+      enabled: true
+      background-enabled: false
+      interval-minutes: 15
+    # Safety survey relative to each local surface column; deeper underground structures are ignored.
+    scan-below-surface: 15
+    scan-above-surface: 30
+    # Maximum blocks to cut or fill in each column (0–8).
+    max-cut-fill: 4
+    # Blend the structure platform into adjacent terrain, rather than leaving vertical dirt walls.
+    terrain-blend-width: 4
+    max-grading-blocks: 400
+    # Maximum number of candidate sites to survey within the bounty area (9–150).
+    max-sites: 81
+    # Asynchronously generate missing terrain when surveying a wilderness site.
+    generate-missing-chunks: true
+    # Detailed structure survey messages; in-game output is restricted to online operators.
+    debug:
+      console: false
+      operators: false
+    # Work budget for scanning blocks, spread across server ticks.
+    scan-blocks-per-tick: 12000
+    # Cosmetic blasts remove about a quarter of unchanged structure blocks after a credited kill.
+    ruin-on-defeat: true
+    # timed, turn-in, or never. Timed cleanup also applies after abandonment or hall removal.
+    cleanup-mode: timed
+    cleanup-delay-minutes: 30
+    # Reclaim retained structures only when cleanup-mode is never.
+    overgrowth:
+      enabled: true
+      # Three gradual stages, one per interval (real-world minutes).
+      interval-minutes: 1440
+      # Apply overdue stages on subsequent cleanup passes, without loading chunks.
+      catch-up: true
+  min-distance: 500
+  max-distance: 1200
+  remote-distance: 2000
+  remote-chance-percent: 10
+  search-radius: 100
+  # Mob follow range in blocks. The tether from the spawn point is at least twice this.
+  aggro-range: 48
+  # Per-player timers start on acceptance. Set a rank to 0 to disable its timer.
+  cooldown-minutes:
+    D: 5
+    C: 10
+    B: 15
+    A: 30
+    S: 60
+  # Forfeiture charges raw experience points, capped at the player's available XP.
+  forfeit:
+    lockout-minutes: 15
+    xp-penalty:
+      D: 15
+      C: 30
+      B: 60
+      A: 120
+      S: 240
+  # Raw experience points awarded when turning in a bounty. Set a rank to 0 to disable its XP reward.
+  turn-in-xp:
+    D: 35
+    C: 70
+    B: 140
+    A: 280
+    S: 560
+
+bounty-rotation:
+  # A completed contract locks for the current profile and rank until their next refresh.
+  # Solo finishers can replay once as guests. A party clear locks everyone on its roster.
+  # With automatic rotation disabled, use /mam bounty rotate <profile> <rank> to refresh.
+  enabled: true
+  # GLOBAL = shared per profile; PER_HALL = independent halls; PER_PLAYER = private per profile/player.
+  mode: GLOBAL
+  interval-minutes:
+    D: 15
+    C: 20
+    B: 30
+    A: 45
+    S: 60
+  available-contracts:
+    D: 5
+    C: 4
+    B: 3
+    A: 2
+    S: 1
+  avoid-consecutive-repeats: true
+  persist-rotation: true
+
+# Installed registry revision. Older registries receive the three dev.23 profiles once.
+profile-registry-version: 23
+
+# Each profile has its own catalogue.
+profiles:
+  # Each profile has its own contracts-<profile>.yml. Add new lowercase IDs here.
+  # Missing catalogues are created on startup; existing catalogues are never overwritten.
+  frontier: {}
+  badlands: {}
+  frost: {}
+  savannah: {}
+  coast: {}
+  mangrove-swamp: {}

@@ -1,0 +1,1041 @@
+# Savannah contracts for the Sunspire guild. IDs are permanent within this profile.
+# Hunts use the marked search area. Unspecified equipment follows the rank and mob defaults.
+calabash-thief:
+  rank: D
+  name: Calabash Thief
+  mob: HUSK
+  clue: A Sunspire drover caught this thief punching holes in the last full water gourd.
+  combat:
+    health: 26
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+bellstrap-cutter:
+  rank: D
+  name: Bellstrap Cutter
+  mob: ZOMBIE
+  clue: Three cattle bells turned up at market, each with its strap cut in exactly the same place.
+  combat:
+    health: 26
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+red-millet-rustler:
+  rank: D
+  name: Red Millet Rustler
+  mob: HUSK
+  clue: The stolen millet was seed for next season. The growers have pooled their emeralds for this notice.
+  combat:
+    health: 24
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+dustpaw:
+  rank: D
+  name: Dustpaw
+  mob: WOLF
+  clue: A lone wolf has learned to pick off the last pack animal in a caravan.
+  combat:
+    health: 22
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+thorn-fletch:
+  rank: D
+  name: Thorn Fletch
+  mob: SKELETON
+  clue: The arrows in a herder's wagon all carry the same thornwood maker's mark.
+  combat:
+    health: 28
+    attack-damage: 5
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+charcoal-raker:
+  rank: D
+  name: Charcoal Raker
+  mob: HUSK
+  clue: The kiln workers set aside a share for everyone. This raider came back for the whole firing.
+  combat:
+    health: 30
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+sun-dial-pilferer:
+  rank: D
+  name: Sun Dial Pilferer
+  mob: ZOMBIE
+  clue: Sunspire's dial still casts a shadow, but someone walked away with the bronze hour marks.
+  combat:
+    health: 25
+    attack-damage: 3
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+crooked-yoke:
+  rank: D
+  name: Crooked Yoke
+  mob: HUSK
+  clue: A drover recognized the guild's missing ox yoke on the back of a grain thief.
+  combat:
+    health: 27
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+grassfire-lookout:
+  rank: D
+  name: Grassfire Lookout
+  mob: SKELETON
+  clue: A lookout has been shooting the warning flags off the fire wardens' poles.
+  combat:
+    health: 29
+    attack-damage: 5
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+honeycomb-jack:
+  rank: D
+  name: Honeycomb Jack
+  mob: ZOMBIE
+  clue: The beekeepers want the raider who sold their own honey back to them.
+  combat:
+    health: 26
+    attack-damage: 4
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+well-rope-broker:
+  rank: C
+  name: Well Rope Broker
+  mob: HUSK
+  clue: Two caravans lost their well ropes. Both were offered replacements by the same armed broker.
+  combat:
+    health: 34
+    attack-damage: 5
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+ochre-bow:
+  rank: C
+  name: Ochre Bow
+  mob: SKELETON
+  clue: The ferrule of an ochre-painted arrow matches the ones lodged in the survey wagon.
+  combat:
+    health: 34
+    attack-damage: 5
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+longgrass-picket:
+  rank: C
+  name: Longgrass Picket
+  mob: PILLAGER
+  clue: A breakaway picket patrols the guild's grazing boundary with a loaded crossbow.
+  combat:
+    health: 32
+    attack-damage: 5
+    ranged-damage: 4
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+ash-pan-raider:
+  rank: C
+  name: Ash Pan Raider
+  mob: ZOMBIE
+  clue: Charcoal burners have stopped lighting their kilns until this blade is off the route.
+  combat:
+    health: 34
+    attack-damage: 5
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+split-ear:
+  rank: C
+  name: Split Ear
+  mob: WOLF
+  clue: The drovers know this wolf by the notch in its ear and its habit of coming back alone.
+  combat:
+    health: 32
+    attack-damage: 6
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+copper-feather:
+  rank: C
+  name: Copper Feather
+  mob: SKELETON
+  clue: Copper scraps used as fletching led the smiths to identify the caravan archer.
+  combat:
+    health: 38
+    attack-damage: 5
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+crooked-brand:
+  rank: C
+  name: Crooked Brand
+  mob: HUSK
+  clue: A livestock inspector found the same forged brand on animals from four different herds.
+  combat:
+    health: 33
+    attack-damage: 4
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+tally-bolt:
+  rank: C
+  name: Tally Bolt
+  mob: PILLAGER
+  clue: Each missing grain sack has earned another cut on this collector's crossbow stock.
+  combat:
+    health: 35
+    attack-damage: 5
+    ranged-damage: 4
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+false-waterwarden:
+  rank: C
+  name: False Waterwarden
+  mob: ZOMBIE
+  clue: The public wells have no fee. The armed collector pockets every payment.
+  combat:
+    health: 37
+    attack-damage: 6
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+acacia-scrivener:
+  rank: C
+  name: Acacia Scrivener
+  mob: HUSK
+  clue: This blade carries forged grazing permits signed in the name of a clerk dead for years.
+  combat:
+    health: 34
+    attack-damage: 5
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+split-axle:
+  rank: B
+  name: The Split Axle
+  mob: VINDICATOR
+  clue: The last wagon limped home on one wheel. Its driver saw the axeman lower a shoulder before the
+    rush.
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      main-hand:
+        material: IRON_AXE
+    abilities:
+    - CHARGE
+    ability-cooldown-seconds: 16
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+saltlick-bailiff:
+  rank: B
+  name: Saltlick Bailiff
+  mob: HUSK
+  clue: The village refuses to pay a second time for rights to its own salt lick.
+  combat:
+    health: 48
+    attack-damage: 7
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+red-horizon-gunner:
+  rank: B
+  name: Red Horizon Gunner
+  mob: PILLAGER
+  clue: The teamsters kept the crossbow bolt that pinned their toll receipt to a wagon.
+  combat:
+    health: 46
+    attack-damage: 7
+    ranged-damage: 5
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+shield-of-the-dry-well:
+  rank: B
+  name: Shield of the Dry Well
+  mob: ZOMBIE
+  clue: A hired guard for the well owners has barricaded the water ration behind a shield.
+  combat:
+    health: 48
+    attack-damage: 7
+    abilities:
+    - SHIELD
+    ability-cooldown-seconds: 16
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+longshadow-archer:
+  rank: B
+  name: Longshadow Archer
+  mob: SKELETON
+  clue: A surveyor traced three arrow strikes back to the same longbow.
+  combat:
+    health: 50
+    attack-damage: 8
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+kiln-marshal:
+  rank: B
+  name: The Kiln Marshal
+  mob: HUSK
+  clue: The kiln crews say their former marshal kept the iron and stopped paying wages.
+  combat:
+    health: 52
+    attack-damage: 7
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+herdgate-breaker:
+  rank: B
+  name: Herdgate Breaker
+  mob: VINDICATOR
+  clue: The guild is offering the price of three new gates for the axe that broke them.
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      main-hand:
+        material: IRON_AXE
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+flint-nock:
+  rank: B
+  name: Flint Nock
+  mob: SKELETON
+  clue: A bowyer identified the arrow nocks taken from the drovers' shields.
+  combat:
+    health: 49
+    attack-damage: 7
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+copper-yoke-champion:
+  rank: B
+  name: Copper Yoke Champion
+  mob: ZOMBIE
+  clue: Once a fairground fighter, the champion now takes the purse before the first bell.
+  combat:
+    health: 51
+    attack-damage: 8
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+stampede-rider:
+  rank: B
+  name: The Stampede Rider
+  mob: HUSK
+  clue: The rider lost the mount but still charges anyone wearing a drover's colours.
+  combat:
+    health: 48
+    attack-damage: 7
+    abilities:
+    - CHARGE
+    ability-cooldown-seconds: 16
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+noon-captain:
+  rank: A
+  name: The Noon Captain
+  mob: HUSK
+  clue: Sunspire has recalled its captain. He took the caravan payroll and refused to return.
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+brass-escutcheon:
+  rank: A
+  name: Brass Escutcheon
+  mob: ZOMBIE
+  clue: The guild emblem on this captain's shield was pried from the hall doors.
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+    abilities:
+    - SHIELD
+    ability-cooldown-seconds: 14
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+red-spurs:
+  rank: A
+  name: The Red Spurs
+  mob: HUSK
+  clue: The marshal wearing the red spurs has run three honest drovers off the trail.
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+    abilities:
+    - CHARGE
+    ability-cooldown-seconds: 14
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+acacia-longbow:
+  rank: A
+  name: Acacia Longbow
+  mob: SKELETON
+  clue: A master bowyer recognized the stolen tournament bow after its arrows pierced an iron gate.
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+high-warden-of-the-kilns:
+  rank: A
+  name: High Warden of the Kilns
+  mob: ZOMBIE
+  clue: A kiln foreman smuggled out the pay ledger. The warden has collected a dead crew's wages for months.
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+threshing-hammer:
+  rank: A
+  name: The Threshing Hammer
+  mob: HUSK
+  clue: The hammer that cracked the public threshing floor is still in its owner's hands.
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+    abilities:
+    - GROUND_SLAM
+    ability-cooldown-seconds: 14
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+last-light-captain:
+  rank: A
+  name: Last Light Captain
+  mob: PILLAGER
+  clue: The captain's crossbow commands the last shift at a toll post the guild closed long ago.
+  combat:
+    health: 68
+    attack-damage: 7.5
+    ranged-damage: 6.5
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+drought-regent:
+  rank: A
+  name: The Drought Regent
+  mob: HUSK
+  clue: Rain came back to the plains. The regent has kept the emergency levy running.
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+copperhorn-duelist:
+  rank: A
+  name: Copperhorn Duelist
+  mob: ZOMBIE
+  clue: This duelist calls each ambush a fair challenge. Give the drovers a clear road.
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+    abilities:
+    - CHARGE
+    ability-cooldown-seconds: 14
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+cinder-standard:
+  rank: A
+  name: The Cinder Standard
+  mob: WITHER_SKELETON
+  clue: Veteran guards deserted after the standard bearer marched them against their own stockade.
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+ember-crown:
+  rank: S
+  name: The Ember Crown
+  mob: WITHER_SKELETON
+  clue: Under the ember crown, a grain tribute is due even from families whose fields have burned.
+  combat:
+    health: 90
+    attack-damage: 10
+    abilities:
+    - GROUND_SLAM
+    ability-cooldown-seconds: 12
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+marshal-of-the-last-herd:
+  rank: S
+  name: Marshal of the Last Herd
+  mob: HUSK
+  clue: The last free herd crossed the border. Its pursuing marshal must answer to Sunspire.
+  combat:
+    health: 90
+    attack-damage: 10
+    abilities:
+    - CHARGE
+    - SHIELD
+    ability-cooldown-seconds: 12
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+sundial-king:
+  rank: S
+  name: The Sundial King
+  mob: ZOMBIE
+  clue: A false king demands tribute for each hour of daylight that falls across the plains.
+  combat:
+    health: 88
+    attack-damage: 10
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+gilt-fletching:
+  rank: S
+  name: The Gilt Fletching
+  mob: SKELETON
+  clue: A guild seal in beaten gold marks each arrow fired at the water convoys.
+  combat:
+    health: 90
+    attack-damage: 10
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+ash-judge:
+  rank: S
+  name: The Ash Judge
+  mob: WITHER_SKELETON
+  clue: The ash judge condemns every caravan on arrival and auctions the cargo before sundown.
+  combat:
+    health: 92
+    attack-damage: 11
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+keeper-of-the-seven-wells:
+  rank: S
+  name: Keeper of the Seven Wells
+  mob: HUSK
+  clue: The keeper hoards the wells' medicine and can use it to mend wounds during a fight.
+  combat:
+    health: 94
+    attack-damage: 10
+    abilities:
+    - HEAL
+    ability-cooldown-seconds: 12
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+hornbreaker:
+  rank: S
+  name: The Hornbreaker
+  mob: VINDICATOR
+  clue: Six herd bells hang from this raider's belt. The drovers want the seventh one kept safe.
+  combat:
+    health: 89
+    attack-damage: 9
+    equipment:
+      main-hand:
+        material: DIAMOND_AXE
+    abilities:
+    - CHARGE
+    ability-cooldown-seconds: 12
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+quarry-drum:
+  rank: S
+  name: The Quarry Drum
+  mob: ZOMBIE
+  clue: The crews once struck the drum to end a shift. Now its master shakes the ground to call the levy.
+  combat:
+    health: 91
+    attack-damage: 10
+    abilities:
+    - GROUND_SLAM
+    ability-cooldown-seconds: 12
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+black-kiln-sovereign:
+  rank: S
+  name: The Black Kiln Sovereign
+  mob: WITHER_SKELETON
+  clue: A sealed order bearing the sovereign's seal puts a price on every independent charcoal burner.
+  combat:
+    health: 93
+    attack-damage: 11
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+long-march:
+  rank: S
+  name: The Long March
+  mob: HUSK
+  clue: The last officer of a lost expedition still requisitions fresh supplies in its name.
+  combat:
+    health: 90
+    attack-damage: 10
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+burntgrass-pack:
+  rank: C
+  name: The Burntgrass Pack
+  mob: WOLF
+  clue: The drovers have counted three sets of tracks around the strays. Bring down all three wolves.
+  xp-multiplier: 1.5
+  combat:
+    health: 20
+    attack-damage: 5
+  companions:
+    ashpaw:
+      name: Ashpaw
+      mob: WOLF
+      combat:
+        health: 14
+        attack-damage: 4
+    split-ear:
+      name: Split Ear
+      mob: WOLF
+      combat:
+        health: 14
+        attack-damage: 4
+  rewards:
+  - EMERALD 12
+  - IRON_INGOT 12
+
+well-chain-gang:
+  rank: C
+  name: The Well Chain Gang
+  mob: PILLAGER
+  clue: A crossbow lookout and two accomplices have been stealing the chains from the public wells. Deal
+    with all three.
+  xp-multiplier: 1.5
+  combat:
+    health: 30
+    attack-damage: 5
+    abilities:
+    - SPLASH_POTION
+    ability-cooldown-seconds: 16
+  companions:
+    old-shears:
+      name: Old Shears
+      mob: ZOMBIE
+      combat:
+        health: 16
+        attack-damage: 4
+        heavy-attack-damage: 0
+    bucket-watch:
+      name: Bucket Watch
+      mob: SKELETON
+      combat:
+        health: 16
+        ranged-damage: 4
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 12
+  - IRON_INGOT 12
+
+ochre-pickets:
+  rank: B
+  name: The Ochre Pickets
+  mob: PILLAGER
+  clue: The caravan scouts identified three crossbows collecting a second toll under an ochre flag.
+  xp-multiplier: 1.75
+  combat:
+    health: 32
+    attack-damage: 6
+    ranged-damage: 6
+  companions:
+    naro-six-bolts:
+      name: Naro Six-Bolts
+      mob: PILLAGER
+      combat:
+        health: 24
+        attack-damage: 5
+        ranged-damage: 5
+    beka-half-fare:
+      name: Beka Half-Fare
+      mob: PILLAGER
+      combat:
+        health: 24
+        attack-damage: 5
+        ranged-damage: 5
+  rewards:
+  - EMERALD 20
+  - GOLD_INGOT 12
+
+broken-yoke-patrol:
+  rank: B
+  name: The Broken Yoke Patrol
+  mob: VINDICATOR
+  clue: A patrol commander, two levy guards and an archer took the oxen pledged for planting. Defeat the
+    whole patrol.
+  xp-multiplier: 2
+  combat:
+    health: 48
+    attack-damage: 7
+    abilities:
+    - CHARGE
+    - SHIELD
+    ability-cooldown-seconds: 14
+  companions:
+    harrow:
+      name: Harrow
+      mob: ZOMBIE
+      combat:
+        health: 24
+        attack-damage: 5
+        heavy-attack-damage: 0
+    mallet:
+      name: Mallet
+      mob: ZOMBIE
+      combat:
+        health: 24
+        attack-damage: 5
+        heavy-attack-damage: 0
+    tall-sedge:
+      name: Tall Sedge
+      mob: SKELETON
+      combat:
+        health: 22
+        ranged-damage: 5
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 24
+  - GOLD_INGOT 16
+
+ivory-bell-company:
+  rank: A
+  name: The Ivory Bell Company
+  mob: VINDICATOR
+  clue: Noon used to ring on Sunspire's brass bell. The thieves' captain and three shooters took its ivory
+    clapper.
+  xp-multiplier: 2
+  combat:
+    health: 52
+    attack-damage: 8.5
+    equipment:
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+  companions:
+    long-note:
+      name: Long Note
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+    little-echo:
+      name: Little Echo
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+    last-peal:
+      name: Last Peal
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+  rewards:
+  - EMERALD 32
+  - DIAMOND 4
+
+last-water-levy:
+  rank: A
+  name: The Last Water Levy
+  mob: HUSK
+  clue: The levy captain is keeping the road shut with two guards and two archers. The water wagons need
+    all five cleared.
+  xp-multiplier: 2.5
+  combat:
+    health: 69
+    attack-damage: 9
+    abilities:
+    - GROUND_SLAM
+    - REINFORCEMENTS
+    ability-cooldown-seconds: 12
+    equipment:
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+  companions:
+    bram-siltfoot:
+      name: Bram Siltfoot
+      mob: ZOMBIE
+      combat:
+        health: 34
+        attack-damage: 7.5
+        heavy-attack-damage: 0
+    nessa-drycup:
+      name: Nessa Drycup
+      mob: ZOMBIE
+      combat:
+        health: 34
+        attack-damage: 7.5
+        heavy-attack-damage: 0
+    first-draw:
+      name: First Draw
+      mob: SKELETON
+      combat:
+        health: 30
+        ranged-damage: 6.5
+        heavy-attack-damage: 0
+    last-draw:
+      name: Last Draw
+      mob: SKELETON
+      combat:
+        health: 30
+        ranged-damage: 6.5
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 40
+  - DIAMOND 5
+
+cinder-muster:
+  rank: S
+  name: The Cinder Muster
+  mob: ZOMBIE
+  clue: A marshal has called four dead grain guards back to duty. End their last muster before another
+    harvest is seized.
+  xp-multiplier: 2.5
+  combat:
+    health: 75
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      main-hand:
+        material: DIAMOND_SWORD
+      helmet:
+        material: DIAMOND_HELMET
+  companions:
+    the-miller:
+      name: The Miller
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    the-weigher:
+      name: The Weigher
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    the-thresher:
+      name: The Thresher
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    the-gleaner:
+      name: The Gleaner
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 48
+  - DIAMOND 8
+
+court-of-noon:
+  rank: S
+  name: The Court of Noon
+  mob: WITHER_SKELETON
+  clue: The usurper travels with three sworn blades and two bowmen. Defeat the full court to end its claim
+    on Sunspire.
+  xp-multiplier: 3
+  combat:
+    health: 100
+    attack-damage: 12
+    abilities:
+    - CHARGE
+    - GROUND_SLAM
+    - SHIELD
+    - HEAL
+    ability-cooldown-seconds: 12
+    equipment:
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          sharpness: 2
+  companions:
+    first-shadow:
+      name: First Shadow
+      mob: ZOMBIE
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    short-shadow:
+      name: Short Shadow
+      mob: ZOMBIE
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    long-shadow:
+      name: Long Shadow
+      mob: ZOMBIE
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    eastward-eye:
+      name: Eastward Eye
+      mob: SKELETON
+      combat:
+        health: 36
+        ranged-damage: 8
+        heavy-attack-damage: 0
+    westward-eye:
+      name: Westward Eye
+      mob: SKELETON
+      combat:
+        health: 36
+        ranged-damage: 8
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 56
+  - DIAMOND 10

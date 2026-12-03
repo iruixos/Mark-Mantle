@@ -1,0 +1,21 @@
+name: MarkAndMantle
+version: '${project.version}'
+main: com.iruixos.markandmantle.MarkAndMantle
+api-version: '26.3'
+softdepend: [CoreProtect, WorldGuard, LWC, Nexora]
+description: "Mark & Mantle adds guild halls and ranked mob bounty contracts."
+commands:
+  markandmantle:
+    description: View bounties and manage Mark & Mantle guild halls.
+    aliases: [mam]
+    usage: /markandmantle [help|bounty|guild|party|guildhall|bountycooldown|rank]
+permissions:
+  bountyguild.admin:
+    description: Manage guild halls, bounty rotations, cooldowns and recovery of earned reward chests.
+    default: op
+  bountyguild.use:
+    description: Use guild services, recycle issued gear, manage parties, and accept and claim bounties.
+    default: true
+  bountyguild.hall.bypass:
+    description: Enable personal guild hall maintenance mode.
+    default: op

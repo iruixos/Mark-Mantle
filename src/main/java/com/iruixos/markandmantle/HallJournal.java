@@ -1,0 +1,67 @@
+package com.iruixos.markandmantle;
+
+import com.iruixos.markandmantle.GuildData.Hall;
+import java.io.*;
+import java.nio.file.*;
+import java.util.UUID;
+
+/** The guild registry is the commit point. Keep the intent until both stores have reached that point. */
+record HallJournal(Hall hall, Action action) {
+    enum Action { CREATE, REMOVE, DISCARD_UNREGISTERED }
+    private static final int VERSION = 3;
+
+    static HallJournal read(Path file) throws IOException {
+        try (DataInputStream in = new DataInputStream(Files.newInputStream(file))) {
+            int version = in.readInt();
+            if (version < 1 || version > VERSION) throw new IOException("Unknown hall transaction version");
+            Action action = Action.valueOf(in.readUTF());
+            if (version < 3 && action == Action.DISCARD_UNREGISTERED) throw new IOException("Invalid hall transaction phase");
+            String id = in.readUTF();
+            if (!Hall.validId(id) || !file.getFileName().toString().equals(id + ".pending")) {
+                throw new IOException("Invalid transaction ID");
+            }
+            Hall hall = new Hall(id, in.readUTF(), in.readUTF(), UUID.fromString(in.readUTF()),
+                    in.readInt(), in.readInt(), in.readInt(), HallBuilder.Facing.valueOf(in.readUTF()),
+                    HallLayout.valueOf(in.readUTF()), version == 1 ? 1 : in.readInt(), version < 3 || in.readBoolean());
+            if (version == 1 && !in.readBoolean() && hall.layout() == HallLayout.FROSTLINE) hall = hall.withBoardVersion(2);
+            if (in.read() != -1) throw new IOException("Trailing hall transaction data");
+            return new HallJournal(hall, action);
+        }
+    }
+
+    void write(Path file) throws IOException {
+        if (!Files.notExists(file)) throw new IOException("An unfinished hall operation already exists for " + hall.id());
+        publish(file);
+    }
+
+    /** Replace a durable intent after the previous phase is safe to finish or discard. */
+    void publish(Path file) throws IOException {
+        atomicWrite(file, output -> {
+            DataOutputStream out = new DataOutputStream(output);
+            out.writeInt(VERSION);
+            out.writeUTF(action.name());
+            out.writeUTF(hall.id());
+            out.writeUTF(hall.name());
+            out.writeUTF(hall.profile());
+            out.writeUTF(hall.world().toString());
+            out.writeInt(hall.x());
+            out.writeInt(hall.floor());
+            out.writeInt(hall.z());
+            out.writeUTF(hall.facing().name());
+            out.writeUTF(hall.layout().name());
+            out.writeInt(hall.boardVersion());
+            out.writeBoolean(hall.requiresOriginalTerrain());
+        });
+    }
+
+    interface Writer { void write(OutputStream out) throws IOException; }
+
+    static void atomicWrite(Path file, Writer writer) throws IOException {
+        if (Files.notExists(file.toAbsolutePath().getParent())) DurableFiles.directory(file.toAbsolutePath().getParent());
+        DurableFiles.publish(file, temp -> {
+            try (var out = new BufferedOutputStream(Files.newOutputStream(temp))) {
+                writer.write(out);
+            }
+        });
+    }
+}

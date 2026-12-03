@@ -1,0 +1,354 @@
+{
+  "slug": "markandmantle",
+  "name": "Mark & Mantle",
+  "summary": "Hunt ranked bounties solo or with a guild party. Follow maps, earn promotions and claim your share at the hall.",
+  "description": "Mark & Mantle 1.0.0 brings six guild halls and 348 stock contracts to Paper. Choose a target or pack at the lectern, follow the bright red search ring and return for items, gear and XP. Recycle unwanted guild gear for a guaranteed payment and a chance at surprise items based on your guild reputation. Visit the Guild Receptionist for invites, promotions, milestones, titles and your hunting journal. Visit the Guild Trader to buy rare wares with emeralds or emerald blocks.",
+  "platform": "Paper",
+  "image": "assets/markandmantle-banner-new.webp",
+  "iconImage": "assets/markandmantle-icon-new.webp",
+  "theme": "#e6ba6b",
+  "features": [
+    {
+      "title": "Six guild hall layouts",
+      "description": "Place Stonewatch, Red Mesa Lodge, Frostline Hall, Tideglass Hall, Sunspire Hall or Willowmere Hall. Each has a default contract profile. Operators can mix layouts and profiles. Two friendly iron golems guard each hall. They pursue hostile mobs they can see, including creepers. Tideglass posts one guard at the front steps and one at the rear wharf. New halls also have lantern-lit roofs."
+    },
+    {
+      "title": "Five ranks of bounty",
+      "description": "Start at the white D-rank lectern and work up to S. A lectern lists its current single targets and packs. Choose a name to read the clue, party requirements and payout. A single offer opens directly. Pack members and reinforcements fight as allies. Stray arrows from their own hunt stop harmlessly on impact with a teammate. The six stock profiles contain 58 contracts each. A-rank targets wear enchanted diamond armour and can summon husks in iron. A-rank hunts can feature a campsite and S-rank hunts a watchtower."
+    },
+    {
+      "title": "Guild parties",
+      "description": "Invite friends from the receptionist or a lectern. Up to four hunters can share a bounty by default. Solo finishers can replay the same contract once as guests of another eligible leader. Finishing with a party locks the contract for its full roster until that rank’s ledger refreshes. Each credited hunter receives a personal gear roll and the full contract payout."
+    },
+    {
+      "title": "A career at the guild",
+      "description": "Browse 25 milestones and 31 titles at the Guild Receptionist. Open a tier to see the reward stacks, enchantments and XP in a chest menu. Claim an earned reward or equip a title with a click. On the stock track, Forgekeeper grants a netherite upgrade template at 18,000 reputation and earned S rank."
+    },
+    {
+      "title": "Tracking maps and rewards",
+      "description": "Follow the bright red search ring on your map. Collect saved equipment from a copper chest or the issuing lectern. Administrators can restore a missing chest for an online hunter."
+    },
+    {
+      "title": "Protected sites and configurable boards",
+      "description": "Operators can set contract rotation, encounter difficulty, rewards and cleanup. New wilderness bounty site searches can read historical block placements from CoreProtect. Operators place guild halls after inspecting a preview."
+    },
+    {
+      "title": "Guild gear recycling",
+      "description": "Find the Gear Recycle wall sign and deposit your bounty gear. The button quotes a guaranteed payment based on rarity, material and enchantments. Press again within 15 seconds to confirm. A bonus win adds a private bell jingle and a chat message listing the extra items. Open the waxed chest to claim. After 10 minutes the remaining payout becomes public."
+    }
+  ],
+  "usage": [
+    "Find a guild hall and right-click the Guild Receptionist for your profile. New players start at D. Right-click the lectern under the white banner. Choose a contract name to read its brief. Back to ledger returns to the other offers.",
+    "Choose Accept bounty with two inventory slots free. Stay within six blocks of the lectern until the guild issues your book and map. D, C and B have an unmarked waiting area. At A and S, a green ring around the lectern marks its edge.",
+    "To hunt together, open Guild party at the desk or lectern before accepting a bounty. Choose Invite. Your friend can accept in chat or at the desk within two minutes by default. Stay online, eligible and within 32 blocks of the leader until the contract is issued.",
+    "Read the clue and follow the bright red ring on your map in the issuing world. Explore the surface and defeat every marked target. On a party hunt, contribute damage and have a party member land the finishing blow.",
+    "Open your copper chest if one appears, then return to the issuing hall and rank lectern. Choose Claim reward for items, raw XP and any remaining gear. Free inventory space and retry if needed. Each credited party member claims separately.",
+    "Visit the receptionist to check the next promotion, claim a milestone or choose what happens to your book and map. Choose Return both and bring the pair to turn-in for a small reputation bonus."
+  ],
+  "requirements": [
+    "Mark & Mantle 1.0.0 targets Paper 26.3 and Java 25 and uses the standard Paper scheduler. Players can join with a vanilla client.",
+    "Set the hunt world to Easy, Normal or Hard. An administrator chooses the site for each guild hall and builds it from a preview. An upgrade keeps existing roofs as built. A hall created later on the same server gets the new lighting.",
+    "Mark & Mantle can run on its own. Optional integrations include CoreProtect, WorldGuard, LWC, Nexora and WayBridge. CoreProtect 24.1-dev+af78ea0 (API 13) has DuckDB and SQLite coverage.",
+    "Keep worlds, player data, plugin data and protection databases together in backups. Use POSIX server storage with hard links, atomic file replacement and directory syncing. Native Windows server storage is unsupported."
+  ],
+  "commands": [
+    {
+      "command": "/mam help",
+      "description": "Show available commands. /mam is the alias of /markandmantle. Both base commands also show help."
+    },
+    {
+      "command": "/mam bounty [status]",
+      "description": "Show the active objective, search coordinates or return location."
+    },
+    {
+      "command": "/mam bounty board",
+      "description": "Reopen your recent ledger or bounty status while the board visit is valid and the lectern is within reach."
+    },
+    {
+      "command": "/mam bounty forfeit",
+      "description": "Immediately forfeit an active hunt, subject to its XP charge and lockout. /mam bounty abandon is an alias. The lectern offers confirmation."
+    },
+    {
+      "command": "/mam bounty claim",
+      "description": "Retry a saved delivery or collect a completed bounty after its issuing hall was removed. Take ordinary claims to the lectern."
+    },
+    {
+      "command": "/mam guild [menu]",
+      "description": "Open the receptionist’s guild services."
+    },
+    {
+      "command": "/mam guild progress",
+      "description": "View earned rank, access and promotion progress."
+    },
+    {
+      "command": "/mam guild journal [page]",
+      "description": "Browse your hunting record and contract collections."
+    },
+    {
+      "command": "/mam guild milestones [page]",
+      "description": "Browse all milestone requirements, item enchantments, linked titles and XP rewards."
+    },
+    {
+      "command": "/mam guild reward <milestone-id> [page]",
+      "description": "Claim an eligible milestone and return to its list."
+    },
+    {
+      "command": "/mam guild titles [page]",
+      "description": "Browse available and locked guild titles."
+    },
+    {
+      "command": "/mam guild title <id|none>",
+      "description": "Equip an unlocked title or hide the one you wear."
+    },
+    {
+      "command": "/mam guild paperwork [KEEP|RETURN|ARCHIVE]",
+      "description": "View or change your contract paperwork preference."
+    },
+    {
+      "command": "/mam guild recycling return",
+      "description": "Return all unexchanged recycling deposits to your inventory when there is room."
+    },
+    {
+      "command": "/mam party [menu|status]",
+      "description": "Show your party roster, invitations and available actions."
+    },
+    {
+      "command": "/mam party invite <player>",
+      "description": "Invite an available online player by name or UUID."
+    },
+    {
+      "command": "/mam party accept <invite-id>",
+      "description": "Join the inviting party. The chat button fills in the ID."
+    },
+    {
+      "command": "/mam party decline <invite-id>",
+      "description": "Decline the invitation. The chat button fills in the ID."
+    },
+    {
+      "command": "/mam party leave",
+      "description": "Leave between hunts as a member."
+    },
+    {
+      "command": "/mam party kick <member-uuid>",
+      "description": "As leader, remove a member while the roster is unlocked."
+    },
+    {
+      "command": "/mam party disband",
+      "description": "As leader, dissolve an idle party."
+    },
+    {
+      "command": "/mam guildhall preview <id> <facing> [x z] [--layout <id>] [--profile <id>] [--floor-y <y>]",
+      "description": "As an in-game administrator, preview a hall facing north, east, south or west. For example, use /mam guildhall preview stonewatch south."
+    },
+    {
+      "command": "/mam guildhall create <id>",
+      "description": "Step outside the outline and build from your matching preview within two minutes. The command rechecks the site and its current protections independently of CoreProtect."
+    },
+    {
+      "command": "/mam guildhall list",
+      "description": "List each hall’s ID, layout, profile, world, anchor coordinates and facing. The ID and anchor also appear in deferred hall operation warnings."
+    },
+    {
+      "command": "/mam guildhall remove <id>",
+      "description": "Remove the hall and restore recorded terrain where its generated blocks still match and checks permit."
+    },
+    {
+      "command": "/mam guildhall maintenance <on|off|status>",
+      "description": "Opt into personal maintenance or inspect its state. Requires the separate hall bypass permission."
+    },
+    {
+      "command": "/mam bountycooldown reset <player|uuid> <rank|all>",
+      "description": "Clear a player’s per-rank cooldowns as an administrator."
+    },
+    {
+      "command": "/mam bounty rotate <profile> <rank|all>",
+      "description": "Refresh the selected profile’s offers."
+    },
+    {
+      "command": "/mam bounty structures [page]",
+      "description": "Inspect tracked structures and current reasons for deferred cleanup."
+    },
+    {
+      "command": "/mam bounty inspect <player|uuid>",
+      "description": "Inspect an active search, hunt or saved delivery."
+    },
+    {
+      "command": "/mam bounty recover <player|uuid>",
+      "description": "Reset a stuck hunt’s remaining targets. Earlier credited kills and participation are preserved."
+    },
+    {
+      "command": "/mam bounty rewardchest <player|uuid>",
+      "description": "Locate or restore the online hunter’s copper chest for a completed bounty. A replacement holds the right to claim that hunter’s saved equipment and is owner-only."
+    },
+    {
+      "command": "/mam rank info <player|uuid>",
+      "description": "Inspect a player’s earned rank and access."
+    },
+    {
+      "command": "/mam rank override <player|uuid> <D|C|B|A|S|all|reset>",
+      "description": "Change a player’s rank access independently of earned progress."
+    }
+  ],
+  "permissions": [
+    {
+      "node": "bountyguild.use",
+      "description": "Granted to everyone by default. Use bounty boards, guild services, parties and personal reward claims."
+    },
+    {
+      "node": "bountyguild.admin",
+      "description": "Granted to operators by default. Manage halls, rotate offers, reset cooldowns, inspect hunts, recover hunts or reward chests and override rank access."
+    },
+    {
+      "node": "bountyguild.hall.bypass",
+      "description": "Granted to operators by default. Enables personal hall maintenance on request. The mode resets on logout or restart."
+    }
+  ],
+  "configuration": [
+    {
+      "key": "recycling-rates.yml",
+      "value": "1 gold nugget per distinct enchantment and 2 per original level, each capped at 12 per piece",
+      "description": "One file sets guaranteed rarity and material payments and chance-based bonus tables. Efficiency III and Unbreaking II count as two enchantments and five total levels, adding 12 nuggets at stock rates. Each rule has its own payout and cap. For surprise items, choose PER_PIECE or PER_EXCHANGE and set the chances and quantities for each reputation bracket."
+    },
+    {
+      "key": "placement.max-cut-fill",
+      "value": "3",
+      "description": "Maximum hall grading in blocks per column."
+    },
+    {
+      "key": "bounty-rotation.mode",
+      "value": "GLOBAL",
+      "description": "Boards share offers by profile. PER_HALL and PER_PLAYER give each hall or hunter an independent rotation."
+    },
+    {
+      "key": "bounty-rotation.interval-minutes",
+      "value": "D 15, C 20, B 30, A 45, S 60",
+      "description": "Interval in real minutes for each rank’s board."
+    },
+    {
+      "key": "bounty-rotation.available-contracts",
+      "value": "D 5, C 4, B 3, A 2, S 1",
+      "description": "Number of offers available at a board of each rank."
+    },
+    {
+      "key": "bounties.cooldown-minutes",
+      "value": "D 5, C 10, B 15, A 30, S 60",
+      "description": "Per-player timers begin when the contract is issued."
+    },
+    {
+      "key": "bounties.turn-in-xp",
+      "value": "D 35, C 70, B 140, A 280, S 560",
+      "description": "Raw XP points awarded on turn-in before contract-specific adjustments."
+    },
+    {
+      "key": "bounties.forfeit.lockout-minutes",
+      "value": "15",
+      "description": "Lockout across all ranks after forfeiting an issued contract. A rank-based XP charge also applies."
+    },
+    {
+      "key": "bounties.parties.max-members",
+      "value": "4",
+      "description": "Party capacity including the leader."
+    },
+    {
+      "key": "bounties.parties.invite-seconds",
+      "value": "120",
+      "description": "Lifetime of a party invitation."
+    },
+    {
+      "key": "bounties.structures.build-buffer",
+      "value": "64",
+      "description": "Safety buffer in blocks around generated bounty structures."
+    },
+    {
+      "key": "bounties.structures.cleanup-mode",
+      "value": "timed",
+      "description": "Timed cleanup defaults to 30 minutes. Choose turn-in for restoration after turn-in, or never to retain ruins. With never and overgrowth enabled, eligible ruins can acquire vegetation over three stages."
+    },
+    {
+      "key": "bounties.structures.debug.console",
+      "value": "false",
+      "description": "Send detailed structure survey messages to the console when enabled."
+    },
+    {
+      "key": "bounties.structures.debug.operators",
+      "value": "false",
+      "description": "Send detailed structure survey messages to online operators when enabled."
+    },
+    {
+      "key": "profiles",
+      "value": "frontier, badlands, frost, coast, savannah, mangrove-swamp",
+      "description": "Registered contract catalogues. Layouts can use an explicitly selected profile."
+    },
+    {
+      "key": "contracts-<profile>.yml",
+      "value": "One file per catalogue",
+      "description": "Edit targets, clues, combat and item payouts. On startup, new custom profiles receive a template."
+    },
+    {
+      "key": "guild-progression.yml",
+      "value": "Promotions, reputation, milestones and titles",
+      "description": "Set rank requirements, reward thresholds and paperwork preferences."
+    },
+    {
+      "key": "equipment-loot.yml",
+      "value": "Equipment pools and drop probabilities",
+      "description": "Single-target A-rank rolls default to 15% Uncommon, 70% Rare and 15% Epic. Packs use a separate table, with 65% Rare and 35% Epic by default at A rank."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I take another contract while I have one?",
+      "answer": "Each hunter can hold one bounty at a time. Claim the completed payout before taking another."
+    },
+    {
+      "question": "How do I reach C rank?",
+      "answer": "By default, turn in five D-rank contracts and defeat five marked D-rank targets. Open Rank progression at the receptionist to see your own totals."
+    },
+    {
+      "question": "What happens if I lose the book or map?",
+      "answer": "Return to the issuing hall’s rank lectern during the hunt and choose Replace book or map."
+    },
+    {
+      "question": "Can I cancel without a penalty?",
+      "answer": "Choose Cancel search while the guild prepares your map. After issuance, forfeiting has an XP cost and temporarily locks all ranks."
+    },
+    {
+      "question": "How do party rewards work?",
+      "answer": "Contribute damage and finish the hunt with a party member’s kill. Each credited member receives personal gear and a full payout, collected separately. The roster locks during a search or hunt."
+    },
+    {
+      "question": "Do I have to switch CoreProtect from DuckDB to SQLite?",
+      "answer": "Keep the backend already used by your CoreProtect 24.1-dev+af78ea0 build. Mark & Mantle supports DuckDB and SQLite for bounty site history. Manual guild hall placement works independently of the database."
+    },
+    {
+      "question": "Will the guild guards attack me if I hit one?",
+      "answer": "Guild guards are friendly to players and passive animals. They are invulnerable, strike visible hostile mobs for 100 base damage and drop their target when it disappears behind a wall or underground."
+    },
+    {
+      "question": "Can I recycle gear I already had before RC5?",
+      "answer": "Yes. Deposit your older rarity-prefixed bounty tools, weapons and armour directly into the chest. The guild recognizes original catalogue markings, including the rarity prefix and matching Bounty Loot lore on retired equipment. Its first deposit records the current enchantments. Gear already marked by RC12 or earlier keeps its recorded levels and receives one distinct-enchantment payment when its recorded total is positive."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": "The target has not appeared",
+      "description": "Check the issuing world and difficulty, then explore the surface within the red ring. For a stalled hunt, an administrator can inspect the saved target state with /mam bounty inspect <player>."
+    },
+    {
+      "title": "A party member cannot accept or start",
+      "description": "Check that each hunter is available, has the rank unlocked and has collected earlier payouts. During issuance, keep everyone online in the same world and within 32 blocks of the leader."
+    },
+    {
+      "title": "A reward will not fit",
+      "description": "Make inventory space and use Claim reward again at the issuing lectern. A saved delivery can also be retried with /mam bounty claim."
+    },
+    {
+      "title": "Hall placement was rejected",
+      "description": "Choose dry, fairly level ground with a clear approach. Check the reported obstruction, clear the footprint of occupants and respect any protected region or registered structure. Preview again if the terrain changed or the two-minute preview expired."
+    },
+    {
+      "title": "A bounty site is waiting for restoration",
+      "description": "Use /mam bounty structures to see whether occupants, changed blocks or an active protection are holding up restoration. CoreProtect only supplies historical placement information during new site searches."
+    }
+  ]
+}

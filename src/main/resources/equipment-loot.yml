@@ -1,0 +1,646 @@
+# Each completed bounty guarantees equipment; multi-target contracts can award extra rolls.
+# First roll ranks -> pool. Then roll that pool's items. Each map totals 100%.
+# For example, a 10% item in a 65% pool has a 6.5% chance on the first roll.
+# IDs can use lowercase letters, digits, dashes, or underscores.
+# Titles and lore accept MiniMessage tags. An empty title uses the vanilla name.
+# <rarity> inserts the chosen rarity label. Remove it from lore to hide the label.
+# Enchantment levels and counts accept either a number or [minimum, maximum].
+# Compatible enchantments are selected randomly from the listed options.
+# Each rarity can set recycling-tier to common, uncommon, rare or epic. Stock IDs use their
+# own tier. A custom rarity without a recycling-tier uses common. Gear keeps its original roll.
+
+default-title-version: 2
+default-rank-weights-version: 1
+rarities:
+  common:
+    label: '<white>Common Bounty Loot'
+  uncommon:
+    label: '<yellow>Uncommon Bounty Loot'
+  rare:
+    label: '<aqua>Rare Bounty Loot'
+  epic:
+    label: '<light_purple>Epic Bounty Loot'
+
+ranks:
+  D: {common: 90, uncommon: 10}
+  C: {common: 65, uncommon: 35}
+  B: {common: 20, uncommon: 60, rare: 20}
+  A: {uncommon: 15, rare: 70, epic: 15}
+  S: {rare: 65, epic: 29.75, epic-netherite: 5.25}
+
+# Applies to contracts with multiple required enemies, even when played solo.
+multi-target-ranks:
+  D: {common: 70, uncommon: 30}
+  C: {common: 35, uncommon: 60, rare: 5}
+  B: {uncommon: 55, rare: 45}
+  A: {rare: 65, epic: 35}
+  S: {epic: 75, epic-netherite: 25}
+
+# Each bonus roll has an independent chance. Maximum 27 items per chest.
+# A contract can override its own rule with the same guaranteed/bonus/allow-duplicates keys.
+# With duplicates disabled, already selected entries are excluded; remaining weights are normalized.
+equipment-rolls:
+  single-target:
+    D: {guaranteed: 1}
+    C: {guaranteed: 1}
+    B: {guaranteed: 1}
+    A: {guaranteed: 1}
+    S: {guaranteed: 1}
+  multi-target:
+    D: {guaranteed: 1, bonus: {rolls: 1, chance-percent: 10}, allow-duplicates: false}
+    C: {guaranteed: 1, bonus: {rolls: 1, chance-percent: 25}, allow-duplicates: false}
+    B: {guaranteed: 1, bonus: {rolls: 1, chance-percent: 50}, allow-duplicates: false}
+    A: {guaranteed: 2, allow-duplicates: false}
+    S: {guaranteed: 2, bonus: {rolls: 1, chance-percent: 50}, allow-duplicates: false}
+
+pools:
+  common:
+    items:
+      stone-sword:
+        chance: 16.67
+        material: STONE_SWORD
+        title: '<white>[Common] Roadworn Blade'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+      stone-axe:
+        chance: 16.67
+        material: STONE_AXE
+        title: '<white>[Common] Trailwood Hatchet'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+      leather-helmet:
+        chance: 16.67
+        material: LEATHER_HELMET
+        title: '<white>[Common] Scout’s Leather Cap'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+      leather-chestplate:
+        chance: 16.67
+        material: LEATHER_CHESTPLATE
+        title: '<white>[Common] Traveller’s Jerkin'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+      leather-leggings:
+        chance: 16.67
+        material: LEATHER_LEGGINGS
+        title: '<white>[Common] Trailhide Trousers'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+      leather-boots:
+        chance: 16.65
+        material: LEATHER_BOOTS
+        title: '<white>[Common] Roadwalker Boots'
+        rarity: common
+        lore: ['<rarity>']
+        enchantment-count: 0
+        enchantments: {}
+  uncommon:
+    items:
+      iron-sword:
+        chance: 14.28
+        material: IRON_SWORD
+        title: '<yellow>[Uncommon] Ironwatch Blade'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:sharpness': [1, 2]
+          'minecraft:looting': [1, 2]
+          'minecraft:fire_aspect': [1, 2]
+          'minecraft:sweeping_edge': [1, 2]
+          'minecraft:knockback': [1, 2]
+      iron-axe:
+        chance: 14.28
+        material: IRON_AXE
+        title: '<yellow>[Uncommon] Ranger’s Cleaver'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:efficiency': [1, 2]
+          'minecraft:sharpness': [1, 2]
+          'minecraft:fortune': [1, 2]
+          'minecraft:silk_touch': 1
+      iron-spear:
+        chance: 14.28
+        material: IRON_SPEAR
+        title: '<yellow>[Uncommon] Gatewatch Spear'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:sharpness': [1, 2]
+          'minecraft:lunge': [1, 2]
+          'minecraft:looting': [1, 2]
+          'minecraft:fire_aspect': [1, 2]
+          'minecraft:knockback': [1, 2]
+      iron-helmet:
+        chance: 7.145
+        material: IRON_HELMET
+        title: '<yellow>[Uncommon] Watchman’s Helm'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+          'minecraft:respiration': [1, 2]
+          'minecraft:aqua_affinity': 1
+      iron-chestplate:
+        chance: 7.145
+        material: IRON_CHESTPLATE
+        title: '<yellow>[Uncommon] Iron Patrol Cuirass'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+      iron-leggings:
+        chance: 7.145
+        material: IRON_LEGGINGS
+        title: '<yellow>[Uncommon] Sentinel Greaves'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+      iron-boots:
+        chance: 7.145
+        material: IRON_BOOTS
+        title: '<yellow>[Uncommon] Roadwarden Sabatons'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+          'minecraft:feather_falling': [1, 2]
+          'minecraft:depth_strider': [1, 2]
+      chainmail-helmet:
+        chance: 7.145
+        material: CHAINMAIL_HELMET
+        title: '<yellow>[Uncommon] Chainwatch Coif'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+          'minecraft:respiration': [1, 2]
+          'minecraft:aqua_affinity': 1
+      chainmail-chestplate:
+        chance: 7.145
+        material: CHAINMAIL_CHESTPLATE
+        title: '<yellow>[Uncommon] Wayfarer’s Hauberk'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+      chainmail-leggings:
+        chance: 7.145
+        material: CHAINMAIL_LEGGINGS
+        title: '<yellow>[Uncommon] Pathfinder’s Chausses'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+      chainmail-boots:
+        chance: 7.145
+        material: CHAINMAIL_BOOTS
+        title: '<yellow>[Uncommon] Marchguard Boots'
+        rarity: uncommon
+        lore: ['<rarity>']
+        enchantment-count: [1, 2]
+        enchantments:
+          'minecraft:unbreaking': [1, 2]
+          'minecraft:protection': [1, 2]
+          'minecraft:thorns': [1, 2]
+          'minecraft:feather_falling': [1, 2]
+          'minecraft:depth_strider': [1, 2]
+  rare:
+    items:
+      diamond-helmet:
+        chance: 10
+        material: DIAMOND_HELMET
+        title: '<aqua>[Rare] Frostguard Crown'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:protection': [2, 3]
+          'minecraft:thorns': [2, 3]
+          'minecraft:respiration': [2, 3]
+          'minecraft:aqua_affinity': 1
+      diamond-chestplate:
+        chance: 10
+        material: DIAMOND_CHESTPLATE
+        title: '<aqua>[Rare] Glacier Cuirass'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:protection': [2, 3]
+          'minecraft:thorns': [2, 3]
+      diamond-leggings:
+        chance: 10
+        material: DIAMOND_LEGGINGS
+        title: '<aqua>[Rare] Rimeguard Leggings'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:protection': [2, 3]
+          'minecraft:thorns': [2, 3]
+      diamond-boots:
+        chance: 10
+        material: DIAMOND_BOOTS
+        title: '<aqua>[Rare] Snowstride Boots'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:protection': [2, 3]
+          'minecraft:thorns': [2, 3]
+          'minecraft:feather_falling': [2, 3]
+          'minecraft:depth_strider': [2, 3]
+      diamond-sword:
+        chance: 10
+        material: DIAMOND_SWORD
+        title: '<aqua>[Rare] Winterwatch Blade'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:sharpness': [2, 3]
+          'minecraft:looting': [2, 3]
+          'minecraft:fire_aspect': 2
+          'minecraft:sweeping_edge': [2, 3]
+          'minecraft:knockback': 2
+      diamond-axe:
+        chance: 10
+        material: DIAMOND_AXE
+        title: '<aqua>[Rare] Icefall Axe'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:efficiency': [2, 3]
+          'minecraft:sharpness': [2, 3]
+          'minecraft:fortune': [2, 3]
+          'minecraft:silk_touch': 1
+      diamond-spear:
+        chance: 10
+        material: DIAMOND_SPEAR
+        title: '<aqua>[Rare] Frostbite Spear'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:sharpness': [2, 3]
+          'minecraft:lunge': [2, 3]
+          'minecraft:looting': [2, 3]
+          'minecraft:fire_aspect': 2
+          'minecraft:knockback': 2
+      diamond-pickaxe:
+        chance: 10
+        material: DIAMOND_PICKAXE
+        title: '<aqua>[Rare] Deepvein Pickaxe'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:efficiency': [2, 3]
+          'minecraft:fortune': [2, 3]
+          'minecraft:silk_touch': 1
+      diamond-shovel:
+        chance: 10
+        material: DIAMOND_SHOVEL
+        title: '<aqua>[Rare] Glacier Spade'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:efficiency': [2, 3]
+          'minecraft:fortune': [2, 3]
+          'minecraft:silk_touch': 1
+      diamond-hoe:
+        chance: 10
+        material: DIAMOND_HOE
+        title: '<aqua>[Rare] Thawkeeper Hoe'
+        rarity: rare
+        lore: ['<rarity>']
+        enchantment-count: [2, 3]
+        enchantments:
+          'minecraft:unbreaking': [2, 3]
+          'minecraft:efficiency': [2, 3]
+          'minecraft:fortune': [2, 3]
+          'minecraft:silk_touch': 1
+  epic:
+    items:
+      diamond-helmet:
+        chance: 10
+        material: DIAMOND_HELMET
+        title: '<light_purple>[Epic] Aurora Crown'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:respiration': 3
+          'minecraft:aqua_affinity': 1
+          'minecraft:mending': 1
+      diamond-chestplate:
+        chance: 10
+        material: DIAMOND_CHESTPLATE
+        title: '<light_purple>[Epic] Starforged Cuirass'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:mending': 1
+      diamond-leggings:
+        chance: 10
+        material: DIAMOND_LEGGINGS
+        title: '<light_purple>[Epic] Moonsteel Greaves'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:mending': 1
+      diamond-boots:
+        chance: 10
+        material: DIAMOND_BOOTS
+        title: '<light_purple>[Epic] Skytrail Boots'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:feather_falling': [3, 4]
+          'minecraft:depth_strider': 3
+          'minecraft:mending': 1
+      diamond-sword:
+        chance: 10
+        material: DIAMOND_SWORD
+        title: '<light_purple>[Epic] Aurora’s Edge'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:sharpness': [3, 5]
+          'minecraft:looting': 3
+          'minecraft:fire_aspect': 2
+          'minecraft:sweeping_edge': 3
+          'minecraft:knockback': 2
+          'minecraft:mending': 1
+      diamond-axe:
+        chance: 10
+        material: DIAMOND_AXE
+        title: '<light_purple>[Epic] Cometcleaver'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:sharpness': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      diamond-spear:
+        chance: 10
+        material: DIAMOND_SPEAR
+        title: '<light_purple>[Epic] Starlance'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:sharpness': [3, 5]
+          'minecraft:lunge': 3
+          'minecraft:looting': 3
+          'minecraft:fire_aspect': 2
+          'minecraft:knockback': 2
+          'minecraft:mending': 1
+      diamond-pickaxe:
+        chance: 10
+        material: DIAMOND_PICKAXE
+        title: '<light_purple>[Epic] Worldvein Pickaxe'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      diamond-shovel:
+        chance: 10
+        material: DIAMOND_SHOVEL
+        title: '<light_purple>[Epic] Moonrift Spade'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      diamond-hoe:
+        chance: 10
+        material: DIAMOND_HOE
+        title: '<light_purple>[Epic] Dawnreaper Hoe'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+  epic-netherite:
+    items:
+      netherite-helmet:
+        chance: 10
+        material: NETHERITE_HELMET
+        title: '<light_purple>[Epic] Ashen Crown'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:respiration': 3
+          'minecraft:aqua_affinity': 1
+          'minecraft:mending': 1
+      netherite-chestplate:
+        chance: 10
+        material: NETHERITE_CHESTPLATE
+        title: '<light_purple>[Epic] Obsidianheart Cuirass'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:mending': 1
+      netherite-leggings:
+        chance: 10
+        material: NETHERITE_LEGGINGS
+        title: '<light_purple>[Epic] Emberguard Greaves'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:mending': 1
+      netherite-boots:
+        chance: 10
+        material: NETHERITE_BOOTS
+        title: '<light_purple>[Epic] Cinderstride Boots'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:protection': [3, 4]
+          'minecraft:thorns': 3
+          'minecraft:feather_falling': [3, 4]
+          'minecraft:depth_strider': 3
+          'minecraft:mending': 1
+      netherite-sword:
+        chance: 10
+        material: NETHERITE_SWORD
+        title: '<light_purple>[Epic] Voidbrand Blade'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:sharpness': [3, 5]
+          'minecraft:looting': 3
+          'minecraft:fire_aspect': 2
+          'minecraft:sweeping_edge': 3
+          'minecraft:knockback': 2
+          'minecraft:mending': 1
+      netherite-axe:
+        chance: 10
+        material: NETHERITE_AXE
+        title: '<light_purple>[Epic] Dreadforge Axe'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:sharpness': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      netherite-spear:
+        chance: 10
+        material: NETHERITE_SPEAR
+        title: '<light_purple>[Epic] Nightpiercer Spear'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:sharpness': [3, 5]
+          'minecraft:lunge': 3
+          'minecraft:looting': 3
+          'minecraft:fire_aspect': 2
+          'minecraft:knockback': 2
+          'minecraft:mending': 1
+      netherite-pickaxe:
+        chance: 10
+        material: NETHERITE_PICKAXE
+        title: '<light_purple>[Epic] Bedrock Delver'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      netherite-shovel:
+        chance: 10
+        material: NETHERITE_SHOVEL
+        title: '<light_purple>[Epic] Ashfall Spade'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1
+      netherite-hoe:
+        chance: 10
+        material: NETHERITE_HOE
+        title: '<light_purple>[Epic] Emberharvest Hoe'
+        rarity: epic
+        lore: ['<rarity>']
+        enchantment-count: [3, 4]
+        enchantments:
+          'minecraft:unbreaking': 3
+          'minecraft:efficiency': [3, 5]
+          'minecraft:fortune': 3
+          'minecraft:silk_touch': 1
+          'minecraft:mending': 1

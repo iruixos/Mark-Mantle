@@ -1,0 +1,1400 @@
+# Mark & Mantle bounty catalogue. Each top-level key is a permanent contract ID.
+# rank: D, C, B, A or S (or a list of ranks). Add, edit or remove entries freely;
+# keep at least one entry per rank. Restart the server to load changes.
+# Combat values are HP; 2 HP = 1 heart. Omitted combat values inherit rank defaults.
+# Gear uses vanilla item names and enchantment IDs. Rewards use MATERIAL amount.
+roadside-thief:
+  rank: D
+  name: The Roadside Thief
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+night-pilferer:
+  rank: D
+  name: The Night Pilferer
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+briar-pickpocket:
+  rank: D
+  name: The Briar Pickpocket
+  mob: ZOMBIE
+  combat:
+    health: 24
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+mossfoot-lurker:
+  rank: D
+  name: The Mossfoot Lurker
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+lantern-snatcher:
+  rank: D
+  name: The Lantern Snatcher
+  mob: ZOMBIE
+  combat:
+    health: 28
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+broken-trail-scout:
+  rank: D
+  name: The Broken Trail Scout
+  mob: SKELETON
+  combat:
+    health: 30
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+oakroad-deserter:
+  rank: D
+  name: The Oakroad Deserter
+  mob: ZOMBIE
+  combat:
+    health: 25
+    attack-damage: 3
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+ditch-runner:
+  rank: D
+  name: The Ditch Runner
+  mob: ZOMBIE
+  combat:
+    health: 27
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+hollowwood-lookout:
+  rank: D
+  name: The Hollowwood Lookout
+  mob: SKELETON
+  combat:
+    health: 29
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+foxglove-cutpurse:
+  rank: D
+  name: The Foxglove Cutpurse
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area. The target
+    is a lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+hollow-archer:
+  rank: C
+  name: The Hollow Archer
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+grave-sentry:
+  rank: C
+  name: The Grave Sentry
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+bramble-bow:
+  rank: C
+  name: The Bramble Bow
+  mob: SKELETON
+  combat:
+    health: 32
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+duskwatch-sharpshot:
+  rank: C
+  name: The Duskwatch Sharpshot
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+greenwood-fugitive:
+  rank: C
+  name: The Greenwood Fugitive
+  mob: ZOMBIE
+  combat:
+    health: 36
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+blackthorn-sentry:
+  rank: C
+  name: The Blackthorn Sentry
+  mob: SKELETON
+  combat:
+    health: 38
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+rookwood-marauder:
+  rank: C
+  name: The Rookwood Marauder
+  mob: ZOMBIE
+  combat:
+    health: 33
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+crossroads-stalker:
+  rank: C
+  name: The Crossroads Stalker
+  mob: SKELETON
+  combat:
+    health: 35
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+fernvale-outlaw:
+  rank: C
+  name: The Fernvale Outlaw
+  mob: ZOMBIE
+  combat:
+    health: 37
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+old-road-archer:
+  rank: C
+  name: The Old Road Archer
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Survey the marked area carefully.
+    Watch for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+dune-reaver:
+  rank: B
+  name: The Dune Reaver
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+iron-roamer:
+  rank: B
+  name: The Iron Roamer
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+thornwall-raider:
+  rank: B
+  name: The Thornwall Raider
+  mob: VINDICATOR
+  combat:
+    health: 46
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+ironbark-renegade:
+  rank: B
+  name: The Ironbark Renegade
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+wayfarer-hunter:
+  rank: B
+  name: The Wayfarer Hunter
+  mob: SKELETON
+  combat:
+    health: 50
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+blackbridge-enforcer:
+  rank: B
+  name: The Blackbridge Enforcer
+  mob: VINDICATOR
+  combat:
+    health: 52
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+wolfpine-duelist:
+  rank: B
+  name: The Wolfpine Duelist
+  mob: ZOMBIE
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+crowfen-marksman:
+  rank: B
+  name: The Crowfen Marksman
+  mob: SKELETON
+  combat:
+    health: 49
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+rusted-castellan:
+  rank: B
+  name: The Rusted Castellan
+  mob: ZOMBIE
+  combat:
+    health: 51
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+flintwood-reaver:
+  rank: B
+  name: The Flintwood Reaver
+  mob: VINDICATOR
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. The target is an experienced fighter.
+    Bring suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+ravine-captain:
+  rank: A
+  name: The Ravine Captain
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+watch-breaker:
+  rank: A
+  name: The Watch Breaker
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+briarhold-captain:
+  rank: A
+  name: The Briarhold Captain
+  mob: VINDICATOR
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+thorncrest-executioner:
+  rank: A
+  name: The Thorncrest Executioner
+  mob: VINDICATOR
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+hollowpath-commander:
+  rank: A
+  name: The Hollowpath Commander
+  mob: ZOMBIE
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+blackwood-huntmaster:
+  rank: A
+  name: The Blackwood Huntmaster
+  mob: SKELETON
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+stonegate-usurper:
+  rank: A
+  name: The Stonegate Usurper
+  mob: VINDICATOR
+  combat:
+    health: 68
+    attack-damage: 7.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+crowbanner-lieutenant:
+  rank: A
+  name: The Crowbanner Lieutenant
+  mob: VINDICATOR
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+old-watch-revenant:
+  rank: A
+  name: The Old Watch Revenant
+  mob: WITHER_SKELETON
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+greenmantle-breaker:
+  rank: A
+  name: The Greenmantle Breaker
+  mob: ZOMBIE
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Look for signs of an encampment
+    in the marked area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+ashen-marshal:
+  rank: S
+  name: The Ashen Marshal
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+hollow-king:
+  rank: S
+  name: The Hollow King
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+thorncrown-regent:
+  rank: S
+  name: The Thorncrown Regent
+  mob: WITHER_SKELETON
+  combat:
+    health: 88
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+ironwood-castellan:
+  rank: S
+  name: The Ironwood Castellan
+  mob: VINDICATOR
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+black-banner-sovereign:
+  rank: S
+  name: The Black Banner Sovereign
+  mob: WITHER_SKELETON
+  combat:
+    health: 92
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+oathless-champion:
+  rank: S
+  name: The Oathless Champion
+  mob: VINDICATOR
+  combat:
+    health: 94
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+hollow-oak-lich:
+  rank: S
+  name: The Hollow Oak Lich
+  mob: SKELETON
+  combat:
+    health: 89
+    attack-damage: 9
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+dreadwood-marshal:
+  rank: S
+  name: The Dreadwood Marshal
+  mob: WITHER_SKELETON
+  combat:
+    health: 91
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+warden-of-broken-roads:
+  rank: S
+  name: The Warden of Broken Roads
+  mob: ZOMBIE
+  combat:
+    health: 93
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+nightfall-tyrant:
+  rank: S
+  name: The Nightfall Tyrant
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Local woodland patrols issued this notice. Search the marked area for a fortified
+    position. Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2

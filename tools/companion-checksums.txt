@@ -1,0 +1,5 @@
+1e2e31119b02a7a9b11eeaa3d1139d88d1fc710e3b033d6314fe6bf0adab83c9  companions/Duskweaver-1.4.5-mam.1.jar
+b6a17a826508bae1001866853a26a95bde38df6948910bd7f0ef3785cc8931c6  companions/Reapwright-choose-one/Reapwright-2.2.0-mam.1.jar
+55b18eb0165dfc3632f0ab9a2ac0999cbcb949401b26439543b20c0a40bf7218  companions/Reapwright-choose-one/Reapwright-2.3.0-dev.1-mam.1.jar
+5dba76ff47fe7e3245b09d1be2a9d2b73e26f4404c79288af6faf063f6068095  companions/VanillaPlusSuite-1.5.8.jar
+bbf63e8ef6177719d13e5aef569abaff7c1869832637b5e2b2029cf691459fc0  companions/WayBridge-1.0.9-mam.1.jar

@@ -1,0 +1,290 @@
+# Built-in encounter additions, copied once into the appropriate profile catalogue.
+frontier:
+  dev5-wolf-pack:
+    rank: C
+    name: Bramblefang Pack
+    mob: WOLF
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.5
+    combat:
+      health: 20
+      attack-damage: 5
+    companions:
+      group:
+        name: Pack Wolf
+        mob: WOLF
+        count: 2
+        combat:
+          health: 14
+          attack-damage: 4
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev5-marauder-patrol:
+    rank: B
+    name: Roadside Marauders
+    mob: PILLAGER
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.75
+    combat:
+      health: 32
+      attack-damage: 6
+      ranged-damage: 6
+    companions:
+      group:
+        name: Patrol Raider
+        mob: PILLAGER
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          ranged-damage: 5
+    rewards:
+      - EMERALD 20
+      - GOLD_INGOT 12
+  dev5-mercenary-company:
+    rank: A
+    name: The Blackwood Company
+    mob: VINDICATOR
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2
+    combat:
+      health: 52
+      attack-damage: 8.5
+      equipment:
+        main-hand:
+          material: DIAMOND_AXE
+          enchantments:
+            minecraft:sharpness: 1
+    companions:
+      group:
+        name: Company Sharpshooter
+        mob: PILLAGER
+        count: 3
+        combat:
+          health: 32
+          attack-damage: 6.5
+          ranged-damage: 5.5
+    rewards:
+      - EMERALD 32
+      - DIAMOND 4
+  dev5-undead-legion:
+    rank: S
+    name: The Hollow Legion
+    mob: ZOMBIE
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2.5
+    combat:
+      health: 75
+      attack-damage: 10
+      heavy-attack-damage: 9
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+        helmet:
+          material: DIAMOND_HELMET
+    companions:
+      group:
+        name: Legion Soldier
+        mob: ZOMBIE
+        count: 4
+        combat:
+          health: 38
+          attack-damage: 8
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 48
+      - DIAMOND 8
+badlands:
+  dev5-wolf-pack:
+    rank: C
+    name: Dustfang Pack
+    mob: WOLF
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.5
+    combat:
+      health: 20
+      attack-damage: 5
+    companions:
+      group:
+        name: Pack Wolf
+        mob: WOLF
+        count: 2
+        combat:
+          health: 14
+          attack-damage: 4
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev5-marauder-patrol:
+    rank: B
+    name: Red Mesa Raiders
+    mob: PILLAGER
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.75
+    combat:
+      health: 32
+      attack-damage: 6
+      ranged-damage: 6
+    companions:
+      group:
+        name: Patrol Raider
+        mob: PILLAGER
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          ranged-damage: 5
+    rewards:
+      - EMERALD 20
+      - GOLD_INGOT 12
+  dev5-mercenary-company:
+    rank: A
+    name: The Scorched Company
+    mob: VINDICATOR
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2
+    combat:
+      health: 52
+      attack-damage: 8.5
+      equipment:
+        main-hand:
+          material: DIAMOND_AXE
+          enchantments:
+            minecraft:sharpness: 1
+    companions:
+      group:
+        name: Company Sharpshooter
+        mob: PILLAGER
+        count: 3
+        combat:
+          health: 32
+          attack-damage: 6.5
+          ranged-damage: 5.5
+    rewards:
+      - EMERALD 32
+      - DIAMOND 4
+  dev5-undead-legion:
+    rank: S
+    name: The Ashen Horde
+    mob: HUSK
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2.5
+    combat:
+      health: 75
+      attack-damage: 10
+      heavy-attack-damage: 9
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+        helmet:
+          material: DIAMOND_HELMET
+    companions:
+      group:
+        name: Legion Soldier
+        mob: HUSK
+        count: 4
+        combat:
+          health: 38
+          attack-damage: 8
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 48
+      - DIAMOND 8
+frost:
+  dev5-wolf-pack:
+    rank: C
+    name: Whitefang Pack
+    mob: WOLF
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.5
+    combat:
+      health: 20
+      attack-damage: 5
+    companions:
+      group:
+        name: Pack Wolf
+        mob: WOLF
+        count: 2
+        combat:
+          health: 14
+          attack-damage: 4
+    rewards:
+      - EMERALD 12
+      - IRON_INGOT 12
+  dev5-marauder-patrol:
+    rank: B
+    name: Frostbound Patrol
+    mob: PILLAGER
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 1.75
+    combat:
+      health: 32
+      attack-damage: 6
+      ranged-damage: 6
+    companions:
+      group:
+        name: Patrol Raider
+        mob: PILLAGER
+        count: 2
+        combat:
+          health: 24
+          attack-damage: 5
+          ranged-damage: 5
+    rewards:
+      - EMERALD 20
+      - GOLD_INGOT 12
+  dev5-mercenary-company:
+    rank: A
+    name: The Icebound Company
+    mob: VINDICATOR
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2
+    combat:
+      health: 52
+      attack-damage: 8.5
+      equipment:
+        main-hand:
+          material: DIAMOND_AXE
+          enchantments:
+            minecraft:sharpness: 1
+    companions:
+      group:
+        name: Company Sharpshooter
+        mob: PILLAGER
+        count: 3
+        combat:
+          health: 32
+          attack-damage: 6.5
+          ranged-damage: 5.5
+    rewards:
+      - EMERALD 32
+      - DIAMOND 4
+  dev5-undead-legion:
+    rank: S
+    name: The Frozen Legion
+    mob: ZOMBIE
+    clue: Search the marked area. All members of this encounter must be defeated.
+    xp-multiplier: 2.5
+    combat:
+      health: 75
+      attack-damage: 10
+      heavy-attack-damage: 9
+      equipment:
+        main-hand:
+          material: DIAMOND_SWORD
+        helmet:
+          material: DIAMOND_HELMET
+    companions:
+      group:
+        name: Legion Soldier
+        mob: STRAY
+        count: 4
+        combat:
+          health: 38
+          attack-damage: 8
+          ranged-damage: 5
+          heavy-attack-damage: 0
+    rewards:
+      - EMERALD 48
+      - DIAMOND 8

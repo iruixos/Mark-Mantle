@@ -1,0 +1,1241 @@
+package com.iruixos.markandmantle;
+
+import com.iruixos.markandmantle.GuildData.Hall;
+import com.iruixos.markandmantle.GuildData.Contributions;
+import com.iruixos.markandmantle.GuildData.Hunt;
+import com.iruixos.markandmantle.GuildData.Point;
+import com.iruixos.markandmantle.GuildData.Rank;
+import com.iruixos.markandmantle.GuildData.MemberSpec;
+import com.iruixos.markandmantle.GuildData.MemberState;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.Difficulty;
+import org.bukkit.HeightMap;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Raider;
+import org.bukkit.entity.Tameable;
+import org.bukkit.entity.Zombie;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityPortalEvent;
+import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+final class Encounters implements Listener {
+    private static final int OWNER_RANGE = 80;
+    private static final int APPROACH_RANGE = 70;
+    private static final int PACK_SPAWN_BATCH = 4;
+    private static final Title.Times SLAIN_TIMES =
+            Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500));
+    private final MarkAndMantle plugin;
+    private final GuildData data;
+    private final BountyLoot equipmentLoot;
+    private final LootCaches lootCaches;
+    private final int aggroRange;
+    private final int tetherRange;
+    private final NamespacedKey ownerKey;
+    private final NamespacedKey huntKey;
+    private final NamespacedKey helperKey;
+    private final NamespacedKey contributorsKey = MarkAndMantle.guildKey("loot-contributors");
+    private final Map<UUID, BossBar> bars = new HashMap<>();
+    private final Map<UUID, Long> completionUntil = new HashMap<>();
+    private final Map<UUID, Runnable> pendingDeaths = new HashMap<>();
+    private final Map<UUID, Long> nextStrikes = new HashMap<>();
+    private final Map<UUID, Integer> nextAbilityMember = new HashMap<>();
+    private final Map<UUID, List<UUID>> helpers = new HashMap<>();
+
+    Encounters(MarkAndMantle plugin, GuildData data, int aggroRange, BountyLoot equipmentLoot, LootCaches lootCaches) {
+        this.plugin = plugin;
+        this.data = data;
+        this.equipmentLoot = equipmentLoot;
+        this.lootCaches = lootCaches;
+        this.aggroRange = aggroRange;
+        this.tetherRange = Math.max(36, aggroRange * 2);
+        ownerKey = MarkAndMantle.guildKey("owner");
+        huntKey = MarkAndMantle.guildKey("hunt");
+        helperKey = MarkAndMantle.guildKey("reinforcement");
+    }
+
+    void tick() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Hunt hunt = data.huntFor(player.getUniqueId());
+            if (hunt == null || hunt.complete() || player.isDead()) {
+                if (hunt != null && hunt.complete() && !player.isDead()
+                        && System.nanoTime() < completionUntil.getOrDefault(player.getUniqueId(),0L)) continue;
+                hideBar(player);
+            }
+        }
+        // Exactly one driver per shared hunt, selected from online members in its world.
+        for (UUID owner : List.copyOf(data.hunts.keySet())) {
+            Hunt hunt = data.hunts.get(owner);
+            if (hunt == null || hunt.complete()) continue;
+            try {
+                driveHunt(owner, hunt);
+            } catch (RuntimeException failure) {
+                plugin.getLogger().log(java.util.logging.Level.SEVERE, "Could not update hunt " + hunt.id(), failure);
+            }
+        }
+    }
+
+    private void driveHunt(UUID owner, Hunt hunt) {
+        Hall hall = data.halls.get(hunt.hall());
+        var online = data.roster(owner).stream().map(Bukkit::getPlayer).filter(java.util.Objects::nonNull).toList();
+        if (online.isEmpty()) return;
+        var locations = hunt.entities().stream().map(Encounters::resolve).filter(java.util.Objects::nonNull)
+                .map(Entity::getLocation).toList();
+        Player player = online.stream().filter(p -> hall != null && !p.isDead() && p.hasPermission("bountyguild.use")
+                && p.getWorld().getUID().equals(hall.world()))
+                .min(java.util.Comparator.comparingDouble(p -> driverDistance(p,hunt,locations))).orElse(null);
+        if (player == null) { online.forEach(this::hideBar); return; }
+        tickHunt(player, hunt);
+        for (Player member : online) {
+            if (member.equals(player)) continue;
+            BossBar source = bars.get(player.getUniqueId());
+            if (source == null || member.isDead() || !member.getWorld().equals(player.getWorld())
+                    || driverDistance(member,hunt,locations) > 48*48) { hideBar(member); continue; }
+            BossBar bar = bars.computeIfAbsent(member.getUniqueId(), ignored -> {
+                BossBar created = BossBar.bossBar(source.name(),source.progress(),source.color(),source.overlay());
+                member.showBossBar(created);
+                return created;
+            });
+            bar.name(source.name()); bar.progress(source.progress()); bar.color(source.color());
+        }
+    }
+
+    private double driverDistance(Player player,Hunt hunt,List<Location> locations){
+        double nearest=Double.POSITIVE_INFINITY;
+        Location observer = player.getLocation();
+        for (Location location : locations)
+            if (location.getWorld().equals(observer.getWorld())) nearest = Math.min(nearest, observer.distanceSquared(location));
+        if(Double.isFinite(nearest))return nearest;
+        Point point=hunt.site()==null?new Point(hunt.x(),0,hunt.z()):hunt.site();
+        double x=player.getX()-point.x(),z=player.getZ()-point.z();
+        return x*x+z*z;
+    }
+
+    private void tickHunt(Player player, Hunt hunt) {
+        World world = player.getWorld();
+        if (hunt.contract().pack()) {
+            tickPack(player,hunt);
+            return;
+        }
+        if (pendingDeaths.containsKey(hunt.target())) return;
+        Mob mob = hunt.target() == null ? null : resolve(hunt.target());
+        if (mob != null && mob.getWorld().equals(world)) {
+            applyAggroRange(mob);
+            repairWolfStats(mob,hunt.contract().combat(),hunt.rank());
+            tether(mob, world, hunt.site());
+            if (mob.getWorld().equals(world) && player.getWorld().equals(world)) updateFight(player, hunt, mob);
+            else hideBar(player);
+            return;
+        }
+        hideBar(player);
+        if (world.getDifficulty() == Difficulty.PEACEFUL || plugin.bountyStructures().pending(hunt)) return;
+        Point last = hunt.lastPosition();
+        if (mob == null && hunt.target() != null && last != null && !entitiesLoaded(world,last)) return;
+        Point place = hunt.site();
+        if (place == null) {
+            if (!near(player.getLocation(), new Point(hunt.x(),0,hunt.z()), hunt.radius())) return;
+            place = plugin.bountyStructures().spawn(hunt);
+            if (place == null) place = findSite(player,hunt);
+        }
+        if (place == null || !near(player.getLocation(), place, APPROACH_RANGE)) return;
+        Point spot = nearbySite(world, place);
+        if (spot == null && world.isChunkLoaded(place.x() >> 4, place.z() >> 4)
+                && plugin.bountyStructures().spawn(hunt) == null) spot = findSite(player, hunt);
+        if (spot == null) return;
+        if (hunt.site() != null && hunt.lastPosition() == null && plugin.bountyStructures().spawn(hunt) == null
+                && !discoveryRange(player, hunt, spot)) return;
+        spawn(player, hunt, spot, mob);
+    }
+
+    private static boolean entitiesLoaded(World world, Point point) {
+        int x = point.x() >> 4, z = point.z() >> 4;
+        return world.isChunkLoaded(x,z) && world.getChunkAt(x,z).isEntitiesLoaded();
+    }
+
+    static Point nearbySite(World world, Point anchor) {
+        // Search nearest columns first, including adjacent loaded chunks at a boundary.
+        for (int radius = 0; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                int x = anchor.x() + dx, z = anchor.z() + dz;
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                if (safeAt(world,x,anchor.y(),z)) return new Point(x,anchor.y(),z);
+                Point point = surface(world,x,z);
+                if (point != null && Math.abs(point.y() - anchor.y()) <= 8) return point;
+            }
+        }
+        return null;
+    }
+
+    private void tether(Mob mob, World world, Point anchor) {
+        if (anchor == null || near(mob.getLocation(), anchor, tetherRange)) return;
+        Point home = nearbySite(world, anchor);
+        if (home != null && mob.teleport(pointLocation(world, home))) mob.setTarget(null);
+    }
+
+    private void tickPack(Player player, Hunt hunt) {
+        World world = player.getWorld();
+        if (world.getDifficulty() == Difficulty.PEACEFUL || plugin.bountyStructures().pending(hunt)) {
+            hideBar(player); return;
+        }
+        Point anchor = hunt.site();
+        if (anchor == null) {
+            if (!near(player.getLocation(),new Point(hunt.x(),0,hunt.z()),hunt.radius())) return;
+            anchor = plugin.bountyStructures().spawn(hunt);
+            if (anchor == null) anchor = findSite(player,hunt);
+            if (anchor == null || !near(player.getLocation(),anchor,APPROACH_RANGE)) return;
+        }
+        var specs = hunt.contract().members();
+        Map<Integer, Mob> existing = new HashMap<>();
+        Map<Integer, Mob> attackers = new HashMap<>();
+        for (int i = 0; i < specs.size(); i++) {
+            MemberState state = hunt.members().get(i);
+            if (state.defeated() || state.entity() == null) continue;
+            Mob mob = resolve(state.entity());
+            if (mob == null) continue;
+            existing.put(i, mob);
+            if (!mob.getWorld().equals(world)) continue;
+            tether(mob, world, anchor);
+            if (!mob.getWorld().equals(world) || !player.getWorld().equals(world)) continue;
+            CombatLoadout combat = specs.get(i).combat();
+            applyAggroRange(mob);
+            repairWolfStats(mob, combat, hunt.rank());
+            double distance = mob.getLocation().distanceSquared(player.getLocation());
+            if (distance <= 48*48 && mob instanceof org.bukkit.entity.Wolf wolf && wolf.getTarget() == null)
+                wolf.setTarget(player);
+            if (distance <= 14*14 && hasAttack(combat,hunt.rank())) attackers.put(i,mob);
+        }
+        long now = System.nanoTime();
+        if (!attackers.isEmpty() && attackReady(hunt,now)) {
+            int caster = selectCaster(specs.size(), nextAbilityMember.getOrDefault(hunt.id(),0),
+                    i -> attackers.containsKey(i) && castAttack(player,hunt,attackers.get(i),specs.get(i).combat(),now));
+            if (caster >= 0) nextAbilityMember.put(hunt.id(), (caster + 1) % specs.size());
+        }
+        if (existing.isEmpty() && hunt.site() != null && near(player.getLocation(), anchor, APPROACH_RANGE)
+                && world.isChunkLoaded(anchor.x() >> 4, anchor.z() >> 4) && plugin.bountyStructures().spawn(hunt) == null) {
+            Point safe = nearbySite(world, anchor);
+            anchor = safe != null ? safe : findSite(player, hunt);
+            if (anchor == null || (hunt.defeatedCount() == 0 && hunt.entities().isEmpty()
+                    && !discoveryRange(player, hunt, anchor))) {
+                hideBar(player);
+                return;
+            }
+        }
+        Hunt updated = spawnPackBatch(player,hunt,anchor,world,existing);
+        Location observer = player.getLocation();
+        if (existing.values().stream().anyMatch(m -> m.isValid() && m.getWorld().equals(observer.getWorld())
+                && m.getLocation().distanceSquared(observer) <= 48*48)) updatePackBar(player,updated);
+        else hideBar(player);
+    }
+
+    static int selectCaster(int count, int first, java.util.function.IntPredicate cast) {
+        for (int offset = 0; offset < count; offset++) {
+            int index = (first + offset) % count;
+            if (cast.test(index)) return index;
+        }
+        return -1;
+    }
+
+    Hunt spawnPackBatch(Player player, Hunt hunt, Point anchor, World world, Map<Integer,Mob> existing) {
+        if (!player.getWorld().equals(world) || !near(player.getLocation(),anchor,APPROACH_RANGE)) return hunt;
+        UUID owner = data.leaderOf(player.getUniqueId());
+        var specs = hunt.contract().members();
+        Hunt updated = hunt;
+        List<Mob> spawned = new ArrayList<>(PACK_SPAWN_BATCH);
+        List<Mob> displaced = new ArrayList<>();
+        boolean committed = false;
+        try {
+            for (int i = 0; i < specs.size() && spawned.size() < PACK_SPAWN_BATCH; i++) {
+                MemberState state = hunt.members().get(i);
+                Mob old = existing.get(i);
+                if (state.defeated() || pendingDeaths.containsKey(state.entity()) || (old != null && old.getWorld().equals(world))) continue;
+                Point last = state.position();
+                if (old == null && state.entity() != null && last != null && !entitiesLoaded(world,last)) continue;
+                Point spot = packPosition(world,anchor,i,existing.values());
+                if (spot == null || !player.getWorld().equals(world)) continue;
+                if (old != null) updated = snapshot(updated,i,old,owner);
+                Mob mob = createMob(player,updated,spot,specs.get(i),i);
+                spawned.add(mob);
+                if (!mob.isValid() || !mob.getWorld().equals(world)) {
+                    mob.remove();
+                    spawned.removeLast();
+                    continue;
+                }
+                if (old != null) displaced.add(old);
+                existing.put(i,mob);
+                updated = updated.withMember(i,new MemberState(mob.getUniqueId(),spot,false),anchor,Set.of());
+            }
+            if (spawned.isEmpty()) return hunt;
+            // Spawning dispatches synchronous events. Recheck the hunt and every staged member before publishing IDs.
+            if (data.hunts.get(owner) != hunt || spawned.stream().anyMatch(m -> !m.isValid() || !m.getWorld().equals(world))
+                    || !save(owner, updated)) return hunt;
+            committed = true;
+            displaced.forEach(Entity::remove);
+            if (hunt.defeatedCount() == 0 && hunt.entities().isEmpty())
+                player.sendMessage(Component.text("You found "+hunt.contract().name()+". Defeat all "+specs.size()+" targets.",hunt.rank().color));
+            for (Mob mob : spawned)
+                world.spawnParticle(Particle.SOUL_FIRE_FLAME,mob.getLocation().add(0,1,0),12,0.3,0.5,0.3,0.015);
+            return updated;
+        } finally {
+            if (!committed) spawned.forEach(Entity::remove);
+        }
+    }
+
+    static float completionProgress(int defeated,int total) {
+        return total <= 0 ? 0 : Math.clamp((float)defeated/total,0,1);
+    }
+
+    private void updatePackBar(Player player,Hunt hunt) {
+        BossBar.Color color=switch(hunt.rank()){case S->BossBar.Color.RED;case A->BossBar.Color.YELLOW;case B->BossBar.Color.BLUE;case C->BossBar.Color.GREEN;default->BossBar.Color.WHITE;};
+        Component title=Component.text(hunt.contract().name()+" | Defeated "+hunt.defeatedCount()+"/"+hunt.contract().count(),hunt.rank().color);
+        float progress=completionProgress(hunt.defeatedCount(),hunt.contract().count());
+        BossBar bar=bars.computeIfAbsent(player.getUniqueId(),ignored->{BossBar created=BossBar.bossBar(title,progress,color,BossBar.Overlay.PROGRESS);player.showBossBar(created);return created;});
+        bar.name(title);
+        bar.progress(progress);
+    }
+
+    private Point packPosition(World world, Point anchor, int index, java.util.Collection<Mob> mobs) {
+        for(int attempt=0;attempt<=48;attempt++){
+            // Every slot can reuse the anchor after earlier members on a small island die.
+            int radius=(attempt==0&&index==0)||attempt==48?0:2+attempt/8*2;
+            double angle=(index*2.399963+attempt*Math.PI/4);
+            int x=anchor.x()+(int)Math.round(radius*Math.cos(angle)),z=anchor.z()+(int)Math.round(radius*Math.sin(angle));
+            if(!world.isChunkLoaded(x>>4,z>>4))continue;
+            Point p=safeAt(world,x,anchor.y(),z)?new Point(x,anchor.y(),z):surface(world,x,z);
+            if(p==null||Math.abs(p.y()-anchor.y())>5)continue;
+            Location location = pointLocation(world,p);
+            boolean occupied = mobs.stream().anyMatch(e -> e.getWorld().equals(world) && e.getLocation().distanceSquared(location)<4);
+            if(!occupied)return p;
+        }
+        return null;
+    }
+
+    private void updateFight(Player player, Hunt hunt, Mob mob) {
+        if (mob.getLocation().distanceSquared(player.getLocation()) > 48 * 48) {
+            hideBar(player);
+            return;
+        }
+        double max = mob.getAttribute(Attribute.MAX_HEALTH).getValue();
+        if (hunt.rank() == Rank.A || hunt.rank() == Rank.S) {
+            BossBar.Color color = hunt.rank() == Rank.S ? BossBar.Color.RED : BossBar.Color.YELLOW;
+            BossBar bar = bars.computeIfAbsent(player.getUniqueId(), ignored -> {
+                BossBar created = BossBar.bossBar(mob.name(), 1, color, BossBar.Overlay.PROGRESS);
+                player.showBossBar(created);
+                return created;
+            });
+            bar.progress((float) Math.clamp(mob.getHealth() / max, 0, 1));
+        }
+        if (hunt.rank() == Rank.A && hunt.contract().combat().abilities().isEmpty() && !hunt.reinforcements() && mob.getHealth() <= max / 2) {
+            if (save(data.leaderOf(player.getUniqueId()), hunt.calledReinforcements())) {
+                callReinforcements(player, hunt, mob);
+            }
+        }
+        long now = System.nanoTime();
+        CombatLoadout combat = hunt.contract().combat();
+        if (mob.getWorld().equals(player.getWorld()) && mob.getLocation().distanceSquared(player.getLocation()) <= 14*14
+                && hasAttack(combat,hunt.rank()) && attackReady(hunt,now)) castAttack(player,hunt,mob,combat,now);
+    }
+
+    private static Mob resolve(UUID id) {
+        Entity entity = Bukkit.getEntity(id);
+        return entity instanceof Mob mob && mob.isValid() && !mob.isDead() ? mob : null;
+    }
+
+    static Point surface(World world, int x, int z) {
+        int y = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1;
+        return safeAt(world, x, y, z) ? new Point(x, y, z) : null;
+    }
+
+    private static boolean safeAt(World world, int x, int y, int z) {
+        if (y <= world.getMinHeight() || y + 2 >= world.getMaxHeight()) {
+            return false;
+        }
+        Block floor = world.getBlockAt(x, y - 1, z);
+        if (!floor.getType().isSolid() || !floor.getType().isOccluding()
+                || floor.getType() == Material.MAGMA_BLOCK || floor.getType() == Material.ICE
+                || org.bukkit.Tag.LOGS.isTagged(floor.getType())) {
+            return false;
+        }
+        for (int above = 0; above < 3; above++) {
+            Block space = world.getBlockAt(x, y + above, z);
+            if (!space.getType().isAir() && space.getType() != Material.SHORT_GRASS
+                    && space.getType() != Material.FERN && space.getType() != Material.SNOW) {
+                return false;
+            }
+        }
+        return world.getWorldBorder().isInside(new Location(world, x + 0.5, y, z + 0.5));
+    }
+
+    static Point bandColumn(int x, int z, int radius, java.util.random.RandomGenerator random) {
+        double angle = random.nextDouble(Math.PI * 2);
+        double distance = random.nextDouble(radius * 0.37, radius * 0.94);
+        return new Point(x + (int) Math.round(Math.cos(angle) * distance), 0,
+                z + (int) Math.round(Math.sin(angle) * distance));
+    }
+
+    // Both async probes may have finished before this main-thread check runs.
+    static Point ordinarySite(World world, int x, int z, Point column) {
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || !world.isChunkLoaded(column.x() >> 4, column.z() >> 4)
+                || surface(world, x, z) == null) return null;
+        return surface(world, column.x(), column.z());
+    }
+
+    private static boolean discoveryRange(Player player, Hunt hunt, Point site) {
+        Location observer = player.getLocation();
+        return near(observer, new Point(hunt.x(), 0, hunt.z()), hunt.radius())
+                && Math.abs(site.y() - observer.getY()) <= 32;
+    }
+
+    private static Point discoveryColumn(Location observer, int x, int z, int minimumRange) {
+        World world = observer.getWorld();
+        Point column = new Point(x, 0, z);
+        if (!near(observer, column, APPROACH_RANGE) || near(observer, column, minimumRange)
+                || !world.isChunkLoaded(x >> 4, z >> 4)) return null;
+        Point point = surface(world, x, z);
+        return point != null && Math.abs(point.y() - observer.getY()) <= 32 ? point : null;
+    }
+
+    private static Point findSite(Player player, Hunt hunt) {
+        Location observer = player.getLocation();
+        for (int attempt = 0; attempt < 32; attempt++) {
+            Point column = bandColumn(hunt.x(), hunt.z(), hunt.radius(), ThreadLocalRandom.current());
+            Point site = discoveryColumn(observer, column.x(), column.z(), 16);
+            if (site != null) return site;
+        }
+        // Old contracts have no validated anchor. Their dry map center may be an isolated island.
+        for (int radius : new int[]{18, 8, 3, 0}) {
+            for (int spoke = 0; spoke < (radius == 0 ? 1 : 8); spoke++) {
+                double angle = spoke * Math.PI / 4;
+                Point site = discoveryColumn(observer, hunt.x() + (int) Math.round(radius * Math.cos(angle)),
+                        hunt.z() + (int) Math.round(radius * Math.sin(angle)), 2);
+                if (site != null) return site;
+            }
+        }
+        return null;
+    }
+
+    private void spawn(Player player, Hunt hunt, Point point, Mob displaced) {
+        UUID owner = data.leaderOf(player.getUniqueId());
+        Hunt updated = displaced == null ? hunt : snapshot(hunt,0,displaced,owner);
+        World world = player.getWorld();
+        Mob mob = createMob(player,updated,point,hunt.contract().members().getFirst(),0);
+        boolean committed = false;
+        try {
+            if (mob.isValid() && mob.getWorld().equals(world) && data.hunts.get(owner) == hunt)
+                committed = save(owner,updated.withTarget(point,mob.getUniqueId()));
+        } finally {
+            if (!committed) mob.remove();
+        }
+        if (!committed) return;
+        if (displaced != null) displaced.remove();
+        player.sendMessage(Component.text("You found " + hunt.contract().name() + ". Look for the marked target.",
+                hunt.rank().color));
+        mob.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, mob.getLocation().add(0, 1, 0),
+                20, 0.4, 0.7, 0.4, 0.015);
+    }
+
+    private Mob createMob(Player player,Hunt hunt,Point point,MemberSpec spec,int index) {
+        UUID owner=data.leaderOf(player.getUniqueId());
+        return (Mob) player.getWorld().spawnEntity(pointLocation(player.getWorld(), point), spec.mob(),
+                org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
+                    Mob target = (Mob) entity;
+                    tag(target, owner, hunt.id(), false);
+                    restoreContributions(target, hunt.contributions().get(index));
+                    target.customName(Component.text(spec.name(), hunt.rank().color));
+                    target.setCustomNameVisible(true);
+                    target.setPersistent(true);
+                    target.setPersistenceRequired(true);
+                    target.setCanPickupItems(false);
+                    applyAggroRange(target);
+                    initializeCombat(target,spec,hunt.rank(),player);
+                });
+    }
+
+    // Species state changes (especially untaming wolves) can reset vanilla attributes.
+    // Set age, tame state and equipment before applying the contract's combat values.
+    static void initializeCombat(Mob target,MemberSpec spec,Rank rank,Player player) {
+        if (target instanceof Zombie zombie) {
+            zombie.setAdult();
+            zombie.setCanBreakDoors(false);
+            suppressNativeReinforcements(zombie);
+        }
+        if (target instanceof Raider raider) raider.setCanJoinRaid(false);
+        if (target instanceof org.bukkit.entity.Wolf wolf) {
+            wolf.setAdult();
+            wolf.setTamed(false);
+            wolf.setAngry(true);
+            if (player != null) wolf.setTarget(player);
+        }
+        applyLoadout(target, spec.combat(), rank);
+    }
+
+    private static void applyLoadout(Mob target, CombatLoadout loadout, Rank rank) {
+        var equipment = target.getEquipment();
+        if (equipment != null) loadout.equip(equipment, rank, target.getType());
+        var health = target.getAttribute(Attribute.MAX_HEALTH);
+        health.setBaseValue(loadout.healthFor(rank));
+        target.setHealth(health.getValue());
+        var attack = target.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (attack != null) attack.setBaseValue(loadout.attackDamageFor(rank));
+    }
+
+    // Repair wolves already spawned by dev.5 without resurrecting them or resetting
+    // their combat progress. Preserve the fraction of health they had remaining.
+    static void repairWolfStats(Mob mob,CombatLoadout combat,Rank rank) {
+        if (!(mob instanceof org.bukkit.entity.Wolf)) return;
+        var health=mob.getAttribute(Attribute.MAX_HEALTH);
+        double configured=combat.healthFor(rank);
+        if (Double.compare(health.getBaseValue(),configured)!=0) {
+            double fraction=Math.clamp(mob.getHealth()/health.getValue(),0,1);
+            health.setBaseValue(configured);
+            mob.setHealth(Math.clamp(fraction*health.getValue(),0,health.getValue()));
+        }
+        var attack=mob.getAttribute(Attribute.ATTACK_DAMAGE);
+        double damage=combat.attackDamageFor(rank);
+        if (attack!=null && Double.compare(attack.getBaseValue(),damage)!=0) attack.setBaseValue(damage);
+    }
+
+    private void applyAggroRange(Mob mob) {
+        var range = mob.getAttribute(Attribute.FOLLOW_RANGE);
+        if (range != null && range.getBaseValue() != aggroRange) {
+            range.setBaseValue(aggroRange);
+        }
+    }
+
+    private static void suppressNativeReinforcements(Zombie zombie) {
+        var chance = zombie.getAttribute(Attribute.SPAWN_REINFORCEMENTS);
+        if (chance == null) return;
+        chance.setBaseValue(0);
+        for (var modifier : List.copyOf(chance.getModifiers())) chance.removeModifier(modifier);
+    }
+
+    private void callReinforcements(Player player, Hunt hunt, Mob target) {
+        World world = target.getWorld();
+        Location center = target.getLocation();
+        player.sendMessage(Component.text("The target called for reinforcements!", hunt.rank().color));
+        world.playSound(center, Sound.EVENT_RAID_HORN, 0.65f, 1);
+        CombatLoadout waveGear = hunt.rank() == Rank.A && hunt.contract().armouredReinforcements()
+                ? CombatLoadout.ironReinforcement() : null;
+        int spawned = 0;
+        for (int attempt = 0; attempt < 12 && spawned < hunt.contract().reinforcementLimit(); attempt++) {
+            double angle = attempt * Math.PI / 6;
+            int x = center.getBlockX() + (int) Math.round(5 * Math.cos(angle));
+            int z = center.getBlockZ() + (int) Math.round(5 * Math.sin(angle));
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                continue;
+            }
+            Point point = surface(world, x, z);
+            if (point == null || Math.abs(center.getY() - point.y()) > 3) {
+                continue;
+            }
+            Entity minion = world.spawnEntity(pointLocation(world, point), EntityType.HUSK,
+                    org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, entity -> {
+                        Zombie zombie = (Zombie) entity;
+                        tag(zombie, data.leaderOf(player.getUniqueId()), hunt.id(), true);
+                        zombie.customName(Component.text("Guild Bounty Reinforcement", NamedTextColor.GRAY));
+                        zombie.setAdult();
+                        suppressNativeReinforcements(zombie);
+                        if (waveGear != null) applyLoadout(zombie, waveGear, hunt.rank());
+                        zombie.setCanPickupItems(false);
+                        zombie.setPersistent(false);
+                    });
+            if (minion instanceof Mob mob && mob.isValid()) {
+                mob.setTarget(player);
+                helpers.computeIfAbsent(hunt.id(), ignored -> new ArrayList<>()).add(mob.getUniqueId());
+                spawned++;
+            }
+        }
+    }
+
+    private void warnOfStrike(Player player, Hunt hunt, Mob target, double damage) {
+        Location mark = player.getLocation().clone();
+        World world = mark.getWorld();
+        world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.65f, 0.9f);
+        Set<UUID> warned = warnNearby(player, mark, "Heavy strike incoming. Move!");
+        for (int delay = 0; delay < 30; delay += 5) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!active(player, hunt, target)) {
+                    return;
+                }
+                for (int i = 0; i < 16; i++) {
+                    double angle = i * Math.PI / 8;
+                    Location edge = mark.clone().add(Math.cos(angle) * 3, 0.15, Math.sin(angle) * 3);
+                    world.spawnParticle(Particle.FLAME, edge, 1, 0, 0, 0, 0);
+                }
+            }, delay);
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!active(player, hunt, target)) {
+                return;
+            }
+            world.spawnParticle(Particle.EXPLOSION, mark, 1);
+            world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.75f, 1.2f);
+            for (Player nearby : world.getNearbyPlayers(mark, 3)) {
+                if (warned.contains(nearby.getUniqueId()) && eligible(nearby, world)
+                        && nearby.getLocation().distanceSquared(mark) <= 9) {
+                    nearby.damage(damage, target);
+                }
+            }
+        }, 30);
+    }
+
+    private Set<UUID> warnNearby(Player driver, Location mark, String message) {
+        Set<UUID> roster = data.roster(driver.getUniqueId());
+        Set<UUID> warned = new HashSet<>();
+        for (Player ally : mark.getWorld().getNearbyPlayers(mark, 16)) {
+            if (roster.contains(ally.getUniqueId()) && eligible(ally, mark.getWorld())) {
+                ally.sendActionBar(Component.text(message, NamedTextColor.RED));
+                warned.add(ally.getUniqueId());
+            }
+        }
+        return warned;
+    }
+
+    private static boolean eligible(Player player, World world) {
+        return player != null && player.isOnline() && !player.isDead() && world.equals(player.getWorld())
+                && player.hasPermission("bountyguild.use");
+    }
+
+    private static boolean hasAttack(CombatLoadout combat, Rank rank) {
+        return !combat.abilities().isEmpty() || combat.heavyAttackDamageFor(rank) > 0;
+    }
+
+    private boolean attackReady(Hunt hunt, long now) {
+        return now >= nextStrikes.computeIfAbsent(hunt.id(),ignored->now+6_000_000_000L);
+    }
+
+    private boolean castAttack(Player player,Hunt hunt,Mob mob,CombatLoadout combat,long now){
+        if (!mob.isValid() || !mob.getWorld().equals(player.getWorld())) return false;
+        Hunt current=data.hunts.get(data.leaderOf(player.getUniqueId()));
+        if(current==null||current.complete()||!current.id().equals(hunt.id()))return false;
+        if (combat.abilities().isEmpty()) {
+            nextStrikes.put(hunt.id(), now + 12_000_000_000L);
+            warnOfStrike(player,hunt,mob,combat.heavyAttackDamageFor(hunt.rank()));
+            return true;
+        }
+        var available=combat.abilities().stream().filter(a->a!=CombatLoadout.Ability.REINFORCEMENTS||!current.reinforcements())
+                .filter(a->a!=CombatLoadout.Ability.HEAL||mob.getHealth()<mob.getAttribute(Attribute.MAX_HEALTH).getValue()*0.8).toList();
+        if(available.isEmpty())return false;
+        var ability=available.get(ThreadLocalRandom.current().nextInt(available.size()));
+        nextStrikes.put(hunt.id(),now+combat.abilityCooldown()*1_000_000_000L);
+        Location mark=player.getLocation().clone();
+        World world=mark.getWorld();
+        String label=ability.name().toLowerCase(java.util.Locale.ROOT).replace('_',' ');
+        Set<UUID> warned = warnNearby(player, mark, "Incoming "+label+"!");
+        world.playSound(mark,Sound.ENTITY_WITHER_AMBIENT,0.5f,1.25f);
+        for(int delay=0;delay<30;delay+=5)Bukkit.getScheduler().runTaskLater(plugin,()->{
+            if(!active(player,hunt,mob))return;
+            for(int i=0;i<16;i++){
+                double angle=i*Math.PI/8;
+                world.spawnParticle(Particle.FLAME,mark.clone().add(Math.cos(angle)*3,0.15,Math.sin(angle)*3),1,0,0,0,0);
+            }
+        },delay);
+        Bukkit.getScheduler().runTaskLater(plugin,()->{
+            if(!active(player,hunt,mob))return;
+            switch(ability){
+                case GROUND_SLAM -> {
+                    world.spawnParticle(Particle.EXPLOSION,mark,1);
+                    world.playSound(mark,Sound.ENTITY_GENERIC_EXPLODE,0.75f,1.2f);
+                    for(Player ally:world.getNearbyPlayers(mark,3))
+                        if(warned.contains(ally.getUniqueId()) && eligible(ally, world)&&ally.getLocation().distanceSquared(mark)<=9)
+                            ally.damage(combat.attackDamageFor(hunt.rank())*1.25,mob);
+                }
+                case CHARGE -> {
+                    var direction=mark.toVector().subtract(mob.getLocation().toVector()).setY(0);
+                    if(direction.lengthSquared()>0.01)mob.setVelocity(direction.normalize().multiply(0.9).setY(0.15));
+                    world.spawnParticle(Particle.CLOUD,mob.getLocation(),12,0.3,0.3,0.3,0.03);
+                    Bukkit.getScheduler().runTaskLater(plugin,()->{
+                        if(!active(player,hunt,mob))return;
+                        for(Player ally:world.getNearbyPlayers(mob.getLocation(),2.5))
+                            if(warned.contains(ally.getUniqueId()) && eligible(ally, world))ally.damage(combat.attackDamageFor(hunt.rank()),mob);
+                    },8);
+                }
+                case SPLASH_POTION -> {
+                    world.spawnParticle(Particle.WITCH,mark,35,1,0.5,1,0.05);
+                    world.playSound(mark,Sound.ENTITY_SPLASH_POTION_BREAK,0.8f,1);
+                    for(Player ally:world.getNearbyPlayers(mark,3))
+                        if(warned.contains(ally.getUniqueId()) && eligible(ally, world)&&ally.getLocation().distanceSquared(mark)<=9)
+                            ally.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS,100,0));
+                }
+                case SHIELD -> {
+                    mob.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE,100,1));
+                    world.spawnParticle(Particle.ENCHANT,mob.getLocation().add(0,1,0),30,0.5,0.7,0.5,0.05);
+                }
+                case HEAL -> {
+                    double max=mob.getAttribute(Attribute.MAX_HEALTH).getValue();
+                    mob.setHealth(Math.min(max,mob.getHealth()+max*0.15));
+                    world.spawnParticle(Particle.HEART,mob.getLocation().add(0,1,0),6,0.4,0.5,0.4,0);
+                }
+                case REINFORCEMENTS -> {
+                    UUID owner=data.leaderOf(player.getUniqueId());
+                    Hunt latest=data.hunts.get(owner);
+                    if(latest!=null&&!latest.reinforcements()&&save(owner,latest.calledReinforcements()))callReinforcements(player,latest,mob);
+                }
+            }
+        },30);
+        return true;
+    }
+
+    private boolean active(Player player, Hunt hunt, Mob target) {
+        Hunt current = data.hunts.get(data.leaderOf(player.getUniqueId()));
+        Hall hall = data.halls.get(hunt.hall());
+        return player.isOnline() && hall != null && hall.world().equals(target.getWorld().getUID())
+                && player.getWorld().equals(target.getWorld()) && current != null && !current.complete()
+                && current.tracks(target.getUniqueId()) && current.id().equals(hunt.id()) && target.isValid();
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void rangedDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Projectile projectile)
+                || !(projectile.getShooter() instanceof Mob shooter)) {
+            return;
+        }
+        Hunt hunt = data.hunts.get(owner(shooter));
+        if (hunt == null || hunt.complete() || !hunt.tracks(shooter.getUniqueId())) {
+            return;
+        }
+        CombatLoadout combat=hunt.contract().pack()?hunt.contract().members().get(hunt.memberIndex(shooter.getUniqueId())).combat():hunt.contract().combat();
+        Double damage = combat.rangedDamage();
+        if(damage==null&&combat.rangedMultiplier()!=1)damage=event.getDamage()*combat.rangedMultiplier();
+        if (damage != null) {
+            if (damage == 0) {
+                event.setCancelled(true);
+            } else {
+                event.setDamage(damage);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void suppressDrops(EntityDeathEvent event) {
+        if (owner(event.getEntity()) != null) {
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void death(EntityDeathEvent event) {
+        UUID owner = owner(event.getEntity());
+        if (owner == null || event.isCancelled()) return;
+        Hunt hunt = data.hunts.get(owner);
+        if (hunt == null || hunt.complete() || !hunt.tracks(event.getEntity().getUniqueId())) {
+            return;
+        }
+        Entity source = damageActor(event.getDamageSource().getDirectEntity(), event.getDamageSource().getCausingEntity());
+        UUID responsible = playerId(source);
+        Player killer = responsible == null ? event.getEntity().getKiller() : Bukkit.getPlayer(responsible);
+        Location spot = event.getEntity().getLocation();
+        Set<UUID> roster=data.roster(owner);
+        boolean group=roster.size()>1;
+        Player player = group ? killer : Bukkit.getPlayer(owner);
+        Hall issuingHall = data.halls.get(hunt.hall());
+        boolean credited = issuingHall != null && issuingHall.world().equals(spot.getWorld().getUID())
+                && player != null && !player.isDead() && player.getWorld().equals(spot.getWorld())
+                && player.getLocation().distanceSquared(spot) <= OWNER_RANGE * OWNER_RANGE && killer != null
+                && (!group || (roster.contains(killer.getUniqueId()) && eligible(killer, spot.getWorld())));
+        Set<UUID> participants = contributors(event.getEntity());
+        if (killer!=null) participants.add(killer.getUniqueId());
+        if(group)participants.retainAll(roster);
+        UUID victim = event.getEntity().getUniqueId();
+        // Preserve eligibility at the kill. Wait for final dispatch before publishing any state or rewards.
+        Runnable previous = pendingDeaths.put(victim, () -> {
+            Hunt current = data.hunts.get(owner);
+            if (!event.isCancelled() && (event.getEntity().isDead() || event.getEntity().getHealth() <= 0)
+                    && current != null && !current.complete() && current.id().equals(hunt.id()) && current.tracks(victim))
+                settleDeath(owner, current, victim, spot, roster, participants, credited);
+        });
+        if (previous == null) Bukkit.getScheduler().runTask(plugin, () -> {
+            Runnable settlement = pendingDeaths.remove(victim);
+            if (settlement != null) settlement.run();
+        });
+    }
+
+    private void settleDeath(UUID owner, Hunt hunt, UUID victim, Location spot, Set<UUID> roster,
+                             Set<UUID> participants, boolean credited) {
+        boolean group = roster.size() > 1;
+        Player player = Bukkit.getPlayer(owner);
+        Hunt updated = hunt.contract().pack()
+                ? hunt.withMember(hunt.memberIndex(victim),
+                    new MemberState(null,null,credited),hunt.site(),credited?participants:Set.of())
+                : credited ? hunt.finish() : hunt.withTarget(null, null);
+        boolean persisted;
+        if (updated.complete()) {
+            var round = plugin.currentRound(data.halls.get(hunt.hall()), hunt.rank());
+            try {
+                if (group) {
+                    participants.addAll(updated.participants());
+                    participants.retainAll(roster);
+                    Map<UUID, List<ItemStack>> equipment = new HashMap<>();
+                    for (UUID contributor : participants) {
+                        equipment.put(contributor, equipmentLoot.roll(hunt.rank(), hunt.contract(), ThreadLocalRandom.current()));
+                    }
+                    data.completeParty(owner, updated, participants, equipment, round);
+                } else {
+                    data.completeSolo(owner, updated, equipmentLoot.roll(hunt.rank(), hunt.contract(), ThreadLocalRandom.current()), round);
+                }
+                persisted = true;
+            } catch (IOException failure) {
+                plugin.getLogger().severe("Could not persist bounty completion: " + failure.getMessage());
+                persisted = false;
+            }
+        } else {
+            persisted = save(owner, updated);
+        }
+        if (persisted) {
+            if (hunt.contract().pack() && !updated.complete()) {
+                for(UUID member:roster){
+                    Player ally=Bukkit.getPlayer(member);
+                    if(ally==null)continue;
+                    if(bars.containsKey(member))updatePackBar(ally,updated);
+                    ally.sendMessage(Component.text(credited?"Target defeated: "+updated.defeatedCount()+"/"+updated.contract().count():"A bounty target will return to the search area.",hunt.rank().color));
+                }
+                return;
+            }
+            cleanFight(owner, hunt);
+            if (updated.complete()) {
+                if (updated.contract().pack()) {
+                    for(UUID member:roster){
+                        Player ally=Bukkit.getPlayer(member);
+                        if(ally==null||!ally.getWorld().equals(spot.getWorld())||ally.getLocation().distanceSquared(spot)>OWNER_RANGE*OWNER_RANGE)continue;
+                        updatePackBar(ally,updated);
+                        completionUntil.put(member,System.nanoTime()+1_000_000_000L);
+                    }
+                }
+                plugin.bountyStructures().defeated(hunt);
+                participants.addAll(updated.participants());
+                if(!group && player != null && player.getWorld().equals(spot.getWorld())){
+                    if (!data.pendingGear(owner).isEmpty() && !lootCaches.place(player, hunt, participants)) {
+                        lootCaches.fallback(player, updated, spot);
+                    }
+                }
+                if(group){
+                    for(UUID member:roster){
+                        Player ally=Bukkit.getPlayer(member);
+                        if(ally==null)continue;
+                        if(participants.contains(member)){
+                            showBountySlain(ally,hunt);
+                            ally.sendMessage(Component.text("Party bounty complete. Claim your payout and equipment at the issuing lectern.",hunt.rank().color));
+                            if (ally.getWorld().equals(spot.getWorld()) && !ally.isDead()
+                                    && ally.getLocation().distanceSquared(spot) <= OWNER_RANGE * OWNER_RANGE) {
+                                lootCaches.placePersonal(ally, updated);
+                            }
+                        }else ally.sendMessage(Component.text("Party bounty complete. No reward earned: no recorded contribution.",NamedTextColor.GRAY));
+                    }
+                }else if (player != null) showBountySlain(player, hunt);
+            }
+            if (player != null && !group) {
+                String message = credited ? "Bounty complete. Return to " + data.halls.get(hunt.hall()).name()
+                        + " and use the " + hunt.rank() + "-rank lectern."
+                        : "Your bounty target will return to the search area.";
+                player.sendMessage(Component.text(message, hunt.rank().color));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void recordContribution(EntityDamageByEntityEvent event) {
+        UUID owner = owner(event.getEntity());
+        Hunt hunt = owner == null ? null : data.hunts.get(owner);
+        if (hunt == null || hunt.complete() || !hunt.tracks(event.getEntity().getUniqueId()) || event.getFinalDamage() <= 0) return;
+        UUID attacker = playerId(damageActor(event.getDamager(), event.getDamageSource().getCausingEntity()));
+        Player participant = attacker == null ? null : Bukkit.getPlayer(attacker);
+        Hall hall = data.halls.get(hunt.hall());
+        if (participant == null || hall == null || !hall.world().equals(event.getEntity().getWorld().getUID())
+                || !participant.getWorld().equals(event.getEntity().getWorld())) return;
+        var roster = data.roster(owner);
+        if(roster.size()>1){
+            if(!roster.contains(participant.getUniqueId()))return;
+            if(!participant.hasPermission("bountyguild.use")||participant.isDead())return;
+            var key=damageKey(participant.getUniqueId());
+            var pdc=event.getEntity().getPersistentDataContainer();
+            double accumulated=pdc.getOrDefault(key,PersistentDataType.DOUBLE,0d);
+            accumulated+=Math.min(event.getFinalDamage(),((org.bukkit.entity.LivingEntity)event.getEntity()).getHealth());
+            pdc.set(key,PersistentDataType.DOUBLE,accumulated);
+            double minimum=Math.clamp(plugin.getConfig().getDouble("bounties.parties.minimum-contribution-damage",2),0,100);
+            if(accumulated<minimum)return;
+        }
+        Set<UUID> ids = contributors(event.getEntity());
+        if (ids.size() < 64 && ids.add(participant.getUniqueId())) writeContributors(event.getEntity(), ids);
+    }
+
+    private static NamespacedKey damageKey(UUID player) {
+        return MarkAndMantle.guildKey("contribution-" + player);
+    }
+
+    private void writeContributors(Entity target, Set<UUID> ids) {
+        target.getPersistentDataContainer().set(contributorsKey, PersistentDataType.STRING,
+                ids.stream().sorted().map(UUID::toString).collect(java.util.stream.Collectors.joining(";")));
+    }
+
+    private Hunt snapshot(Hunt hunt, int index, Entity target, UUID owner) {
+        Contributions saved = hunt.contributions().getOrDefault(index, Contributions.EMPTY);
+        Set<UUID> ids = contributors(target);
+        ids.addAll(saved.qualified());
+        var damage = new HashMap<>(saved.damage());
+        for (UUID player : data.roster(owner)) {
+            Double amount = target.getPersistentDataContainer().get(damageKey(player), PersistentDataType.DOUBLE);
+            if (amount != null && Double.isFinite(amount) && amount > 0) damage.merge(player, amount, Math::max);
+        }
+        return hunt.withContributions(index,new Contributions(ids,damage));
+    }
+
+    private void restoreContributions(Entity target, Contributions saved) {
+        if (saved == null) return;
+        Set<UUID> ids = contributors(target);
+        if (ids.addAll(saved.qualified())) writeContributors(target,ids);
+        var pdc = target.getPersistentDataContainer();
+        saved.damage().forEach((player, amount) -> {
+            NamespacedKey key = damageKey(player);
+            if (amount > pdc.getOrDefault(key,PersistentDataType.DOUBLE,0d)) pdc.set(key,PersistentDataType.DOUBLE,amount);
+        });
+    }
+
+    private static Entity damageActor(Entity direct, Entity causing) {
+        if (direct instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) return shooter;
+        return causing == null ? direct : causing;
+    }
+
+    private static UUID playerId(Entity actor) {
+        if (actor instanceof Player player) return player.getUniqueId();
+        return actor instanceof Tameable pet && pet.isTamed() ? pet.getOwnerUniqueId() : null;
+    }
+
+    private boolean sameHunt(Mob mob, Entity other) {
+        if (!(other instanceof Mob || other instanceof Projectile)) return false;
+        String hunt = mob.getPersistentDataContainer().get(huntKey, PersistentDataType.STRING);
+        return hunt != null && hunt.equals(other.getPersistentDataContainer().get(huntKey, PersistentDataType.STRING));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void rememberShooterHunt(ProjectileLaunchEvent event) {
+        Projectile shot = event.getEntity();
+        if (!(shot.getShooter() instanceof Mob shooter)) return;
+        String hunt = shooter.getPersistentDataContainer().get(huntKey, PersistentDataType.STRING);
+        // An arrow can outlive its shooter. Store only the hunt ID so mob recovery ignores the projectile.
+        if (hunt != null) shot.getPersistentDataContainer().set(huntKey, PersistentDataType.STRING, hunt);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void stopFriendlyArrow(ProjectileHitEvent event) {
+        if (event.getHitEntity() instanceof Mob mob && event.getEntity() instanceof AbstractArrow arrow
+                && sameHunt(mob, damageActor(arrow, null))) {
+            event.setCancelled(true);
+            arrow.remove();
+        }
+    }
+
+    private boolean blocksCombat(Entity marked, Entity opponent, boolean outgoing) {
+        if (!(marked instanceof Mob mob)) return false;
+        UUID owner = owner(marked);
+        if (owner == null) return false;
+        if (sameHunt(mob, opponent)) return true;
+        UUID participant = playerId(opponent);
+        if (participant == null) return false;
+        Hunt hunt = data.hunts.get(owner);
+        if (hunt == null || hunt.complete() || !hunt.id().toString().equals(
+                marked.getPersistentDataContainer().get(huntKey, PersistentDataType.STRING))) return true;
+        Hall hall = data.halls.get(hunt.hall());
+        if (hall == null || !hall.world().equals(marked.getWorld().getUID())) return true;
+        Set<UUID> roster = data.roster(owner);
+        if (roster.size() > 1)
+            return !roster.contains(participant) || !eligible(Bukkit.getPlayer(participant), marked.getWorld());
+        // Friends may assist a solo owner. A passerby stays out of native combat until they join the fight.
+        return outgoing && !owner.equals(participant) && !contributors(marked).contains(participant);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectPartyTarget(EntityDamageByEntityEvent event) {
+        Entity actor = damageActor(event.getDamager(), event.getDamageSource().getCausingEntity());
+        if (blocksCombat(event.getEntity(), actor, false) || blocksCombat(actor, event.getEntity(), true))
+            event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void target(EntityTargetLivingEntityEvent event) {
+        Entity source = event.getEntity();
+        if (blocksCombat(source, event.getTarget(), true)) event.setTarget(nearestHunter(source));
+    }
+
+    private Player nearestHunter(Entity source) {
+        Location from = source.getLocation();
+        Player nearest = null;
+        double distance = (double) aggroRange * aggroRange;
+        for (UUID id : data.roster(owner(source))) {
+            Player candidate = Bukkit.getPlayer(id);
+            if (!eligible(candidate, from.getWorld()) || blocksCombat(source, candidate, true)
+                    || candidate.getGameMode() == org.bukkit.GameMode.CREATIVE
+                    || candidate.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
+            double next = candidate.getLocation().distanceSquared(from);
+            if (next <= distance) {
+                nearest = candidate;
+                distance = next;
+            }
+        }
+        return nearest;
+    }
+
+    private Set<UUID> contributors(Entity target) {
+        Set<UUID> result = new HashSet<>();
+        String saved = target.getPersistentDataContainer().get(contributorsKey, PersistentDataType.STRING);
+        if (saved != null) for (String id : saved.split(";")) {
+            try { result.add(UUID.fromString(id)); } catch (IllegalArgumentException ignored) { }
+        }
+        return result;
+    }
+
+    private static void showBountySlain(Player player, Hunt hunt) {
+        Component title = Component.text("Bounty Slain", hunt.rank().color);
+        Component subtitle = Component.text("You've successfully slain " + hunt.contract().name(), NamedTextColor.WHITE);
+        player.showTitle(Title.title(title, subtitle, SLAIN_TIMES));
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0f, 1.0f);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void protectFromFire(EntityCombustEvent event) {
+        if (event.getClass() == EntityCombustEvent.class && owner(event.getEntity()) != null) {
+            event.setCancelled(true);
+        } else if (event instanceof EntityCombustByEntityEvent hit && event.getEntity() instanceof Mob mob
+                && sameHunt(mob, damageActor(hit.getCombuster(), null))) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void transform(EntityTransformEvent event) {
+        if (owner(event.getEntity()) != null) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void tame(org.bukkit.event.entity.EntityTameEvent event) {
+        if(owner(event.getEntity())!=null)event.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void portal(EntityPortalEvent event) {
+        if (owner(event.getEntity()) != null) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void unloaded(EntitiesUnloadEvent event) {
+        boolean changed = false;
+        for (Entity entity : event.getEntities()) {
+            UUID owner = owner(entity);
+            Hunt hunt = owner == null ? null : data.hunts.get(owner);
+            if (hunt == null || hunt.complete() || !hunt.tracks(entity.getUniqueId())) continue;
+            Hunt updated = checkpoint(owner,hunt,entity);
+            if (updated != hunt) {
+                data.hunts.put(owner,updated);
+                changed = true;
+            }
+        }
+        if (changed) {
+            try {
+                data.save();
+            } catch (IOException error) {
+                plugin.getLogger().severe("Could not save bounty target positions: " + error.getMessage());
+            }
+        }
+    }
+
+    @EventHandler
+    public void loaded(EntitiesLoadEvent event) {
+        reconcile(event.getEntities());
+    }
+
+    private Hunt checkpoint(UUID owner, Hunt hunt, Entity entity) {
+        boolean pack = hunt.contract().pack();
+        int index = pack ? hunt.memberIndex(entity.getUniqueId()) : 0;
+        Hunt updated = snapshot(hunt,index,entity,owner);
+        Hall hall = data.halls.get(hunt.hall());
+        if (hall == null || !hall.world().equals(entity.getWorld().getUID())) return updated;
+        Point position = point(entity.getLocation());
+        if (pack) {
+            if (position.equals(hunt.members().get(index).position())) return updated;
+            return updated.withMember(index,new MemberState(entity.getUniqueId(),position,false),hunt.site(),Set.of());
+        }
+        return position.equals(hunt.lastPosition()) ? updated : updated.withTarget(position,hunt.target());
+    }
+
+    void reconcileLoaded() {
+        for (World world : Bukkit.getWorlds()) reconcile(world.getEntities());
+    }
+
+    private void reconcile(java.util.Collection<? extends Entity> entities) {
+        for (Entity entity : entities) {
+            UUID owner = owner(entity);
+            if (owner == null) {
+                continue;
+            }
+            Hunt hunt = data.hunts.get(owner);
+            if (hunt == null || hunt.complete() || !hunt.id().toString().equals(
+                    entity.getPersistentDataContainer().get(huntKey, PersistentDataType.STRING))
+                    || !hunt.tracks(entity.getUniqueId())
+                        && !entity.getPersistentDataContainer().has(helperKey)) {
+                entity.remove();
+            } else {
+                if (entity instanceof Mob mob && blocksCombat(mob, mob.getTarget(), true))
+                    mob.setTarget(nearestHunter(mob));
+                if (entity instanceof Zombie zombie) suppressNativeReinforcements(zombie);
+                if (entity.getPersistentDataContainer().has(helperKey)) {
+                    var ids = helpers.computeIfAbsent(hunt.id(), ignored -> new ArrayList<>());
+                    if (!ids.contains(entity.getUniqueId())) ids.add(entity.getUniqueId());
+                } else {
+                    int index = hunt.contract().pack() ? hunt.memberIndex(entity.getUniqueId()) : 0;
+                    restoreContributions(entity,hunt.contributions().get(index));
+                }
+            }
+        }
+    }
+
+    void cleanFight(UUID owner, Hunt hunt) {
+        for(UUID member:data.roster(owner)){Player player=Bukkit.getPlayer(member);if(player!=null)hideBar(player);}
+        nextStrikes.remove(hunt.id());
+        nextAbilityMember.remove(hunt.id());
+        List<UUID> minions = helpers.remove(hunt.id());
+        if (minions != null) {
+            for (UUID uuid : minions) {
+                Entity entity = Bukkit.getEntity(uuid);
+                if (entity != null) {
+                    entity.remove();
+                }
+            }
+        }
+    }
+
+    boolean recover(UUID owner) {
+        owner=data.leaderOf(owner);
+        Hunt hunt = data.hunts.get(owner);
+        if (hunt == null || hunt.complete() || !data.halls.containsKey(hunt.hall())) return false;
+        Hunt updated = hunt;
+        List<Entity> previous = new ArrayList<>();
+        World world = Bukkit.getWorld(data.halls.get(hunt.hall()).world());
+        for (UUID id : hunt.entities()) {
+            int index = hunt.contract().pack() ? hunt.memberIndex(id) : 0;
+            Entity mob = Bukkit.getEntity(id);
+            if (mob == null) {
+                // Older saves only have the damage ledger in the entity's chunk.
+                if (world == null) return false;
+                Point last = hunt.contract().pack() ? hunt.members().get(index).position() : hunt.lastPosition();
+                if (last == null) last = hunt.site();
+                if (last != null && world.isChunkGenerated(last.x() >> 4,last.z() >> 4)) {
+                    for (Entity entity : world.getChunkAt(last.x() >> 4,last.z() >> 4).getEntities())
+                        if (id.equals(entity.getUniqueId())) { mob = entity; break; }
+                }
+            }
+            if (mob != null) {
+                updated = snapshot(updated,index,mob,owner);
+                previous.add(mob);
+            }
+        }
+        if (data.hunts.get(owner) != hunt || !save(owner, updated.resetMembers())) return false;
+        cleanFight(owner, hunt);
+        previous.forEach(Entity::remove);
+        return true;
+    }
+
+    void hideBar(Player player) {
+        completionUntil.remove(player.getUniqueId());
+        BossBar bar = bars.remove(player.getUniqueId());
+        if (bar != null) {
+            player.hideBossBar(bar);
+        }
+    }
+
+    void shutdown() throws IOException {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            hideBar(player);
+        }
+        for (var entry : data.hunts.entrySet()) {
+            Hunt hunt = entry.getValue();
+            for (UUID id : hunt.entities()) {
+                Mob mob = resolve(id);
+                if (mob != null) hunt = checkpoint(entry.getKey(),hunt,mob);
+            }
+            entry.setValue(hunt);
+        }
+        data.save();
+    }
+
+    private boolean save(UUID owner, Hunt hunt) {
+        try {
+            data.setHunt(owner, hunt);
+            return true;
+        } catch (IOException error) {
+            plugin.getLogger().severe("Could not write bounty state: " + error.getMessage());
+            return false;
+        }
+    }
+
+    private void tag(Mob mob, UUID owner, UUID hunt, boolean helper) {
+        mob.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, owner.toString());
+        mob.getPersistentDataContainer().set(huntKey, PersistentDataType.STRING, hunt.toString());
+        if (helper) {
+            mob.getPersistentDataContainer().set(helperKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    private UUID owner(Entity mob) {
+        String id = mob.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
+        return id == null ? null : UUID.fromString(id);
+    }
+
+    static boolean near(Location location, Point point, int area) {
+        double dx = location.getX() - point.x();
+        double dz = location.getZ() - point.z();
+        return dx * dx + dz * dz <= area * area;
+    }
+
+    static Point point(Location location) {
+        return new Point(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+    }
+
+    static Location pointLocation(World world, Point point) {
+        return new Location(world, point.x() + 0.5, point.y(), point.z() + 0.5);
+    }
+}

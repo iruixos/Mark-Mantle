@@ -1,0 +1,117 @@
+# Every guild hall offers these wares in the order listed. Edit this file and restart Paper to apply changes.
+# Each purchase gives one bundle. Use a unique ID for each offer.
+# item accepts MATERIAL, an optional quantity (up to one stack), and optional enchantment=level entries.
+# Prices range from 1 to 21,312 emeralds per bundle. Use a whole number for loose emeralds or a mapping
+# with blocks, emeralds, or both. The menu shows the denominations you choose.
+# For example, 27, {blocks: 3}, and {blocks: 2, emeralds: 9} cost the same.
+# Players can pay with either form in their inventory, hotbar, or offhand. One block buys nine emeralds' worth.
+# The trader gives loose emeralds as change when breaking a block. Set wares: {} for an empty shop.
+wares:
+  sea-pickles:
+    item: SEA_PICKLE 4
+    price: 3
+  hanging-roots:
+    item: HANGING_ROOTS 8
+    price: 4
+  glow-ink:
+    item: GLOW_INK_SAC 4
+    price: 5
+  pale-hanging-moss:
+    item: PALE_HANGING_MOSS 8
+    price: 5
+  golden-carrots:
+    item: GOLDEN_CARROT 8
+    price: 6
+  small-dripleaf:
+    item: SMALL_DRIPLEAF 4
+    price: 6
+  pufferfish:
+    item: PUFFERFISH 2
+    price: 6
+  cobweb:
+    item: COBWEB 4
+    price: 6
+  resin-clump:
+    item: RESIN_CLUMP 8
+    price: 6
+  magma-cream:
+    item: MAGMA_CREAM 4
+    price: 6
+  prismarine-crystals:
+    item: PRISMARINE_CRYSTALS 8
+    price: 6
+  spore-blossom:
+    item: SPORE_BLOSSOM 1
+    price: 8
+  rabbits-foot:
+    item: RABBIT_FOOT 1
+    price: 8
+  wind-charge:
+    item: WIND_CHARGE 8
+    price: 8
+  end-rod:
+    item: END_ROD 4
+    price: 8
+  pitcher-pod:
+    item: PITCHER_POD 1
+    price: 12
+  torchflower-seeds:
+    item: TORCHFLOWER_SEEDS 1
+    price: 12
+  chorus-flower:
+    item: CHORUS_FLOWER 1
+    price: 12
+  ghast-tear:
+    item: GHAST_TEAR 1
+    price: 12
+  name-tag:
+    item: NAME_TAG 1
+    price: 12
+  phantom-membrane:
+    item: PHANTOM_MEMBRANE 4
+    price: 16
+  turtle-scute:
+    item: TURTLE_SCUTE 1
+    price: {blocks: 2}
+  eye-of-ender:
+    item:  ENDER_EYE 1
+    price: {blocks: 2}
+  nautilus-shell:
+    item: NAUTILUS_SHELL 1
+    price: {blocks: 2, emeralds: 3}
+  breeze-rod:
+    item: BREEZE_ROD 1
+    price: {blocks: 3}
+  echo-shard:
+    item: ECHO_SHARD 1
+    price: {blocks: 8}
+  dragons-breath:
+    item: DRAGON_BREATH 4
+    price: {blocks: 8}
+  heart-of-the-sea:
+    item: HEART_OF_THE_SEA 1
+    price: {blocks: 16}
+  wither-skeleton-skull:
+    item: WITHER_SKELETON_SKULL 1
+    price: {blocks: 24}
+  dry-sponge:
+    item: SPONGE 1
+    price: {blocks: 32}
+  sniffer-egg:
+    item: SNIFFER_EGG 1
+    price: {blocks: 32}
+  enchanted-golden-apple:
+    item: ENCHANTED_GOLDEN_APPLE 1
+    price: {blocks: 32}
+  shulker-shell:
+    item: SHULKER_SHELL 1
+    price: {blocks: 64}
+  heavy-core:
+    item: HEAVY_CORE 1
+    price: {blocks: 96}
+  silence-armour-trim:
+    item: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE 1
+    price: {blocks: 96}
+  netherite-upgrade:
+    item: NETHERITE_UPGRADE_SMITHING_TEMPLATE 1
+    price: {blocks: 96}

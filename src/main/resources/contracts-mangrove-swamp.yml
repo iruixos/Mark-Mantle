@@ -1,0 +1,1296 @@
+# Mangrove Swamp guild contracts. Each top-level key is a permanent ID.
+# Search on foot in the marked area. Singles and pack encounters share this catalogue.
+
+# Rank D
+
+pip-half-fare:
+  rank: D
+  name: Pip Half-Fare
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: Pip took the ferry money and left the boat. Sweep the firm ground inside the mark.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+annet-redthumb:
+  rank: D
+  name: Annet Redthumb
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: The dyers know Annet by the red thumbprint on every short pay packet. Try the open ground.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+bram-two-heels:
+  rank: D
+  name: Bram Two-Heels
+  mob: HUSK
+  combat:
+    health: 24
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: Bram charged the field hands for the same boots twice. Close on him where the footing is good.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+minnow-kit:
+  rank: D
+  name: Minnow Kit
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: Kit swims like a stone. The ferry crews say to look for her on firm ground.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+nell-snagglehem:
+  rank: D
+  name: Nell Snagglehem
+  mob: ZOMBIE
+  combat:
+    health: 28
+    attack-damage: 5
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: Nell cuts the bottom seam of a sack to steal seed. Give her room to come into the open.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+finch-underleaf:
+  rank: D
+  name: Finch Underleaf
+  mob: SKELETON
+  combat:
+    health: 30
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW}
+      off-hand: {material: AIR}
+  clue: Rootwalk sweepers duck when Finch takes aim. Cross the clearing at an angle.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+tobin-last-pail:
+  rank: D
+  name: Tobin Last Pail
+  mob: HUSK
+  combat:
+    health: 25
+    attack-damage: 3
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: The last pail of every field shift goes home with Tobin. Make a slow circuit on solid ground.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+bess-of-the-loose-knot:
+  rank: D
+  name: Bess of the Loose Knot
+  mob: ZOMBIE
+  combat:
+    health: 27
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: One tug and Bess had the whole wash off the line. Look for her on foot inside the mark.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+wick-sparrowshot:
+  rank: D
+  name: Wick Sparrowshot
+  mob: SKELETON
+  combat:
+    health: 29
+    attack-damage: 5
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW}
+      off-hand: {material: AIR}
+  clue: Wick won his bow in a rootwalk raffle. Break his line of sight as you approach.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+saffy-small-change:
+  rank: D
+  name: Saffy Small Change
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet: {material: LEATHER_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: WOODEN_SWORD}
+      off-hand: {material: AIR}
+  clue: Saffy skims a copper from every punt fare. The puntmen last saw her counting coins ashore.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+# Rank C
+
+ibis-vale:
+  rank: C
+  name: Ibis Vale
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: Ibis learned to shoot along a straight planting row. Cut across her aim on the marked ground.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+joss-paleweft:
+  rank: C
+  name: Joss Paleweft
+  mob: STRAY
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: A cold arrow through the sleeve cost a dyer half a shift. Give Joss little time to draw.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+arlo-silkstring:
+  rank: C
+  name: Arlo Silkstring
+  mob: SKELETON
+  combat:
+    health: 32
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: Arlo once strung drying lines for the dye house. Keep cover close when his bow comes up.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+mayfly-tern:
+  rank: C
+  name: Mayfly Tern
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: The punt crews call Mayfly a better shot than a pilot. Scan ahead before you cross open land.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+cora-forkroot:
+  rank: C
+  name: Cora Forkroot
+  mob: ZOMBIE
+  combat:
+    health: 36
+    attack-damage: 6
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: STONE_SWORD}
+      off-hand: {material: AIR}
+  clue: Cora takes a toll in both directions on the rootwalk. Meet her where you have room to turn.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+daro-nine-knots:
+  rank: C
+  name: Daro Nine Knots
+  mob: SKELETON
+  combat:
+    health: 38
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: Daro tied a knot for every ferryman he shot at. Shorten the distance under cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+fenner-softshoe:
+  rank: C
+  name: Fenner Softshoe
+  mob: HUSK
+  combat:
+    health: 33
+    attack-damage: 4
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: STONE_SWORD}
+      off-hand: {material: AIR}
+  clue: Fenner stole the ditch crew's wages without muddying his cuffs. Work the dry side of the mark.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+alba-kingfisher:
+  rank: C
+  name: Alba Kingfisher
+  mob: SKELETON
+  combat:
+    health: 35
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: Alba can hit a moving punt. Change direction between shots as you cross her patch.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+luz-madderheel:
+  rank: C
+  name: Luz Madderheel
+  mob: ZOMBIE
+  combat:
+    health: 37
+    attack-damage: 6
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: STONE_SWORD}
+      off-hand: {material: AIR}
+  clue: Luz kicked a hole in the red vat over a day's pay. Leave yourself space to dodge her blade.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+perrin-spindle:
+  rank: C
+  name: Perrin Spindle
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: CHAINMAIL_CHESTPLATE}
+      leggings: {material: AIR}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+      off-hand: {material: AIR}
+  clue: Perrin bets the weavers he can pin a loose hem at twenty paces. Don't give him a straight shot.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+old-cane-and-the-levee-dogs:
+  rank: C
+  name: Old Cane and the Levee Dogs
+  mob: WOLF
+  clue: Two lean dogs trail Old Cane when the field gangs go home. Face all three on firm ground.
+  xp-multiplier: 1.5
+  combat:
+    health: 20
+    attack-damage: 5
+  companions:
+    brack:
+      name: Brack
+      mob: WOLF
+      combat:
+        health: 14
+        attack-damage: 4
+    tassel:
+      name: Tassel
+      mob: WOLF
+      combat:
+        health: 14
+        attack-damage: 4
+  rewards:
+  - EMERALD 12
+  - IRON_INGOT 12
+
+madder-molls-late-shift:
+  rank: C
+  name: Madder Moll's Late Shift
+  mob: PILLAGER
+  clue: Moll mixes a brew that slows your feet. Spread out on the marked ground and watch both apprentices.
+  xp-multiplier: 1.5
+  combat:
+    health: 30
+    attack-damage: 5
+    abilities:
+    - SPLASH_POTION
+    ability-cooldown-seconds: 16
+  companions:
+    pella-the-wringer:
+      name: Pella the Wringer
+      mob: ZOMBIE
+      combat:
+        health: 16
+        attack-damage: 4
+        heavy-attack-damage: 0
+    skein-jack:
+      name: Skein Jack
+      mob: SKELETON
+      combat:
+        health: 16
+        ranged-damage: 4
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 12
+  - IRON_INGOT 12
+
+# Rank B
+
+tev-bankcutter:
+  rank: B
+  name: Tev Bankcutter
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: Tev cut the bund to flood his neighbor's crop. Circle him on firm footing inside the mark.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+rilla-polevault:
+  rank: B
+  name: Rilla Polevault
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: Rilla used to pole the heavy mud barges alone. Step aside when she closes with her blade.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+orso-stoplog:
+  rank: B
+  name: Orso Stoplog
+  mob: VINDICATOR
+  combat:
+    health: 46
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: Orso chopped the floodgate boards into kindling. Draw his axe into a patch with room to retreat.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+edda-crooked-acre:
+  rank: B
+  name: Edda Crooked Acre
+  mob: ZOMBIE
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: Edda takes another furrow each time the fields flood. Sweep the marked land a strip at a time.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+lark-longcast:
+  rank: B
+  name: Lark Longcast
+  mob: SKELETON
+  combat:
+    health: 50
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+      off-hand: {material: AIR}
+  clue: Lark traded a cast net for a bow. Keep moving across the open stretches of the search area.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+fennel-vatchip:
+  rank: B
+  name: Fennel Vatchip
+  mob: VINDICATOR
+  combat:
+    health: 52
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: Fennel split a vat worth a year's wages. Stay beyond the axe head until the swing passes.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+olin-siltknife:
+  rank: B
+  name: Olin Siltknife
+  mob: HUSK
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: Olin settles dredging debts at sword point. Pick a broad patch of ground for the duel.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+hester-eel-eye:
+  rank: B
+  name: Hester Eel-Eye
+  mob: STRAY
+  combat:
+    health: 49
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+      off-hand: {material: AIR}
+  clue: Hester shoots at eel fishers from shore. Take cover between her cold arrows.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+barlo-draychain:
+  rank: B
+  name: Barlo Draychain
+  mob: ZOMBIE
+  combat:
+    health: 51
+    attack-damage: 8
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_SWORD}
+      off-hand: {material: AIR}
+  clue: Barlo hauled dye barrels until he stole the dray. Find room on land to get around his sword.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+dessa-red-adze:
+  rank: B
+  name: Dessa Red Adze
+  mob: VINDICATOR
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: AIR}
+      main-hand: {material: IRON_AXE}
+      off-hand: {material: AIR}
+  clue: Dessa took an axe to the rootwalk over unpaid timber. Watch her hands as you close.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+the-crooked-reach-tallymen:
+  rank: B
+  name: The Crooked Reach Tallymen
+  mob: PILLAGER
+  clue: Three toll clerks traded their tally sticks for crossbows. Use cover as you work along the marked ground.
+  xp-multiplier: 1.75
+  combat:
+    health: 32
+    attack-damage: 6
+    ranged-damage: 6
+  companions:
+    hal-halfweight:
+      name: Hal Halfweight
+      mob: PILLAGER
+      combat:
+        health: 24
+        attack-damage: 5
+        ranged-damage: 5
+    cress-doublecount:
+      name: Cress Doublecount
+      mob: PILLAGER
+      combat:
+        health: 24
+        attack-damage: 5
+        ranged-damage: 5
+  rewards:
+  - EMERALD 20
+  - GOLD_INGOT 12
+
+dolly-rammers-pile-crew:
+  rank: B
+  name: Dolly Rammer's Pile Crew
+  mob: VINDICATOR
+  clue: Dolly charges like a pile ram. Step across her rush and keep the crew's bow hand in sight.
+  xp-multiplier: 2
+  combat:
+    health: 48
+    attack-damage: 7
+    abilities:
+    - CHARGE
+    - SHIELD
+    ability-cooldown-seconds: 14
+  companions:
+    flint-the-brace:
+      name: Flint the Brace
+      mob: HUSK
+      combat:
+        health: 24
+        attack-damage: 5
+        heavy-attack-damage: 0
+    rook-rivet:
+      name: Rook Rivet
+      mob: ZOMBIE
+      combat:
+        health: 24
+        attack-damage: 5
+        heavy-attack-damage: 0
+    lin-plumbline:
+      name: Lin Plumbline
+      mob: SKELETON
+      combat:
+        health: 22
+        ranged-damage: 5
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 24
+  - GOLD_INGOT 16
+
+# Rank A
+
+captain-vela-inkflood:
+  rank: A
+  name: Captain Vela Inkflood
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Vela drilled the dye crews like soldiers. When she sounds the horn, give the newcomers room.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+maro-nine-fords:
+  rank: A
+  name: Maro Nine Fords
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Maro sold the same crossing to nine crews. Fight on firm ground with an eye on his reserves.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+gilda-copperleaf:
+  rank: A
+  name: Gilda Copperleaf
+  mob: ZOMBIE
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Gilda paid the root cutters in leaves. Leave a way out for when her muscle arrives.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+nacre-blackvat:
+  rank: A
+  name: Nacre Blackvat
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Blackvat's dyers once marched to work under guard. Expect company when Nacre starts to weaken.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+dain-last-furrow:
+  rank: A
+  name: Dain Last Furrow
+  mob: ZOMBIE
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Dain brought soldiers to a harvest dispute. Keep the sides of the clearing in view.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+merle-heronbow:
+  rank: A
+  name: Merle Heronbow
+  mob: SKELETON
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+      off-hand: {material: AIR}
+  clue: Merle's bow kept whole barge crews ashore. Find cover you can leave when the horn sounds.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+leda-fairmeasure:
+  rank: A
+  name: Leda Fairmeasure
+  mob: ZOMBIE
+  combat:
+    health: 68
+    attack-damage: 7.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Leda weighs a wet crop as dry and keeps the difference. Draw her out before her guards join in.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+holt-hardpan:
+  rank: A
+  name: Holt Hardpan
+  mob: HUSK
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Holt drove the ditch gangs until the ground baked hard. Keep an open flank when he calls for help.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+osric-gallblack:
+  rank: A
+  name: Osric Gallblack
+  mob: WITHER_SKELETON
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Osric inked the field rolls with the names of the dead. Hold open ground when his reserves appear.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+maud-of-the-long-tow:
+  rank: A
+  name: Maud of the Long Tow
+  mob: ZOMBIE
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      off-hand: {material: AIR}
+  clue: Maud once hauled a whole flotilla aground. Give her crew no chance to hem you in.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+the-vermilion-freight-office:
+  rank: A
+  name: The Vermilion Freight Office
+  mob: HUSK
+  clue: The freight boss collects in person, with three armed porters. Break their crossfire before closing on the axe.
+  xp-multiplier: 2
+  combat:
+    health: 52
+    attack-damage: 8.5
+    equipment:
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+  companions:
+    betta-barrelhoop:
+      name: Betta Barrelhoop
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+    corwin-caskmark:
+      name: Corwin Caskmark
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+    zilla-stave:
+      name: Zilla Stave
+      mob: PILLAGER
+      combat:
+        health: 32
+        attack-damage: 6.5
+        ranged-damage: 5.5
+  rewards:
+  - EMERALD 32
+  - DIAMOND 4
+
+the-five-of-sedge-assize:
+  rank: A
+  name: The Five of Sedge Assize
+  mob: ZOMBIE
+  clue: Five seized the field workers' commons. Dodge the judge's slam and finish the marked officers when the reserves
+    arrive.
+  xp-multiplier: 2.5
+  combat:
+    health: 69
+    attack-damage: 9
+    abilities:
+    - GROUND_SLAM
+    - REINFORCEMENTS
+    ability-cooldown-seconds: 12
+    equipment:
+      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+  companions:
+    nessa-sealwax:
+      name: Nessa Sealwax
+      mob: HUSK
+      combat:
+        health: 34
+        attack-damage: 7.5
+        heavy-attack-damage: 0
+    gil-garnish:
+      name: Gil Garnish
+      mob: ZOMBIE
+      combat:
+        health: 34
+        attack-damage: 7.5
+        heavy-attack-damage: 0
+    hollis-writ:
+      name: Hollis Writ
+      mob: STRAY
+      combat:
+        health: 30
+        ranged-damage: 6.5
+        heavy-attack-damage: 0
+    prue-redseal:
+      name: Prue Redseal
+      mob: SKELETON
+      combat:
+        health: 30
+        ranged-damage: 6.5
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 40
+  - DIAMOND 5
+
+# Rank S
+
+sable-mother-of-roots:
+  rank: S
+  name: Sable Mother-of-Roots
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Sable claimed every mangrove with roots in two channels. Step clear when fire outlines your footing.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+lord-orren-of-the-ebb:
+  rank: S
+  name: Lord Orren of the Ebb
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Ferry crews paid Orren in silver each ebb. Cross the rim of his strike before it lands.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+vey-the-vat-saint:
+  rank: S
+  name: Vey the Vat Saint
+  mob: WITHER_SKELETON
+  combat:
+    health: 88
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: The dyers still swear by Vey when a batch goes black. Watch for the ring around your boots.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+ada-broadsluice:
+  rank: S
+  name: Ada Broadsluice
+  mob: HUSK
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_AXE}
+      off-hand: {material: AIR}
+  clue: Ada settled water rights with a diamond axe. Leave room behind you to clear her heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+king-isen-reedcrown:
+  rank: S
+  name: King Isen Reedcrown
+  mob: WITHER_SKELETON
+  combat:
+    health: 92
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Isen taxes every sheaf above the flood line. When the ground flares, abandon that patch.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+gannet-chainlord:
+  rank: S
+  name: Gannet Chainlord
+  mob: VINDICATOR
+  combat:
+    health: 94
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_AXE}
+      off-hand: {material: AIR}
+  clue: Gannet chained the ferries together for ransom. Make sure your retreat stays clear of the strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+yara-of-the-scarlet-weft:
+  rank: S
+  name: Yara of the Scarlet Weft
+  mob: SKELETON
+  combat:
+    health: 89
+    attack-damage: 9
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 3}}
+      off-hand: {material: AIR}
+  clue: Yara once dyed sailcloth for both sides of a war. Watch your footing between her arrows.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+ossa-floodscribe:
+  rank: S
+  name: Ossa Floodscribe
+  mob: WITHER_SKELETON
+  combat:
+    health: 91
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Ossa struck whole farms from the flood rolls. At the strike warning, get beyond the ring.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+brindle-tithe-eater:
+  rank: S
+  name: Brindle Tithe-Eater
+  mob: ZOMBIE
+  combat:
+    health: 93
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Brindle took the seed grain as well as the harvest. Fight where you can run clear of the blast.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+old-tamar-salt-tongue:
+  rank: S
+  name: Old Tamar Salt-Tongue
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet: {material: DIAMOND_HELMET}
+      chestplate: {material: DIAMOND_CHESTPLATE}
+      leggings: {material: DIAMOND_LEGGINGS}
+      boots: {material: DIAMOND_BOOTS}
+      main-hand: {material: DIAMOND_SWORD}
+      off-hand: {material: AIR}
+  clue: Tamar sold fresh water by the salt barrel. Draw the heavy blow onto ground you can leave.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+the-undertow-burial-club:
+  rank: S
+  name: The Undertow Burial Club
+  mob: ZOMBIE
+  clue: Four bearers follow the club president. Watch the ground for his heavy strike while you thin their ranks.
+  xp-multiplier: 2.5
+  combat:
+    health: 75
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      main-hand: {material: DIAMOND_SWORD}
+      helmet: {material: DIAMOND_HELMET}
+  companions:
+    moss-pallhook:
+      name: Moss Pallhook
+      mob: HUSK
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    ena-gravecloth:
+      name: Ena Gravecloth
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    dove-candlewick:
+      name: Dove Candlewick
+      mob: ZOMBIE
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+    voss-bellcord:
+      name: Voss Bellcord
+      mob: HUSK
+      combat:
+        health: 38
+        attack-damage: 8
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 48
+  - DIAMOND 8
+
+the-indigo-succession:
+  rank: S
+  name: The Indigo Succession
+  mob: WITHER_SKELETON
+  clue: The indigo heir brings five claimants to every duel. On open land, press the heir between heals.
+  xp-multiplier: 3
+  combat:
+    health: 100
+    attack-damage: 12
+    abilities:
+    - CHARGE
+    - GROUND_SLAM
+    - SHIELD
+    - HEAL
+    ability-cooldown-seconds: 12
+    equipment:
+      main-hand: {material: DIAMOND_SWORD, enchantments: {sharpness: 2}}
+  companions:
+    vinta-bluepalm:
+      name: Vinta Bluepalm
+      mob: ZOMBIE
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    ames-deepbath:
+      name: Ames Deepbath
+      mob: HUSK
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    sorel-coppervat:
+      name: Sorel Coppervat
+      mob: ZOMBIE
+      combat:
+        health: 45
+        attack-damage: 8
+        heavy-attack-damage: 0
+    nim-bleachwind:
+      name: Nim Bleachwind
+      mob: STRAY
+      combat:
+        health: 36
+        ranged-damage: 8
+        heavy-attack-damage: 0
+    tilda-shuttle:
+      name: Tilda Shuttle
+      mob: SKELETON
+      combat:
+        health: 36
+        ranged-damage: 8
+        heavy-attack-damage: 0
+  rewards:
+  - EMERALD 56
+  - DIAMOND 10

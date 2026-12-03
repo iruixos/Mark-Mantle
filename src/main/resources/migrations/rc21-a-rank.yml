@@ -1,0 +1,122 @@
+# Exact pre-RC22 stock values used to recognise unedited A-rank fields on upgrade.
+kits:
+  archer:
+    helmet: {material: IRON_HELMET}
+    chestplate: {material: IRON_CHESTPLATE}
+    leggings: {material: IRON_LEGGINGS}
+    boots: {material: IRON_BOOTS}
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+    off-hand: {material: AIR}
+  axe:
+    helmet: {material: IRON_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    leggings: {material: IRON_LEGGINGS}
+    boots: {material: IRON_BOOTS}
+    main-hand: {material: IRON_AXE}
+    off-hand: {material: AIR}
+  axe-only:
+    main-hand: {material: IRON_AXE}
+  bow-only:
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+  chest-and-axe:
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    main-hand: {material: IRON_AXE}
+  chest-only:
+    chestplate: {material: DIAMOND_CHESTPLATE}
+  sword:
+    helmet: {material: IRON_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    leggings: {material: IRON_LEGGINGS}
+    boots: {material: IRON_BOOTS}
+    main-hand: {material: IRON_SWORD}
+    off-hand: {material: AIR}
+profiles:
+  badlands:
+    canyon-captain: {mob: VINDICATOR, health: 65, attack-damage: 8, kit: axe}
+    watch-breaker: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    ochre-banner-captain: {mob: VINDICATOR, health: 63, attack-damage: 8, kit: axe}
+    bloodmesa-commander: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    sunspire-lieutenant: {mob: VINDICATOR, health: 67, attack-damage: 9, kit: axe}
+    saltwind-huntmaster: {mob: SKELETON, health: 69, attack-damage: 8, kit: archer}
+    cinder-canyon-breaker: {mob: HUSK, health: 64, attack-damage: 7, kit: sword}
+    rustgate-executioner: {mob: VINDICATOR, health: 66, attack-damage: 8, kit: axe}
+    duststorm-warden: {mob: HUSK, health: 68, attack-damage: 9, kit: sword}
+    redstone-castellan: {mob: WITHER_SKELETON, health: 65, attack-damage: 8, kit: sword}
+    dev5-mercenary-company: {mob: VINDICATOR, health: 48, attack-damage: 8, kit: axe-only, companions: {group: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    dev9-banner-company: {mob: VINDICATOR, health: 65, attack-damage: 9, companions: {melee: {mob: HUSK, health: 32, attack-damage: 7}, ranged: {mob: SKELETON, health: 28, ranged-damage: 6}}}
+  coast:
+    captain-ossa-flint: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    aldren-four-bells: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    helka-sounding-lead: {mob: ZOMBIE, health: 63, attack-damage: 8, kit: axe}
+    reeve-ferran-holt: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    sable-cresset: {mob: ZOMBIE, health: 67, attack-damage: 9, kit: sword}
+    nera-yardsight: {mob: SKELETON, health: 69, attack-damage: 8, kit: archer}
+    warden-rosk-bale: {mob: HUSK, health: 64, attack-damage: 7, kit: axe}
+    asta-hammerlock: {mob: ZOMBIE, health: 66, attack-damage: 8, kit: axe}
+    ysra-dead-reckoning: {mob: WITHER_SKELETON, health: 68, attack-damage: 9, kit: sword}
+    tovan-black-draft: {mob: ZOMBIE, health: 65, attack-damage: 8, kit: sword}
+    the-leeward-auction: {mob: HUSK, health: 48, attack-damage: 8, kit: axe-only, companions: {caro-lotmark: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, verne-gavel: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, linn-outbid: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    the-gannet-articles: {mob: ZOMBIE, health: 65, attack-damage: 9, kit: axe-only, companions: {lettie-inkhorn: {mob: ZOMBIE, health: 32, attack-damage: 7}, mossel-pike: {mob: ZOMBIE, health: 32, attack-damage: 7}, jem-gallnut: {mob: SKELETON, health: 28, ranged-damage: 6}, fara-parchment: {mob: SKELETON, health: 28, ranged-damage: 6}}}
+  frontier:
+    ravine-captain: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    watch-breaker: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    briarhold-captain: {mob: VINDICATOR, health: 63, attack-damage: 8, kit: axe}
+    thorncrest-executioner: {mob: VINDICATOR, health: 65, attack-damage: 8, kit: axe}
+    hollowpath-commander: {mob: ZOMBIE, health: 67, attack-damage: 9, kit: sword}
+    blackwood-huntmaster: {mob: SKELETON, health: 69, attack-damage: 8, kit: archer}
+    stonegate-usurper: {mob: VINDICATOR, health: 64, attack-damage: 7, kit: axe}
+    crowbanner-lieutenant: {mob: VINDICATOR, health: 66, attack-damage: 8, kit: axe}
+    old-watch-revenant: {mob: WITHER_SKELETON, health: 68, attack-damage: 9, kit: sword}
+    greenmantle-breaker: {mob: ZOMBIE, health: 65, attack-damage: 8, kit: sword}
+    dev5-mercenary-company: {mob: VINDICATOR, health: 48, attack-damage: 8, kit: axe-only, companions: {group: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    dev9-banner-company: {mob: VINDICATOR, health: 65, attack-damage: 9, companions: {melee: {mob: ZOMBIE, health: 32, attack-damage: 7}, ranged: {mob: SKELETON, health: 28, ranged-damage: 6}}}
+  frost:
+    icebound-captain: {mob: VINDICATOR, health: 65, attack-damage: 8, kit: axe}
+    ravine-captain: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    glacierhold-captain: {mob: VINDICATOR, health: 63, attack-damage: 8, kit: axe}
+    winterpass-commander: {mob: VINDICATOR, health: 65, attack-damage: 8, kit: axe}
+    snowblind-huntmaster: {mob: STRAY, health: 67, attack-damage: 9, kit: archer}
+    icewall-breaker: {mob: ZOMBIE, health: 69, attack-damage: 8, kit: sword}
+    boreal-castellan: {mob: WITHER_SKELETON, health: 64, attack-damage: 7, kit: sword}
+    frostgate-executioner: {mob: VINDICATOR, health: 66, attack-damage: 8, kit: axe}
+    pale-banner-lieutenant: {mob: STRAY, health: 68, attack-damage: 9, kit: archer}
+    stormpeak-warden: {mob: ZOMBIE, health: 65, attack-damage: 8, kit: sword}
+    dev5-mercenary-company: {mob: VINDICATOR, health: 48, attack-damage: 8, kit: axe-only, companions: {group: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    dev9-banner-company: {mob: VINDICATOR, health: 65, attack-damage: 9, companions: {melee: {mob: ZOMBIE, health: 32, attack-damage: 7}, ranged: {mob: STRAY, health: 28, ranged-damage: 6}}}
+  mangrove-swamp:
+    captain-vela-inkflood: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    maro-nine-fords: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    gilda-copperleaf: {mob: ZOMBIE, health: 63, attack-damage: 8, kit: axe}
+    nacre-blackvat: {mob: HUSK, health: 65, attack-damage: 8, kit: axe}
+    dain-last-furrow: {mob: ZOMBIE, health: 67, attack-damage: 9, kit: sword}
+    merle-heronbow: {mob: SKELETON, health: 69, attack-damage: 8, kit: archer}
+    leda-fairmeasure: {mob: ZOMBIE, health: 64, attack-damage: 7, kit: axe}
+    holt-hardpan: {mob: HUSK, health: 66, attack-damage: 8, kit: axe}
+    osric-gallblack: {mob: WITHER_SKELETON, health: 68, attack-damage: 9, kit: sword}
+    maud-of-the-long-tow: {mob: ZOMBIE, health: 65, attack-damage: 8, kit: sword}
+    the-vermilion-freight-office: {mob: HUSK, health: 48, attack-damage: 8, kit: axe-only, companions: {betta-barrelhoop: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, corwin-caskmark: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, zilla-stave: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    the-five-of-sedge-assize: {mob: ZOMBIE, health: 65, attack-damage: 9, kit: axe-only, companions: {nessa-sealwax: {mob: HUSK, health: 32, attack-damage: 7}, gil-garnish: {mob: ZOMBIE, health: 32, attack-damage: 7}, hollis-writ: {mob: STRAY, health: 28, ranged-damage: 6}, prue-redseal: {mob: SKELETON, health: 28, ranged-damage: 6}}}
+  savannah:
+    noon-captain: {mob: HUSK, health: 65, attack-damage: 8, kit: chest-only}
+    brass-escutcheon: {mob: ZOMBIE, health: 65, attack-damage: 8, kit: chest-only}
+    red-spurs: {mob: HUSK, health: 63, attack-damage: 8, kit: chest-only}
+    acacia-longbow: {mob: SKELETON, health: 65, attack-damage: 8, kit: bow-only}
+    high-warden-of-the-kilns: {mob: ZOMBIE, health: 67, attack-damage: 9, kit: chest-only}
+    threshing-hammer: {mob: HUSK, health: 69, attack-damage: 8, kit: chest-and-axe}
+    last-light-captain: {mob: PILLAGER, health: 64, attack-damage: 7, ranged-damage: 6}
+    drought-regent: {mob: HUSK, health: 66, attack-damage: 8, kit: chest-only}
+    copperhorn-duelist: {mob: ZOMBIE, health: 68, attack-damage: 9, kit: chest-only}
+    cinder-standard: {mob: WITHER_SKELETON, health: 65, attack-damage: 8, kit: chest-only}
+    ivory-bell-company: {mob: VINDICATOR, health: 48, attack-damage: 8, kit: axe-only, companions: {long-note: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, little-echo: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}, last-peal: {mob: PILLAGER, health: 30, attack-damage: 6, ranged-damage: 5}}}
+    last-water-levy: {mob: HUSK, health: 65, attack-damage: 9, kit: axe-only, companions: {bram-siltfoot: {mob: ZOMBIE, health: 32, attack-damage: 7}, nessa-drycup: {mob: ZOMBIE, health: 32, attack-damage: 7}, first-draw: {mob: SKELETON, health: 28, ranged-damage: 6}, last-draw: {mob: SKELETON, health: 28, ranged-damage: 6}}}
+  starter-template:
+    lost-company-captain: {mob: VINDICATOR, health: 63, attack-damage: 8, kit: axe}
+    wandering-commander: {mob: HUSK, health: 65, attack-damage: 8, kit: sword}
+    rogue-huntmaster: {mob: SKELETON, health: 67, attack-damage: 9, kit: archer}
+    broken-standard: {mob: VINDICATOR, health: 69, attack-damage: 8, kit: axe}
+    forsaken-lieutenant: {mob: ZOMBIE, health: 64, attack-damage: 7, kit: sword}
+    tarnished-castellan: {mob: WITHER_SKELETON, health: 66, attack-damage: 8, kit: sword}
+    greycloak-warden: {mob: STRAY, health: 68, attack-damage: 9, kit: archer}
+    fallen-executioner: {mob: VINDICATOR, health: 65, attack-damage: 8, kit: axe}
+    last-patrol-chief: {mob: ZOMBIE, health: 67, attack-damage: 8, kit: sword}
+    exiled-sentinel: {mob: HUSK, health: 63, attack-damage: 9, kit: sword}

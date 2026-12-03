@@ -1,0 +1,1400 @@
+# Mark & Mantle bounty catalogue. Each top-level key is a permanent contract ID.
+# rank: D, C, B, A or S (or a list of ranks). Add, edit or remove entries freely;
+# keep at least one entry per rank. Restart the server to load changes.
+# Combat values are HP; 2 HP = 1 heart. Omitted combat values inherit rank defaults.
+# Gear uses vanilla item names and enchantment IDs. Rewards use MATERIAL amount.
+sand-scavenger:
+  rank: D
+  name: The Sand Scavenger
+  mob: HUSK
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+road-bandit:
+  rank: D
+  name: The Road Bandit
+  mob: ZOMBIE
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Travel to the marked area and check open ground just beyond the larger obstacles.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+dustcloak-sneak:
+  rank: D
+  name: The Dustcloak Sneak
+  mob: HUSK
+  combat:
+    health: 24
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+saltflat-pilferer:
+  rank: D
+  name: The Saltflat Pilferer
+  mob: HUSK
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+drygulch-runner:
+  rank: D
+  name: The Drygulch Runner
+  mob: HUSK
+  combat:
+    health: 28
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+red-sand-lookout:
+  rank: D
+  name: The Red Sand Lookout
+  mob: SKELETON
+  combat:
+    health: 30
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+cinder-trail-thief:
+  rank: D
+  name: The Cinder Trail Thief
+  mob: HUSK
+  combat:
+    health: 25
+    attack-damage: 3
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+sunbaked-wanderer:
+  rank: D
+  name: The Sunbaked Wanderer
+  mob: HUSK
+  combat:
+    health: 27
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+claybank-scout:
+  rank: D
+  name: The Claybank Scout
+  mob: SKELETON
+  combat:
+    health: 29
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+cracked-road-bandit:
+  rank: D
+  name: The Cracked Road Bandit
+  mob: HUSK
+  combat:
+    health: 26
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: LEATHER_HELMET
+      chestplate:
+        material: LEATHER_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: WOODEN_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area. The target is a
+    lone opportunist who avoids the beaten path.
+  rewards:
+  - IRON_INGOT 8
+  - EMERALD 4
+
+sunken-marksman:
+  rank: C
+  name: The Sunken Marksman
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+bone-scout:
+  rank: C
+  name: The Bone Scout
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Check the open ground near the outer edge of the marked area. Bring cover
+    for ranged attacks.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+scorpion-pass-archer:
+  rank: C
+  name: The Scorpion Pass Archer
+  mob: SKELETON
+  combat:
+    health: 32
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+siltveil-outlaw:
+  rank: C
+  name: The Siltveil Outlaw
+  mob: HUSK
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+copper-ridge-marksman:
+  rank: C
+  name: The Copper Ridge Marksman
+  mob: SKELETON
+  combat:
+    health: 36
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+ochre-sentry:
+  rank: C
+  name: The Ochre Sentry
+  mob: HUSK
+  combat:
+    health: 38
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+droughtwatch-bow:
+  rank: C
+  name: The Droughtwatch Bow
+  mob: SKELETON
+  combat:
+    health: 33
+    attack-damage: 4
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+dustbowl-raider:
+  rank: C
+  name: The Dustbowl Raider
+  mob: HUSK
+  combat:
+    health: 35
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: STONE_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+emberwash-scout:
+  rank: C
+  name: The Emberwash Scout
+  mob: SKELETON
+  combat:
+    health: 37
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+saltbone-skirmisher:
+  rank: C
+  name: The Saltbone Skirmisher
+  mob: SKELETON
+  combat:
+    health: 34
+    attack-damage: 5
+    equipment:
+      helmet:
+        material: CHAINMAIL_HELMET
+      chestplate:
+        material: CHAINMAIL_CHESTPLATE
+      leggings:
+        material: AIR
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Survey the marked area carefully. Watch
+    for ambushes and use nearby cover.
+  rewards:
+  - EMERALD 8
+  - GOLD_INGOT 8
+
+dune-reaver:
+  rank: B
+  name: The Dune Reaver
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+mesa-enforcer:
+  rank: B
+  name: The Mesa Enforcer
+  mob: HUSK
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Search the marked area on foot. The target favours open ground with room to
+    swing.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+rust-canyon-reaver:
+  rank: B
+  name: The Rust Canyon Reaver
+  mob: HUSK
+  combat:
+    health: 46
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+copperjaw-enforcer:
+  rank: B
+  name: The Copperjaw Enforcer
+  mob: VINDICATOR
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+saffron-ridge-hunter:
+  rank: B
+  name: The Saffron Ridge Hunter
+  mob: SKELETON
+  combat:
+    health: 50
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+redcliff-bruiser:
+  rank: B
+  name: The Redcliff Bruiser
+  mob: HUSK
+  combat:
+    health: 52
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+dunecrest-duelist:
+  rank: B
+  name: The Dunecrest Duelist
+  mob: VINDICATOR
+  combat:
+    health: 47
+    attack-damage: 6
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+clayplate-sentinel:
+  rank: B
+  name: The Clayplate Sentinel
+  mob: HUSK
+  combat:
+    health: 49
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+sunscar-sharpshot:
+  rank: B
+  name: The Sunscar Sharpshot
+  mob: SKELETON
+  combat:
+    health: 51
+    attack-damage: 8
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+drywell-cutthroat:
+  rank: B
+  name: The Drywell Cutthroat
+  mob: VINDICATOR
+  combat:
+    health: 48
+    attack-damage: 7
+    equipment:
+      helmet:
+        material: IRON_HELMET
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      boots:
+        material: AIR
+      main-hand:
+        material: IRON_AXE
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. The target is an experienced fighter. Bring
+    suitable armour and keep your guard up.
+  rewards:
+  - EMERALD 12
+  - DIAMOND 2
+
+canyon-captain:
+  rank: A
+  name: The Canyon Captain
+  mob: VINDICATOR
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+watch-breaker:
+  rank: A
+  name: The Watch Breaker
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Approach carefully. The target is known to call for help when wounded.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+ochre-banner-captain:
+  rank: A
+  name: The Ochre Banner Captain
+  mob: VINDICATOR
+  combat:
+    health: 67
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+bloodmesa-commander:
+  rank: A
+  name: The Bloodmesa Commander
+  mob: HUSK
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+sunspire-lieutenant:
+  rank: A
+  name: The Sunspire Lieutenant
+  mob: VINDICATOR
+  combat:
+    health: 71
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+saltwind-huntmaster:
+  rank: A
+  name: The Saltwind Huntmaster
+  mob: SKELETON
+  combat:
+    health: 73
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 2
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+cinder-canyon-breaker:
+  rank: A
+  name: The Cinder Canyon Breaker
+  mob: HUSK
+  combat:
+    health: 68
+    attack-damage: 7.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+rustgate-executioner:
+  rank: A
+  name: The Rustgate Executioner
+  mob: VINDICATOR
+  combat:
+    health: 70
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_AXE
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+duststorm-warden:
+  rank: A
+  name: The Duststorm Warden
+  mob: HUSK
+  combat:
+    health: 72
+    attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+redstone-castellan:
+  rank: A
+  name: The Redstone Castellan
+  mob: WITHER_SKELETON
+  combat:
+    health: 69
+    attack-damage: 8.5
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+        enchantments:
+          minecraft:protection: 1
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+        enchantments:
+          minecraft:feather_falling: 1
+      main-hand:
+        material: DIAMOND_SWORD
+        enchantments:
+          minecraft:sharpness: 1
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Look for signs of an encampment in the marked
+    area. Be prepared for reinforcements.
+  rewards:
+  - DIAMOND 5
+  - EMERALD 20
+
+ashen-marshal:
+  rank: S
+  name: The Ashen Marshal
+  mob: WITHER_SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+red-mesa-warlord:
+  rank: S
+  name: The Red Mesa Warlord
+  mob: HUSK
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Bring your best gear. Watch the ground and move when the target prepares a
+    heavy strike.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+ember-dune-sultan:
+  rank: S
+  name: The Ember Dune Sultan
+  mob: HUSK
+  combat:
+    health: 88
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+copper-crown-tyrant:
+  rank: S
+  name: The Copper Crown Tyrant
+  mob: VINDICATOR
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+scorched-sun-regent:
+  rank: S
+  name: The Scorched Sun Regent
+  mob: WITHER_SKELETON
+  combat:
+    health: 92
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+obsidian-mesa-warden:
+  rank: S
+  name: The Obsidian Mesa Warden
+  mob: WITHER_SKELETON
+  combat:
+    health: 94
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+dustveil-sovereign:
+  rank: S
+  name: The Dustveil Sovereign
+  mob: HUSK
+  combat:
+    health: 89
+    attack-damage: 9
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+last-oasis-conqueror:
+  rank: S
+  name: The Last Oasis Conqueror
+  mob: VINDICATOR
+  combat:
+    health: 91
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+sunken-citadel-revenant:
+  rank: S
+  name: The Sunken Citadel Revenant
+  mob: WITHER_SKELETON
+  combat:
+    health: 93
+    attack-damage: 11
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+crimson-sand-monarch:
+  rank: S
+  name: The Crimson Sand Monarch
+  mob: SKELETON
+  combat:
+    health: 90
+    attack-damage: 10
+    heavy-attack-damage: 9
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2

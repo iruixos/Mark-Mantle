@@ -1,0 +1,434 @@
+package com.iruixos.markandmantle;
+
+import com.iruixos.markandmantle.GuildData.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.function.Supplier;
+import org.bukkit.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.serialization.ConfigurationSerialization;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.*;
+import org.bukkit.event.entity.*;
+import org.bukkit.inventory.ItemType;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.scheduler.BukkitScheduler;
+
+import static com.iruixos.markandmantle.FixtureServer.*;
+
+public final class PartyCombatCheck {
+    @org.bukkit.configuration.serialization.SerializableAs("FixtureEmerald")
+    public static final class Emerald extends ItemStack {
+        public Material getType() { return Material.EMERALD; }
+        public int getAmount() { return 1; }
+        public boolean isEmpty() { return false; }
+        public Emerald clone() { return new Emerald(); }
+        public boolean equals(Object other) { return other instanceof Emerald; }
+        public int hashCode() { return 1; }
+        public Map<String,Object> serialize() { return Map.of("amount",1); }
+        public static Emerald deserialize(Map<String,Object> values) { return new Emerald(); }
+    }
+
+    private final UUID worldId = UUID.randomUUID(), owner = UUID.randomUUID(), ally = UUID.randomUUID(),
+            visitor = UUID.randomUUID(), late = UUID.randomUUID();
+    private final Map<UUID,Player> online = new HashMap<>();
+    private final Map<UUID,Location> positions = new HashMap<>();
+    private final Map<UUID,Integer> warnings = new HashMap<>(), strikes = new HashMap<>(), messages = new HashMap<>();
+    private final List<Runnable> tasks = new ArrayList<>();
+    private final World world = stub(World.class, (m,a) -> switch (m) {
+        case "getUID" -> worldId;
+        case "getNearbyPlayers" -> online.values().stream()
+                .filter(p -> p.getLocation().distanceSquared((Location)a[0]) <= Math.pow((double)a[1],2)).toList();
+        case "spawnParticle", "playSound" -> null;
+        default -> unexpected(m);
+    });
+    private final Point home = new Point(0,64,0);
+    private final Map<String,Map<Rank,List<Contract>>> profiles = Map.of("frontier",Map.of());
+    private final Path file = Path.of(".","party-combat.yml");
+    private final BountyRotation rotation;
+    private final Set<UUID> roster = Set.of(owner,ally,late);
+    private final MarkAndMantle plugin;
+    private final GuildData data;
+    private final BountyLoot loot;
+    private final Encounters encounters;
+    private Hunt hunt;
+    private final Set<UUID> slain = new HashSet<>();
+    private final Map<UUID, LivingEntity> currentTargets = new HashMap<>();
+
+    private static void field(Object target, String name, Object value) throws Exception {
+        var field = target.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target,value);
+    }
+
+    PartyCombatCheck() throws Exception {
+        var scheduler = stub(BukkitScheduler.class,(m,a) -> {
+            if (m.equals("runTask") || m.equals("runTaskLater")) tasks.add((Runnable)a[1]);
+            else unexpected(m);
+            return null;
+        });
+        var manager = stub(PluginManager.class,(m,a) -> null);
+        var server = stub(Server.class,(m,a) -> switch (m) {
+            case "getPlayer" -> online.get(a[0]);
+            case "getPluginManager" -> manager;
+            case "getScheduler" -> scheduler;
+            case "isPrimaryThread" -> true;
+            default -> unexpected(m);
+        });
+        var singleton = Bukkit.class.getDeclaredField("server");
+        singleton.setAccessible(true);
+        singleton.set(null,server);
+        ConfigurationSerialization.registerClass(Emerald.class);
+        field(Material.EMERALD,"itemType",(Supplier<?>)() -> stub(ItemType.class,(m,a) -> switch (m) {
+            case "createItemStack" -> new Emerald();
+            case "getMaxStackSize" -> 64;
+            default -> unexpected(m);
+        }));
+        field(Material.EMERALD,"blockType",(Supplier<?>)() -> null);
+        field(Material.IRON_INGOT,"itemType",(Supplier<?>)() -> stub(ItemType.class,(m,a) -> m.equals("getMaxStackSize") ? 64 : unexpected(m)));
+        field(Material.IRON_INGOT,"blockType",(Supplier<?>)() -> null);
+        for (UUID id : Set.of(owner,ally,late,visitor)) {
+            positions.put(id,new Location(world,id.equals(late)?25:id.equals(ally)?1:0,64,0));
+            online.put(id,player(id));
+        }
+        plugin = new MarkAndMantle();
+        plugin.saveResource("config.yml", false);
+        var settings = YamlConfiguration.loadConfiguration(Path.of("config.yml").toFile());
+        settings.set("bounty-rotation.enabled", false);
+        settings.save("config.yml");
+        plugin.getConfig().setDefaults(settings);
+        rotation = new BountyRotation(plugin);
+        field(plugin,"bountyRotation",rotation);
+        plugin.getConfig().set("bounties.structures.barrel-loot.enabled",false);
+        plugin.getConfig().set("bounties.structures.barrel-loot.items",List.of());
+        data = new GuildData(file,profiles);
+        data.addHall(new Hall("hall","Hall","frontier",worldId,0,64,0,HallBuilder.Facing.SOUTH,HallLayout.STONEWATCH));
+        data.setParty(owner,roster);
+        loot = BountyLoot.load(catalogue());
+        field(plugin,"bountyStructures",new BountyStructures(plugin,data));
+        encounters = new Encounters(plugin,data,20,loot,null);
+        tasks.clear();
+    }
+
+    private Player player(UUID id) {
+        return stub(Player.class,(m,a) -> switch (m) {
+            case "getUniqueId" -> id;
+            case "getLocation" -> positions.get(id).clone();
+            case "getWorld" -> world;
+            case "isOnline", "hasPermission" -> true;
+            case "isDead" -> false;
+            case "getGameMode" -> GameMode.SURVIVAL;
+            case "sendActionBar" -> warnings.merge(id,1,Integer::sum);
+            case "damage" -> strikes.merge(id,1,Integer::sum);
+            case "sendMessage" -> messages.merge(id,1,Integer::sum);
+            default -> unexpected(m);
+        });
+    }
+
+    private static YamlConfiguration catalogue() {
+        var yaml = new YamlConfiguration();
+        yaml.set("rarities.plain.label","Plain");
+        // Identical definitions, including the same local ID in different pools.
+        for (String path : List.of("first.items.a","first.items.b","second.items.a")) {
+            String item = "pools."+path+".";
+            yaml.set(item+"chance",path.startsWith("first")?50:100);
+            yaml.set(item+"material","EMERALD");
+            yaml.set(item+"rarity","plain");
+        }
+        for (Rank rank : Rank.values()) {
+            for (String family : List.of("ranks","multi-target-ranks")) {
+                yaml.set(family+"."+rank+".first",50);
+                yaml.set(family+"."+rank+".second",50);
+            }
+            for (String family : List.of("single-target","multi-target"))
+                yaml.set("equipment-rolls."+family+"."+rank+".guaranteed",4);
+        }
+        return yaml;
+    }
+
+    private static Contract contract(boolean pack) {
+        var loadout = CombatLoadout.read(new YamlConfiguration(),false);
+        return new Contract("Test","Track",EntityType.HUSK,List.of(new Prize(Material.EMERALD,1)),loadout,
+                "frontier/test",pack?List.of(new MemberSpec("Other",EntityType.HUSK,loadout)):List.of(),1,1);
+    }
+
+    private static PersistentDataContainer tags(Map<Object,Object> values) {
+        return stub(PersistentDataContainer.class,(m,a) -> switch (m) {
+            case "has" -> values.containsKey(a[0]);
+            case "get" -> values.get(a[0]);
+            case "set" -> values.put(a[0],a[2]);
+            case "getOrDefault" -> values.getOrDefault(a[0],a[2]);
+            default -> unexpected(m);
+        });
+    }
+
+    private Mob marked(boolean helper) {
+        return marked(Mob.class, hunt.id(), helper);
+    }
+
+    private Mob marked(Class<? extends Mob> species, UUID huntId, boolean helper) {
+        UUID id = UUID.randomUUID();
+        var values = new HashMap<Object,Object>();
+        if (huntId != null) {
+            values.put(MarkAndMantle.guildKey("owner"), owner.toString());
+            values.put(MarkAndMantle.guildKey("hunt"), huntId.toString());
+        }
+        if (helper) values.put(MarkAndMantle.guildKey("reinforcement"),(byte)1);
+        var pdc = tags(values);
+        return stub(species,(m,a) -> switch (m) {
+            case "getUniqueId" -> id;
+            case "getWorld" -> world;
+            case "getLocation" -> Encounters.pointLocation(world,home);
+            case "getPersistentDataContainer" -> pdc;
+            case "isValid" -> true;
+            case "isDead" -> slain.contains(id);
+            case "getHealth" -> slain.contains(id)?0d:20d;
+            case "getKiller" -> null;
+            case "getTarget" -> currentTargets.get(id);
+            case "setTarget" -> currentTargets.put(id, (LivingEntity) a[0]);
+            default -> unexpected(m);
+        });
+    }
+
+    private static Wolf pet(UUID owner) {
+        var pdc = tags(Map.of());
+        return stub(Wolf.class,(m,a) -> switch (m) {
+            case "isTamed" -> true;
+            case "getOwnerUniqueId" -> owner;
+            case "getPersistentDataContainer" -> pdc;
+            default -> unexpected(m);
+        });
+    }
+
+    private static Projectile arrow(Entity shooter) {
+        return stub(Projectile.class,(m,a) -> m.equals("getShooter")?shooter:unexpected(m));
+    }
+
+    private static DamageSource source(Entity direct, Entity causing) {
+        return stub(DamageSource.class,(m,a) -> switch (m) {
+            case "getDirectEntity" -> direct;
+            case "getCausingEntity" -> causing;
+            default -> unexpected(m);
+        });
+    }
+
+    @SuppressWarnings("removal")
+    private EntityDamageByEntityEvent hit(Entity actor, Entity target, boolean allowed) {
+        var cause = EntityDamageEvent.DamageCause.ENTITY_ATTACK;
+        Entity causing = actor;
+        if (actor instanceof Projectile shot) {
+            cause = EntityDamageEvent.DamageCause.PROJECTILE;
+            causing = shot.getShooter() instanceof Entity shooter ? shooter : null;
+        }
+        var event = new EntityDamageByEntityEvent(actor, target, cause, source(actor, causing), 3);
+        encounters.protectPartyTarget(event);
+        check(event.isCancelled()!=allowed,"Damage gate "+actor+" -> "+target);
+        return event;
+    }
+
+    private void targeting(Mob mob, LivingEntity opponent, boolean allowed) {
+        var reason = opponent instanceof Mob ? EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY : EntityTargetEvent.TargetReason.CLOSEST_PLAYER;
+        var event = new EntityTargetLivingEntityEvent(mob,opponent,reason);
+        encounters.target(event);
+        if (allowed) check(event.getTarget()==opponent,"Eligible native target replaced");
+        else check(event.getTarget() instanceof Player p && roster.contains(p.getUniqueId()),
+                "Forbidden target did not redirect to a hunter");
+    }
+
+    private void runTasks() {
+        var batch = List.copyOf(tasks);
+        tasks.clear();
+        batch.forEach(Runnable::run);
+    }
+
+    private static final class Shot {
+        Entity shooter;
+        boolean removed;
+        final Arrow arrow;
+
+        Shot(Entity shooter) {
+            this.shooter = shooter;
+            var pdc = tags(new HashMap<>());
+            arrow = stub(Arrow.class, (method, args) -> switch (method) {
+                case "getShooter" -> this.shooter;
+                case "getPersistentDataContainer" -> pdc;
+                case "remove" -> { removed = true; yield null; }
+                default -> unexpected(method);
+            });
+        }
+        void impact(Encounters fights, Entity target, boolean friendly) {
+            var event = new ProjectileHitEvent(arrow, target, null, null);
+            fights.stopFriendlyArrow(event);
+            check(event.isCancelled() == friendly && removed == friendly, "Wrong allied arrow impact");
+        }
+    }
+
+    private void dustroadSkirmishers() throws Exception {
+        var yaml = new YamlConfiguration();
+        try (var reader = new java.io.InputStreamReader(plugin.getResource("encounter-dev9.yml"), java.nio.charset.StandardCharsets.UTF_8)) {
+            yaml.load(reader);
+        }
+        Contract contract = Contract.read(yaml.getConfigurationSection("badlands.dev9-skirmishers"), "badlands/dev9-skirmishers", Rank.C);
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.C,contract,0,0,100,11,home,null,null,false,false);
+        var pack = new ArrayList<Mob>();
+        for (MemberSpec spec : contract.members()) {
+            Mob mob = marked(spec.mob().getEntityClass().asSubclass(Mob.class), hunt.id(), false);
+            hunt = hunt.withMember(pack.size(), new MemberState(mob.getUniqueId(), home, false), home, Set.of());
+            pack.add(mob);
+        }
+        data.setHunt(owner, hunt);
+        Mob leader = pack.getFirst(), guard = pack.get(1), marksman = pack.get(2);
+        check(leader instanceof Pillager && guard instanceof Husk && marksman instanceof Skeleton, "Unexpected skirmisher catalogue");
+        pack.add(marked(true));
+        for (Mob mob : pack) {
+            for (Mob friend : pack) {
+                if (mob == friend) continue;
+                hit(mob, friend, false);
+                hit(arrow(mob), friend, false);
+                targeting(mob, friend, false);
+            }
+            targeting(mob, online.get(owner), true);
+        }
+
+        Mob anotherHunt = marked(Skeleton.class, UUID.randomUUID(), false);
+        Mob wild = marked(Skeleton.class, null, false);
+        for (Mob stranger : List.of(anotherHunt, wild)) {
+            targeting(marksman, stranger, true);
+            hit(stranger, guard, true);
+            new Shot(marksman).impact(encounters, stranger, false);
+        }
+        var unaffiliated = new Shot(online.get(owner));
+        encounters.rememberShooterHunt(new ProjectileLaunchEvent(unaffiliated.arrow));
+        unaffiliated.impact(encounters, guard, false);
+        new Shot(marksman).impact(encounters, guard, true); // Already in flight at upgrade.
+        var shot = new Shot(marksman);
+        encounters.rememberShooterHunt(new ProjectileLaunchEvent(shot.arrow));
+        var playerHit = hit(shot.arrow, online.get(owner), true);
+        encounters.rangedDamage(playerHit);
+        check(playerHit.getDamage() == 4, "Veteran Marksman lost its configured damage");
+        shot.impact(encounters, online.get(owner), false);
+        shot.shooter = null;
+        hit(shot.arrow, guard, false);
+        var ignition = new EntityCombustByEntityEvent(shot.arrow, guard, 5f);
+        encounters.protectFromFire(ignition);
+        check(ignition.isCancelled(), "Ally ignited after shooter unloaded");
+        shot.impact(encounters, guard, true);
+
+        leader.setTarget(marksman);
+        marksman.setTarget(leader);
+        var chunk = stub(Chunk.class, (m,a) -> m.equals("getWorld") ? world : unexpected(m));
+        encounters.loaded(new org.bukkit.event.world.EntitiesLoadEvent(chunk, List.of(leader, marksman)));
+        for (Mob mob : List.of(leader, marksman)) {
+            check(mob.getTarget() instanceof Player p && data.roster(owner).contains(p.getUniqueId()), "Persisted allied target survived reload");
+        }
+        var present = Map.copyOf(online);
+        online.clear();
+        var isolated = new EntityTargetLivingEntityEvent(guard, marksman, EntityTargetEvent.TargetReason.TARGET_ATTACKED_ENTITY);
+        encounters.target(isolated);
+        check(isolated.getTarget() == null, "Guard pursued ally with no eligible hunter");
+        online.putAll(present);
+        data.setHunt(owner, null);
+        System.out.println("PASS Dustroad Skirmishers with " + data.roster(owner).size()
+                + " hunter(s), marked allies and helpers, melee and arrows, eligibility, ignition and reload");
+    }
+
+    private void run() throws Exception {
+        var parties = new Parties(plugin,data,ignored -> false);
+        for (var command : List.of("leave","disband","kick","status","menu")) {
+            UUID actor = command.equals("leave")?ally:owner;
+            int before = messages.getOrDefault(actor,0);
+            parties.command(online.get(actor),new String[]{command,ally.toString(),"extra"});
+            check(messages.getOrDefault(actor,0)==before+1 && new GuildData(file,profiles).roster(owner).equals(roster),
+                    "Malformed party command changed membership or gave no error");
+        }
+        for (boolean pack : List.of(true,false)) {
+            var picks = loot.roll(Rank.S, contract(pack), new Random(8));
+            check(picks.size()==3 && picks.get(0)!=picks.get(1),"Equal catalogue entries collapsed");
+        }
+        parties.command(online.get(ally),new String[]{"leave"});
+        check(data.roster(owner).equals(Set.of(owner,late)),"Valid leave rejected");
+        parties.command(online.get(owner),new String[]{"disband"});
+        check(data.roster(owner).equals(Set.of(owner)),"Valid disband rejected");
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.S,contract(false),0,0,100,11,home,null,null,false,false);
+        Mob solo = marked(false);
+        data.setHunt(owner,hunt.withTarget(home,solo.getUniqueId()));
+        hit(solo,online.get(visitor),false);
+        encounters.recordContribution(hit(pet(visitor),solo,true));
+        hit(solo,online.get(visitor),true);
+        data.setHunt(owner,null);
+        dustroadSkirmishers();
+        data.setParty(owner,roster);
+        dustroadSkirmishers();
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.S,contract(true),0,0,100,11,home,null,null,false,false);
+        Mob primary = marked(false), companion = marked(false), helper = marked(true);
+        hunt = hunt.withMember(0,new MemberState(primary.getUniqueId(),home,false),home,Set.of())
+                .withMember(1,new MemberState(companion.getUniqueId(),home,false),home,Set.of());
+        data.setHunt(owner,hunt);
+        Wolf alliedPet = pet(ally), outsiderPet = pet(visitor);
+        for (Mob mob : List.of(primary,companion,helper)) {
+            for (Entity outsider : List.of(online.get(visitor),outsiderPet)) {
+                hit(outsider,mob,false);
+                hit(arrow(outsider),mob,false);
+                hit(mob,outsider,false);
+                hit(arrow(mob),outsider,false);
+                targeting(mob,(LivingEntity)outsider,false);
+            }
+            targeting(mob,online.get(ally),true);
+            hit(arrow(mob),alliedPet,true);
+            hit(online.get(owner),mob,true);
+            hit(pet(UUID.randomUUID()),mob,false);
+        }
+        encounters.recordContribution(hit(arrow(alliedPet),primary,true));
+        check(ally.toString().equals(primary.getPersistentDataContainer().get(MarkAndMantle.guildKey("loot-contributors"),
+                org.bukkit.persistence.PersistentDataType.STRING)),"Missing tame-owner contribution");
+        var cast = Encounters.class.getDeclaredMethod("castAttack",Player.class,Hunt.class,Mob.class,CombatLoadout.class,long.class);
+        cast.setAccessible(true);
+        check((boolean)cast.invoke(encounters,online.get(owner),hunt,primary,hunt.contract().combat(),1L),"Heavy strike not cast");
+        check(warnings.equals(Map.of(owner,1,ally,1)),"Wrong strike warnings");
+        positions.put(late,positions.get(ally));
+        runTasks();
+        check(strikes.equals(Map.of(owner,1,ally,1)),"Unwarned late entrant or visitor struck");
+
+        var death = new EntityDeathEvent(primary,source(alliedPet,alliedPet),new ArrayList<>(),4);
+        encounters.suppressDrops(death);
+        check(death.getDroppedExp()==0,"Tagged target dropped experience");
+        byte[] before = Files.readAllBytes(file);
+        encounters.death(death);
+        death.setCancelled(true); // Listener later in the same dispatch revives the target.
+        runTasks();
+        check(Arrays.equals(before,Files.readAllBytes(file)) && data.hunts.get(owner)==hunt,"Cancelled death advanced the hunt");
+        death.setCancelled(false);
+        encounters.death(death);
+        runTasks();
+        check(Arrays.equals(before,Files.readAllBytes(file)),"Live target was credited");
+
+        var issuedRound = plugin.currentRound(data.halls.get(hunt.hall()), hunt.rank());
+        rotation.refresh("frontier", List.of(hunt.rank()));
+        slain.add(primary.getUniqueId());
+        slain.add(companion.getUniqueId());
+        encounters.death(death);
+        encounters.death(new EntityDeathEvent(companion,source(online.get(owner),online.get(owner)),new ArrayList<>()));
+        check(data.hunts.get(owner)==hunt,"Death published before final dispatch");
+        online.clear(); // Capture eligibility at the kill. No online recipient to place a chest for.
+        runTasks();
+        GuildData disk = new GuildData(file,profiles);
+        var round = plugin.currentRound(data.halls.get(hunt.hall()), hunt.rank());
+        check(!round.equals(issuedRound) && disk.completion(owner,hunt.contract().id(),issuedRound) == null,
+                "party lock used the rotation at issuance");
+        for (UUID id : roster)
+            check(disk.completion(id,hunt.contract().id(),round) == Completion.PARTY, "Missing party lock for " + id);
+        check(disk.completion(visitor,hunt.contract().id(),round) == null, "A bystander received a party lock");
+        for (UUID id : List.of(owner,ally))
+            check(disk.hunts.get(id).complete() && disk.pendingGear(id).size()==3,"Missing party payout for "+id);
+        check(disk.hunts.get(late)==null && disk.hunts.get(visitor)==null,"Unearned party credit");
+        System.out.println("PASS malformed commands, catalogue identity, native targeting and reciprocal player/projectile/pet damage, "
+                +"strike warnings, cancelled/revived deaths, same-tick kills and persisted owner credit");
+    }
+
+    public static void main(String[] args) throws Exception {
+        new PartyCombatCheck().run();
+    }
+}
