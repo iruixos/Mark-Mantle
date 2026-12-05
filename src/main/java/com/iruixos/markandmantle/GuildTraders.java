@@ -3,8 +3,10 @@ package com.iruixos.markandmantle;
 import com.iruixos.markandmantle.GuildData.Hall;
 import com.iruixos.markandmantle.GuildData.Point;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -31,8 +33,10 @@ import org.bukkit.util.Vector;
 
 final class GuildTraders implements Listener {
     private static final NamespacedKey TRADER = MarkAndMantle.guildKey("guild-trader");
+    private static final int POST_RADIUS = 3;
     private record Post(WanderingTrader npc, Location location) {}
     private final Map<String, Post> traders = new HashMap<>();
+    private final Set<String> refreshing = new HashSet<>();
     private final GuildData data;
     private final Predicate<Hall> active;
     private final GuildTraderShop shop;
@@ -54,14 +58,37 @@ final class GuildTraders implements Listener {
     }
 
     void ensure(Hall hall) {
+        // Spawning and removing entities can synchronously dispatch plugin events.
+        if (!refreshing.add(hall.id())) return;
+        try {
+            reconcile(hall);
+        } finally {
+            refreshing.remove(hall.id());
+        }
+    }
+
+    private void reconcile(Hall hall) {
         World world = Bukkit.getWorld(hall.world());
         Point local = hall.layout().trader;
         Point post = hall.at(local);
-        if (world == null || !active.test(hall) || !loaded(world, post)) {
+        if (world == null || !loaded(world, post)) {
             retire(hall.id());
             return;
         }
         var current = traders.get(hall.id());
+        // An earlier runtime can leave a tagged trader standing on a fallback tile.
+        // Remove those before testing occupancy, even if our own trader is healthy.
+        var posts = new BoundingBox(post.x() - POST_RADIUS, post.y(), post.z() - POST_RADIUS,
+                post.x() + POST_RADIUS + 1, post.y() + 3, post.z() + POST_RADIUS + 1);
+        for (Entity extra : world.getNearbyEntities(posts, entity -> entity instanceof WanderingTrader
+                && (current == null || !entity.equals(current.npc))
+                && hall.id().equals(entity.getPersistentDataContainer().get(TRADER, PersistentDataType.STRING)))) {
+            extra.remove();
+        }
+        if (!active.test(hall)) {
+            retire(hall.id());
+            return;
+        }
         if (current != null && current.npc.isValid()) {
             var at = current.location;
             Point ground = new Point(at.getBlockX(), post.y(), at.getBlockZ());
@@ -70,7 +97,7 @@ final class GuildTraders implements Listener {
         }
         retire(hall.id());
         // A nearby open tile can serve a customized hall without moving any of its blocks.
-        for (int radius = 0; radius <= 3; radius++) {
+        for (int radius = 0; radius <= POST_RADIUS; radius++) {
             for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
                 if (Math.abs(dx) + Math.abs(dz) != radius) continue;
                 int across = local.x() + dx;
@@ -109,6 +136,7 @@ final class GuildTraders implements Listener {
                     npc.setPersistent(false);
                 });
                 if (trader.isValid()) traders.put(hall.id(), new Post(trader, at));
+                else trader.remove(); // A spawn outside entity tracking must not outlive its owner.
                 return;
             }
         }
@@ -121,7 +149,7 @@ final class GuildTraders implements Listener {
 
     void retire(String id) {
         var trader = traders.remove(id);
-        if (trader != null && trader.npc.isValid()) trader.npc.remove();
+        if (trader != null) trader.npc.remove();
     }
 
     void stop() { List.copyOf(traders.keySet()).forEach(this::retire); }

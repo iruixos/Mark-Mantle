@@ -4,8 +4,10 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 import io.papermc.paper.plugin.entrypoint.LaunchEntryPointHandler;
 import net.kyori.adventure.text.Component;
@@ -26,11 +28,14 @@ import org.bukkit.craftbukkit.CraftRegistry;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.inventory.*;
 import org.bukkit.craftbukkit.persistence.*;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.WanderingTrader;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.*;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.craftbukkit.scheduler.CraftScheduler;
 import static org.mockito.Mockito.*;
 import static com.iruixos.markandmantle.EmeraldPayments.Result.*;
@@ -460,6 +465,90 @@ public class TraderCheck {
                 }
             }
         }
+        redMesaDuplicates(hall.world(), loaded, shop);
+    }
+
+    private WanderingTrader resident(List<WanderingTrader> residents, Location at, String hallId) {
+        var npc = mock(WanderingTrader.class);
+        var tags = new CraftPersistentDataContainer(new CraftPersistentDataTypeRegistry());
+        if (hallId != null) tags.set(MarkAndMantle.guildKey("guild-trader"), PersistentDataType.STRING, hallId);
+        when(npc.getPersistentDataContainer()).thenReturn(tags);
+        when(npc.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(npc.getWorld()).thenReturn(world);
+        when(npc.getLocation()).thenReturn(at);
+        when(npc.isValid()).thenAnswer(call -> residents.contains(npc));
+        when(npc.getBoundingBox()).thenReturn(new BoundingBox(at.getX() - .3, at.getY(), at.getZ() - .3,
+                at.getX() + .3, at.getY() + 1.95, at.getZ() + .3));
+        doAnswer(call -> { residents.remove(npc); return null; }).when(npc).remove();
+        residents.add(npc);
+        return npc;
+    }
+
+    private void redMesaDuplicates(UUID worldId, AtomicBoolean loaded, GuildTraderShop shop) throws Exception {
+        var data = new GuildData(Path.of("trader-duplicates.yml"), guild.profiles);
+        var hall = new GuildData.Hall("mesa", "Red Mesa", "frontier", worldId, 27, 64, 32,
+                HallBuilder.Facing.SOUTH, HallLayout.RED_MESA);
+        data.addHall(hall);
+        var point = hall.at(hall.layout().trader);
+        var home = new Location(world, point.x() + .5, point.y(), point.z() + .5);
+        var acrossEdge = home.clone().add(1, 0, 0);
+        check((home.getBlockX() >> 4) != (acrossEdge.getBlockX() >> 4), "fallback across chunk edge");
+        var residents = new ArrayList<WanderingTrader>();
+        var natural = resident(residents, home.clone().add(0, 0, 2), null);
+        var foreign = resident(residents, home.clone().add(2, 0, 0), "other-hall");
+        var traders = new GuildTraders(data, h -> true, shop);
+        var spawns = new AtomicInteger();
+        var rejectNext = new AtomicBoolean(false);
+        doAnswer(call -> {
+            BoundingBox bounds = call.getArgument(0);
+            Predicate<? super Entity> filter = call.getArgument(1);
+            return residents.stream().filter(WanderingTrader::isValid)
+                    .filter(npc -> bounds.overlaps(npc.getBoundingBox()) && filter.test(npc)).toList();
+        }).when(world).getNearbyEntities(any(BoundingBox.class), any());
+        doAnswer(call -> {
+            var npc = resident(residents, call.getArgument(0), null);
+            call.<Consumer<WanderingTrader>>getArgument(2).accept(npc);
+            if (spawns.incrementAndGet() == 1) traders.ensure(hall); // Synchronous spawn listener.
+            if (rejectNext.getAndSet(false)) when(npc.isValid()).thenReturn(false);
+            return npc;
+        }).when(world).spawn(any(Location.class), eq(WanderingTrader.class), org.mockito.ArgumentMatchers.<Consumer<WanderingTrader>>any());
+
+        traders.refresh();
+        check(spawns.get() == 1 && residents.size() == 3, "one spawn even with a re-entrant refresh");
+        var keeper = residents.getLast();
+        when(player.getLocation()).thenReturn(keeper.getLocation());
+        player.closeInventory();
+        traders.interact(new PlayerInteractEntityEvent(player, keeper, EquipmentSlot.HAND));
+        check(top.getHolder(false) instanceof GuildInventory, "open the tracked trader's shop");
+        var menu = (GuildInventory) top.getHolder(false);
+        resident(residents, acrossEdge, hall.id());
+        resident(residents, home.clone().add(0, 0, 1), hall.id());
+        traders.refresh();
+        traders.refresh();
+        check(residents.equals(List.of(natural, foreign, keeper)) && menu.canUse.getAsBoolean(),
+                "healthy tracked trader and open shop survive both orphans");
+
+        loaded.set(false);
+        traders.refresh();
+        check(residents.equals(List.of(natural, foreign)), "unload retires only this hall's trader");
+        loaded.set(true);
+        resident(residents, home, hall.id());
+        resident(residents, acrossEdge, hall.id());
+        traders.refresh();
+        traders.refresh();
+        check(residents.size() == 3 && residents.containsAll(List.of(natural, foreign)), "only one hall trader after reload with two orphans");
+        var restored = residents.stream().filter(npc -> npc != natural && npc != foreign).findFirst().orElseThrow();
+        when(restored.isValid()).thenReturn(false); // Paper can stop tracking a live entity.
+        traders.refresh();
+        check(!residents.contains(restored) && residents.size() == 3, "tracking loss removes the old handle before replacement");
+        traders.stop();
+        check(residents.equals(List.of(natural, foreign)), "stop preserves ordinary and other-hall traders");
+        rejectNext.set(true);
+        traders.refresh();
+        check(residents.equals(List.of(natural, foreign)), "initially invalid spawn leaves no orphan");
+        traders.refresh();
+        traders.refresh();
+        check(residents.size() == 3 && residents.containsAll(List.of(natural, foreign)), "retry after invalid spawn keeps exactly one");
     }
 
     private static void checkFacesDoor(Location at, Location door) {
@@ -481,7 +570,7 @@ public class TraderCheck {
             test.shop(); out.println("PASS native chest prices, cancel, confirm, repeat clicks, pagination, YAML validation and stale quotes");
             out.println("PASS trader approval, purchase jingle and particles, cancellation voice, duplicate clicks and failed payments");
             test.priceLayouts(); out.println("PASS top-center bundle, 96-block and mixed stack displays, row and page boundaries and full-price purchase");
-            test.halls(); out.println("PASS existing and new hall traders, interaction, remodeled post, chunk unload, restart and removal");
+            test.halls(); out.println("PASS hall traders, remodeled posts, chunk unload, restart, Red Mesa duplicate reconciliation and invalid spawns");
         } catch (Throwable failure) {
             failure.printStackTrace(new PrintStream(new FileOutputStream(FileDescriptor.err), true));
             System.exit(1);
