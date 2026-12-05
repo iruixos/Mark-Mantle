@@ -5,6 +5,7 @@ import com.iruixos.markandmantle.GuildData.Point;
 import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -29,6 +30,7 @@ import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -48,8 +50,11 @@ final class HallGuards implements Listener {
     private static final List<Integer> AFT_WIDTHS = List.of(3, -3, 5, -5, 2, -2, 4, -4);
     private static final List<Integer> FLOOR_OFFSETS = List.of(0, 1, -1, 2, -2, 3, -3);
     private final Map<String, IronGolem[]> pairs = new HashMap<>();
+    private final List<IronGolem> addedGuards = new ArrayList<>();
     private final GuildData data;
     private final Predicate<Hall> active;
+    private boolean patrolling;
+    private boolean stopped;
 
     HallGuards(GuildData data, Predicate<Hall> active) {
         this.data = data;
@@ -58,11 +63,39 @@ final class HallGuards implements Listener {
 
     void start(MarkAndMantle plugin) {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        sweepLoadedGuards();
         Bukkit.getScheduler().runTaskTimer(plugin, this::patrol, 1L, 40L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::checkSight, 1L, 1L);
     }
 
+    void sweepLoadedGuards() {
+        for (World world : Bukkit.getWorlds()) {
+            world.getEntitiesByClass(IronGolem.class).forEach(this::removeIfUnowned);
+        }
+    }
+
+    @EventHandler
+    public void added(EntityAddToWorldEvent event) {
+        if (event.getEntity() instanceof IronGolem golem && guard(golem)) addedGuards.add(golem);
+    }
+
+    private void removeIfUnowned(IronGolem golem) {
+        String id = golem.getPersistentDataContainer().get(GUARD, PersistentDataType.STRING);
+        if (id == null) return;
+        IronGolem[] pair = pairs.get(id);
+        if (pair == null || (golem != pair[0] && golem != pair[1])) golem.remove();
+    }
+
+    private void checkAddedGuards() {
+        if (addedGuards.isEmpty()) return;
+        // Finish the add/chunk-load callback before inspecting or removing its entities.
+        var added = List.copyOf(addedGuards);
+        addedGuards.clear();
+        added.forEach(this::removeIfUnowned);
+    }
+
     void checkSight() {
+        checkAddedGuards();
         // Only guards with an existing vanilla target need a ray check between patrol scans.
         for (var pair : pairs.values()) for (var guard : pair) {
             if (guard != null && guard.isValid()) dropHiddenTarget(guard);
@@ -78,10 +111,22 @@ final class HallGuards implements Listener {
     }
 
     void patrol() {
+        if (patrolling || stopped) return;
+        patrolling = true;
+        try {
+            checkAddedGuards();
+            patrolHalls();
+        } finally {
+            patrolling = false;
+        }
+    }
+
+    private void patrolHalls() {
         for (var id : List.copyOf(pairs.keySet())) {
             if (!data.halls.containsKey(id)) retire(id);
         }
-        for (Hall hall : data.halls.values()) {
+        for (Hall hall : List.copyOf(data.halls.values())) {
+            if (stopped) return;
             World world = Bukkit.getWorld(hall.world());
             if (world == null || !active.test(hall) || !entitiesLoaded(world, hall.x(), hall.z())) {
                 retire(hall.id());
@@ -93,14 +138,18 @@ final class HallGuards implements Listener {
                     && target.getLocation().distanceSquared(center) <= PATROL_RADIUS * PATROL_RADIUS);
             var guards = pairs.computeIfAbsent(hall.id(), ignored -> new IronGolem[2]);
             for (int slot = 0; slot < guards.length; slot++) {
+                if (pairs.get(hall.id()) != guards) break;
                 var guard = guards[slot];
-                if (guard != null && guard.isValid() && (!world.equals(guard.getWorld())
+                if (guard != null && (!guard.isValid() || !world.equals(guard.getWorld())
                         || guard.getLocation().distanceSquared(center) > RETURN_RADIUS * RETURN_RADIUS)) {
+                    guards[slot] = null;
                     guard.remove();
+                    guard = null;
                 }
-                if (guard == null || !guard.isValid()) {
+                if (guard == null) {
                     var post = findPost(world, hall, slot);
-                    guard = guards[slot] = post == null ? null : spawn(world, post, hall, center);
+                    if (post != null && pairs.get(hall.id()) == guards)
+                        guard = spawn(world, post, hall, center, guards, slot);
                 }
                 if (guard == null || !guard.isValid()) continue;
                 dropHiddenTarget(guard);
@@ -141,22 +190,33 @@ final class HallGuards implements Listener {
         return null;
     }
 
-    private static IronGolem spawn(World world, Location post, Hall hall, Location center) {
-        // Each loaded hall owns two runtime slots. Unloading and restarting never save a second pair into the world.
-        IronGolem guard = world.spawn(post, IronGolem.class, golem -> {
-            golem.getPersistentDataContainer().set(GUARD, PersistentDataType.STRING, hall.id());
-            golem.customName(Component.text("Guild Guard"));
-            golem.setPlayerCreated(true);
-            golem.setInvulnerable(true);
-            golem.setPersistent(false);
-            golem.setPersistenceRequired(true);
-            golem.setCanPickupItems(false);
-            golem.setCollidable(false);
-        });
-        Bukkit.getMobGoals().addGoal(guard, 0, new CreeperWatch(guard, center));
-        if (hall.layout() == HallLayout.TIDEGLASS)
-            Bukkit.getMobGoals().addGoal(guard, 1, new ReturnToEntrance(guard, post));
-        return guard;
+    private IronGolem spawn(World world, Location post, Hall hall, Location center, IronGolem[] pair, int slot) {
+        boolean ready = false;
+        try {
+            IronGolem guard = world.spawn(post, IronGolem.class, golem -> {
+                // Publish the owner before Paper dispatches synchronous spawn/add events.
+                pair[slot] = golem;
+                golem.getPersistentDataContainer().set(GUARD, PersistentDataType.STRING, hall.id());
+                golem.customName(Component.text("Guild Guard"));
+                golem.setPlayerCreated(true);
+                golem.setInvulnerable(true);
+                golem.setPersistent(false);
+                golem.setPersistenceRequired(true);
+                golem.setCanPickupItems(false);
+                golem.setCollidable(false);
+            });
+            if (!guard.isValid() || pairs.get(hall.id()) != pair) return null;
+            Bukkit.getMobGoals().addGoal(guard, 0, new CreeperWatch(guard, center));
+            if (hall.layout() == HallLayout.TIDEGLASS)
+                Bukkit.getMobGoals().addGoal(guard, 1, new ReturnToEntrance(guard, post));
+            ready = true;
+            return guard;
+        } finally {
+            if (!ready && pair[slot] != null) {
+                pair[slot].remove();
+                pair[slot] = null;
+            }
+        }
     }
 
     private static final class ReturnToEntrance implements Goal<IronGolem> {
@@ -243,11 +303,13 @@ final class HallGuards implements Listener {
 
     void retire(String id) {
         var guards = pairs.remove(id);
-        if (guards != null) for (var guard : guards) if (guard != null && guard.isValid()) guard.remove();
+        if (guards != null) for (var guard : guards) if (guard != null) guard.remove();
     }
 
     void stop() {
+        stopped = true;
         List.copyOf(pairs.keySet()).forEach(this::retire);
+        checkAddedGuards();
     }
 
     private static boolean guard(Entity entity) {

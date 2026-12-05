@@ -49,7 +49,7 @@ At the **Guild Receptionist**, open **Milestones and rewards**. Left-click any t
 
 Open **Titles** to see your collection. Hover over a title for its rarity, unlock requirements and your progress. Left-click an available title to equip it, or choose **Hide title** in the bottom row. A milestone title unlocks when you meet its requirements, even if you claim the items later.
 
-The default track has **25 milestones**. **Forgekeeper** grants one vanilla Netherite Upgrade Smithing Template at **18,000 reputation and earned S rank**. Bring your own diamond equipment and netherite ingot to the smithing table. If you want to keep the template, copy it first with seven diamonds and one netherrack. **Legendary Hunter** is the final milestone at **40,000 reputation and earned S rank**.
+The default track has **25 milestones**. **Forgekeeper** grants one vanilla Netherite Upgrade Smithing Template at **18,000 reputation and earned S rank**. Bring your own diamond equipment and netherite ingot to the smithing table. If you want to keep the template, copy it first with seven diamonds and one netherrack. **Legendary Hunter** is the final milestone at **40,000 reputation and earned S rank**. [Minecraft smithing rules](https://feedback.minecraft.net/hc/en-us/articles/16499677456781-Minecraft-Java-Edition-1-20-Trails-Tales)
 
 <details>
 <summary>All 25 milestone rewards</summary>
@@ -125,12 +125,14 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 Guild construction respects protected death chests from VanillaPlusSuite 1.5.7 and later. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
 - Paper **26.3 build 270** and **Java 25**. The project targets `26.3.build.270-stable` and uses Paper's mob persistence API and standard scheduler. Folia is unsupported.
-- Players can use a vanilla client. Set the hunt world to Normal or Hard.
+- Players can use a vanilla client. Set the hunt world to Easy, Normal or Hard.
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Put `MarkAndMantle-1.0.0.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Put `MarkAndMantle-1.0.2.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
+
+**Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Existing permission assignments keep their `bountyguild.*` names. For the optional companion packages and rollback procedure, see the [installation guide](INSTALL.md).
 
 ### Place a guild hall
 
@@ -157,6 +159,8 @@ Each hall flies its crest outside the entrance and inside the building. When an 
 All six layouts include roof lanterns when you create a hall, including in an existing world. Existing halls keep their hand-built roofs and lighting when upgraded.
 
 Two invulnerable iron golems guard each hall while the area is loaded. They patrol within 24 blocks of the hall centre and strike visible hostile mobs, including creepers, for 100 base damage. When a wall or the ground breaks their line of sight, they drop that target. Players and passive animals are safe around them, even when a player hits a guard.
+
+On startup the plugin checks loaded golems for its Guild Guard tag. When another chunk loads, it checks the guards arriving with that chunk. This clears extra guards left by earlier versions, including guards that have wandered away from a hall.
 
 At Tideglass, one guard starts near the front steps and one at the rear wharf. Each walks back to its own entrance after drifting more than five blocks while idle. At other halls, both guards start near the front steps. If a guard strays beyond 32 blocks of the hall centre, its slot refills when there is clear footing at its entrance.
 
@@ -295,6 +299,8 @@ Restart Paper to apply your edits. A fresh quote uses the new settings. Confirme
 
 ## Protection and recovery
 
+A- and S-rank wilderness structures can use the six coloured, unglazed terracotta layers that form in badlands, even where a layer crosses into a different biome. Identical player-placed terracotta counts as terrain in the material check. Other dyes, glazed terracotta and constructed blocks still flag a possible build. Waterlogged sea pickles can occur in the surrounding safety buffer. [Structure settings](src/main/resources/config.yml)
+
 CoreProtect supplies optional block-placement history during searches for new wilderness bounty sites. A matching placement sends the survey to the next candidate and the rejection includes the recorded block coordinates. The query excludes seven recognised environmental actors with no UUID (water, lava, vine growth, amethyst growth, gravity, fire and endermen). Named players, other actors and missing actor records still count anywhere in the configured horizontal buffer, at any height. If the lookup is unavailable or still running when the survey finishes, the current terrain and protection checks decide the site. The tested CoreProtect build is `24.1-dev+af78ea0` (API 13) with DuckDB and SQLite. MySQL runtime compatibility is unverified.
 
 Guild hall upkeep, terrain restoration and reward chest placement and cleanup use current blocks, ownership records and active protections. WorldGuard regions, LWC locks, Nexora gates and WayBridge infrastructure still apply. Use `/mam bounty structures` to inspect an active restoration blocker.
@@ -303,21 +309,14 @@ If a reward chest goes missing, the hunter can still claim their gear at the iss
 
 If a hunt stalls, check the world, difficulty and surface inside the map ring, then use `/mam bounty inspect <player>` before considering recovery. For a full inventory, free space and retry the original claim. For rollback, restore the matching worlds, player data and plugin data together.
 
-## Build information
+## Build and project information
 
-Build with Maven and JDK 25 from the directory containing `pom.xml`. The plugin JAR is written to `target/MarkAndMantle-1.0.0.jar`.
+Build with Maven and JDK 25 from the directory containing `pom.xml`. The plugin JAR is written to `target/MarkAndMantle-1.0.2.jar`.
 
 ```sh
 mvn clean package
 ```
 
-## Project information
+Maintained by **iruixos**. [Release notes](RELEASE_NOTES.md) · [Installation and upgrade guide](INSTALL.md)
 
-- **Author:** iruixos
-- **Platform:** Paper
-- **Java package:** `com.iruixos.markandmantle`
-- **Development:** Includes AI-assisted code, tested by a human on a Paper server. :)
-
-## License
-
-Mark & Mantle is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+Mark & Mantle is distributed under the MIT License. Companion plugins retain their own terms and notices. [MIT license](LICENSE)

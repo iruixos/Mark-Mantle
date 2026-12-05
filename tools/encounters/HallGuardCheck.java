@@ -3,6 +3,7 @@ package com.iruixos.markandmantle;
 import com.iruixos.markandmantle.GuildData.Hall;
 import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.entity.ai.*;
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import io.papermc.paper.event.entity.EntityPushedByEntityAttackEvent;
 import org.bukkit.*;
@@ -12,6 +13,8 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.*;
 import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 import java.nio.file.Path;
@@ -22,14 +25,19 @@ import java.util.function.Predicate;
 import static com.iruixos.markandmantle.FixtureServer.*;
 
 public final class HallGuardCheck {
-    private final GuildData guild = new GuildData(Path.of("guards.yml"), Map.of("frontier", Map.of()));
+    private final GuildData guild;
     private final Set<String> busy = new HashSet<>();
-    private final HallGuards service = new HallGuards(guild, hall -> !busy.contains(hall.id()));
+    private final HallGuards service;
     private final List<Sentinel> guards = new ArrayList<>();
     private final List<LivingEntity> neighbours = new ArrayList<>();
     private final UUID worldId = UUID.randomUUID();
     private boolean loaded = true, blocked, sight = true, canPath = true, denyCreeper;
     private int tick;
+    private Runnable nextSpawnEvent;
+    private boolean invalidateNextSpawn;
+    private boolean fireEntityAdd;
+    private boolean failNextGoal;
+    private final Set<Long> pendingChunks = new HashSet<>();
     private final Map<IronGolem,Goal<IronGolem>> goals = new HashMap<>();
     private final Map<IronGolem,Goal<IronGolem>> entrances = new HashMap<>();
     private final Set<Location> invisible = new HashSet<>();
@@ -43,15 +51,17 @@ public final class HallGuardCheck {
         Location walkingTo;
         final Set<Entity> hidden = new HashSet<>();
         int strikes;
-        boolean valid = true;
+        final UUID id = UUID.randomUUID();
+        boolean valid = true, removed;
         final Map<String,Object> settings = new HashMap<>();
         final PersistentDataContainer tags = BoardWorld.tags();
         final IronGolem entity = stub(IronGolem.class, (m,a) -> switch (m) {
             case "getPersistentDataContainer" -> tags;
             case "getLocation" -> at.clone();
             case "getWorld" -> world;
+            case "getUniqueId" -> id;
             case "isValid" -> valid;
-            case "isDead" -> !valid;
+            case "isDead" -> removed;
             case "getTicksLived" -> tick;
             case "hasLineOfSight" -> sight && !hidden.contains(a[0]);
             case "lookAt" -> { lookedAt=(Entity)a[0]; yield null; }
@@ -65,7 +75,7 @@ public final class HallGuardCheck {
                 case "stopPathfinding" -> { path=null; walkingTo=null; yield null; }
                 default -> unexpected(call);
             });
-            case "remove" -> { valid = false; yield null; }
+            case "remove" -> { valid = false; removed = true; yield null; }
             case "getTarget" -> target;
             case "setTarget" -> { check(!(a[0] instanceof Creeper),"used vanilla creeper targeting"); target = (LivingEntity)a[0]; yield null; }
             case "customName", "setPlayerCreated", "setInvulnerable", "setPersistent",
@@ -76,13 +86,17 @@ public final class HallGuardCheck {
     }
 
     @SuppressWarnings("unchecked")
-    HallGuardCheck() throws Exception {
+    HallGuardCheck(String file) throws Exception {
+        guild = new GuildData(Path.of(file), Map.of("frontier", Map.of()));
+        service = new HallGuards(guild, hall -> !busy.contains(hall.id()));
         var field = Bukkit.class.getDeclaredField("server");
         field.setAccessible(true);
         field.set(null, stub(Server.class, (m,a) -> switch (m) {
             case "getWorld" -> worldId.equals(a[0]) ? world : null;
+            case "getWorlds" -> List.of(world);
             case "getMobGoals" -> stub(MobGoals.class,(method,args) -> {
                 check(method.equals("addGoal") && Set.of(0,1).contains(args[1]),"guard goal priority");
+                if (failNextGoal) { failNextGoal=false; throw new IllegalStateException("goal fixture veto"); }
                 ((int)args[1]==0 ? goals : entrances).put((IronGolem)args[0],(Goal<IronGolem>)args[2]); return null;
             });
             case "getPluginManager" -> stub(org.bukkit.plugin.PluginManager.class,(method,args) -> {
@@ -100,17 +114,26 @@ public final class HallGuardCheck {
     @SuppressWarnings("unchecked")
     private Object worldCall(String m,Object[] a) {
         return switch (m) {
+            case "getUID" -> worldId;
             case "isChunkLoaded" -> loaded;
             case "getChunkAt" -> {
                 check(loaded, "guard force-loaded a chunk");
-                yield stub(Chunk.class,(call,args) -> call.equals("isEntitiesLoaded") ? true : unexpected(call));
+                int x=(int)a[0], z=(int)a[1];
+                yield chunk(x,z);
             }
             case "getMinHeight" -> -64;
             case "getMaxHeight" -> 320;
             case "getNearbyLivingEntities" -> neighbours.stream().filter((Predicate<LivingEntity>)a[2]).toList();
             case "getNearbyEntitiesByType" -> neighbours.stream().filter(Creeper.class::isInstance)
                     .map(Creeper.class::cast).filter((Predicate<Creeper>)a[3]).toList();
-            case "getNearbyEntities" -> List.of();
+            case "getNearbyEntities" -> {
+                var box=(BoundingBox)a[0];
+                var filter=(Predicate<Entity>)a[1];
+                yield guards.stream().filter(g -> g.valid && box.contains(g.at.toVector()))
+                        .map(g -> (Entity)g.entity).filter(filter).toList();
+            }
+            case "getEntitiesByClass" -> guards.stream().filter(g -> g.valid && ((Class<?>)a[0]).isInstance(g.entity))
+                    .map(g -> g.entity).toList();
             case "getWorldBorder" -> stub(WorldBorder.class,(call,args) -> call.equals("isInside") ? true : unexpected(call));
             case "hasCollisionsIn" -> blocked || obstructed.test((org.bukkit.util.BoundingBox)a[0]);
             case "getBlockAt" -> {
@@ -126,10 +149,30 @@ public final class HallGuardCheck {
                 var guard = new Sentinel((Location)a[0]);
                 ((Consumer<IronGolem>)a[2]).accept(guard.entity);
                 guards.add(guard);
+                if (fireEntityAdd) service.added(new EntityAddToWorldEvent(guard.entity, world));
+                if (invalidateNextSpawn) { invalidateNextSpawn=false; guard.valid=false; }
+                if (nextSpawnEvent != null) {
+                    var callback=nextSpawnEvent; nextSpawnEvent=null; callback.run();
+                }
                 yield guard.entity;
             }
             default -> unexpected(m);
         };
+    }
+
+    private Chunk chunk(int x, int z) {
+        return stub(Chunk.class,(m,a) -> switch (m) {
+            case "getWorld" -> world;
+            case "getX" -> x;
+            case "getZ" -> z;
+            case "isEntitiesLoaded" -> loaded && !pendingChunks.contains(Chunk.getChunkKey(x,z));
+            case "getEntities" -> {
+                check(loaded && !pendingChunks.contains(Chunk.getChunkKey(x,z)), "queried entities in an unready chunk");
+                yield guards.stream().filter(g -> g.valid && (g.at.getBlockX()>>4)==x && (g.at.getBlockZ()>>4)==z)
+                        .map(g -> g.entity).toArray(Entity[]::new);
+            }
+            default -> unexpected(m);
+        });
     }
 
     private Hall add(String id,int x) throws Exception {
@@ -313,5 +356,99 @@ public final class HallGuardCheck {
         tideglass();
     }
 
-    public static void main(String[] args) throws Exception { new HallGuardCheck().run(); }
+    private Sentinel resident(String hall, Location location) {
+        var guard=new Sentinel(location);
+        if (hall != null) guard.tags.set(MarkAndMantle.guildKey("hall-guard"), PersistentDataType.STRING, hall);
+        guard.settings.put("customName", net.kyori.adventure.text.Component.text("Guild Guard"));
+        guards.add(guard);
+        return guard;
+    }
+
+    private List<Sentinel> owned(String hall) {
+        return guards.stream().filter(g -> g.valid && hall.equals(g.tags.get(MarkAndMantle.guildKey("hall-guard"),
+                PersistentDataType.STRING))).toList();
+    }
+
+    private void duplicateLifecycle() throws Exception {
+        Hall mesa=new Hall("mesa","Mesa","badlands",worldId,0,68,0,HallBuilder.Facing.SOUTH,HallLayout.RED_MESA);
+        guild.addHall(mesa);
+        var at=new Location(world,5.5,68,4.5);
+        var vanilla=resident(null,at);
+        var old=List.of(resident(mesa.id(),at), resident(mesa.id(),at.clone().add(2,0,0)),
+                resident(mesa.id(),at.clone().add(82,-10,0)), resident("demolished",at));
+        service.sweepLoadedGuards();
+        service.checkSight();
+        check(old.stream().allMatch(g -> g.removed) && vanilla.valid, "startup did not clear only stale tagged guards");
+
+        // The left post's fallback rows straddle a chunk boundary.
+        pendingChunks.add(Chunk.getChunkKey(-1,0));
+        pendingChunks.add(Chunk.getChunkKey(-1,-1));
+        fireEntityAdd=true;
+        nextSpawnEvent=service::patrol;
+        service.patrol();
+        service.checkSight();
+        check(owned(mesa.id()).size()==1,"partial load or re-entrant spawn created an extra guard");
+        pendingChunks.clear();
+        service.patrol();
+        var pair=owned(mesa.id());
+        check(pair.size()==2 && !pair.get(0).at.equals(pair.get(1).at),"did not fill both posts after loading");
+
+        var other=add("second",160);
+        service.patrol();
+        var otherPair=owned(other.id());
+        var distant=resident(mesa.id(),at.clone().add(100,0,-90));
+        service.added(new EntityAddToWorldEvent(distant.entity, world));
+        service.added(new EntityAddToWorldEvent(vanilla.entity, world));
+        for (var member:pair) service.added(new EntityAddToWorldEvent(member.entity,world));
+        service.checkSight();
+        check(distant.removed && vanilla.valid && owned(mesa.id()).equals(pair) && owned(other.id()).equals(otherPair),
+                "deferred cleanup did not distinguish both canonical guards, vanilla and a distant duplicate");
+
+        var unavailable=pair.getFirst();
+        unavailable.valid=false; // World.remove() must retire the handle even while tracking is unavailable.
+        service.patrol();
+        check(unavailable.removed && owned(mesa.id()).size()==2,"an invalid retired guard could reappear");
+        var dead=owned(mesa.id()).getFirst();
+        dead.entity.remove();
+        invalidateNextSpawn=true;
+        int start=guards.size();
+        service.patrol();
+        check(guards.size()==start+1 && guards.getLast().removed && owned(mesa.id()).size()==1,
+                "a rejected spawn retained an unowned entity");
+        service.patrol();
+        check(owned(mesa.id()).size()==2 && owned(other.id()).equals(otherPair),"normal patrol did not restore one post");
+
+        owned(mesa.id()).getFirst().entity.remove();
+        failNextGoal=true;
+        try {
+            service.patrol();
+            throw new AssertionError("goal fixture failure was not triggered");
+        } catch (IllegalStateException expected) {
+            check("goal fixture veto".equals(expected.getMessage()),"unexpected initialization error");
+        }
+        service.checkSight();
+        check(guards.getLast().removed && owned(mesa.id()).size()==1,"failed AI setup left a live untracked guard");
+        nextSpawnEvent=() -> { busy.add(mesa.id()); service.retire(mesa.id()); };
+        service.patrol();
+        check(owned(mesa.id()).isEmpty() && owned(other.id()).equals(otherPair),"retirement during spawn lost ownership");
+
+        service.retire(mesa.id());
+        guild.unregisterHall(mesa);
+        var late=resident(mesa.id(),at);
+        service.added(new EntityAddToWorldEvent(late.entity,world));
+        service.checkSight();
+        service.patrol();
+        check(late.removed && owned(mesa.id()).isEmpty() && owned(other.id()).equals(otherPair),"removed hall or cross-hall cleanup");
+        owned(other.id()).getFirst().entity.remove();
+        nextSpawnEvent=service::stop;
+        service.patrol();
+        service.patrol();
+        check(vanilla.valid && count()==1,"shutdown touched ordinary golem or leaked a tagged guard");
+        System.out.println("PASS legacy duplicates at startup, partial chunk load, re-entrant patrol, late entity arrivals, invalid handles, vetoed spawns, AI setup failure, retirement and shutdown during spawn");
+    }
+
+    public static void main(String[] args) throws Exception {
+        new HallGuardCheck("guards.yml").run();
+        new HallGuardCheck("guard-lifecycle.yml").duplicateLifecycle();
+    }
 }
