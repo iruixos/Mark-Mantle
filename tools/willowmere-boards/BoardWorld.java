@@ -145,6 +145,7 @@ final class BoardWorld {
             case "getWorlds" -> List.of(world);
             case "getPlayer" -> players.stream().filter(p -> p.getUniqueId().equals(a[0])).findFirst().orElse(null);
             case "getOnlinePlayers" -> List.copyOf(players);
+            case "getOfflinePlayerIfCached" -> null;
             case "getPlayerExact" -> players.stream().filter(p -> p.getName().equals(a[0])).findFirst().orElse(null);
             case "getTag" -> {
                 boolean banners = NamespacedKey.minecraft("banners").equals(a[1]);

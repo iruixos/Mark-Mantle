@@ -504,8 +504,31 @@ public final class LedgerCheck {
         System.out.println("PASS book protection at placed and virtual lecterns, and fire spread into and outside a hall");
     }
 
+    private void adminLookup() {
+        var admin = stub(Player.class, (m, args) -> switch(m) {
+            case "hasPermission" -> args[0].equals("markandmantle.admin");
+            case "sendMessage" -> {leader.messages.add(plain((Component)args[0]));yield null;}
+            default -> unexpected(m);
+        });
+        var offline = UUID.randomUUID();
+        var active = hunt(catalogue.get(Rank.D).getFirst(), false);
+        data.hunts.put(offline, active);
+        // BoardWorld deliberately rejects uncached profiles and enumerating the player directory.
+        String[] words={"bounty","inspect",""};
+        check(plugin.onTabComplete(leader.player,null,"mam",words).isEmpty(),"non-admin inspect completions");
+        var choices = plugin.onTabComplete(admin,null,"mam",words);
+        check(choices.contains("Rowan") && choices.contains(offline.toString()),"active UUID or online name missing");
+        data.hunts.remove(offline);
+        for (String target:List.of("Rowan",offline.toString(),"Unknown")) {
+            plugin.onCommand(admin,null,"mam",new String[]{"bountycooldown","reset",target,"D"});
+            leader.lastMessage(target.equals("Unknown") ? "Unknown player" : "no bounty cooldown");
+        }
+        System.out.println("PASS cached player lookup, offline hunt UUIDs and permission-filtered completions without directory scans");
+    }
+
     public static void main(String[] args) throws Exception {
         var check = new LedgerCheck();
+        check.adminLookup();
         check.hallEvents();
         check.browse();
         check.returnVisits();

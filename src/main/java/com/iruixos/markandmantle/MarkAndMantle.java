@@ -217,7 +217,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     return bountyMapIndex;
   }
 
-  private final Set<String> recentPlayerNames = new java.util.LinkedHashSet<>();
+  private final LinkedHashMap<UUID, String> recentPlayerNames = new LinkedHashMap<>();
 
   @Override
   public void onEnable() {
@@ -330,7 +330,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       world.getEntitiesByClass(Villager.class).forEach(this::refreshReceptionist);
     }
     restoreMaps();
-    for (Player online : Bukkit.getOnlinePlayers()) rememberName(online.getName());
+    for (Player online : Bukkit.getOnlinePlayers()) rememberName(online);
     if (lootRecoveryWarning != null) {
       long tenMinutes = 10 * 60 * 20L;
       getServer()
@@ -1070,6 +1070,19 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
   }
 
+  private static UUID knownPlayer(CommandSender sender, String name) {
+    try {
+      return UUID.fromString(name);
+    } catch (IllegalArgumentException notUuid) {
+      Player online = Bukkit.getPlayerExact(name);
+      if (online != null) return online.getUniqueId();
+      var known = Bukkit.getOfflinePlayerIfCached(name);
+      if (known != null) return known.getUniqueId();
+      error(sender, "Unknown player. Use a cached username or the player's UUID.");
+      return null;
+    }
+  }
+
   private void bountyAdmin(CommandSender sender, String[] args) {
     if (!sender.hasPermission(ADMIN_PERMISSION)) {
       error(sender, "You do not have permission to inspect or recover bounties.");
@@ -1100,17 +1113,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       }
       return;
     }
-    UUID id;
-    try {
-      id = UUID.fromString(args[1]);
-    } catch (IllegalArgumentException notUuid) {
-      var known = Bukkit.getOfflinePlayerIfCached(args[1]);
-      if (known == null) {
-        error(sender, "Unknown player. Use a previously joined username or UUID.");
-        return;
-      }
-      id = known.getUniqueId();
-    }
+    UUID id = knownPlayer(sender, args[1]);
+    if (id == null) return;
     if (args[0].equalsIgnoreCase("recover")) {
       if (!encounters.recover(id)) {
         error(
@@ -1200,17 +1204,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       error(sender, "Use /mam rank info <player> or /mam rank override <player> <rank|all|reset>.");
       return;
     }
-    UUID id;
-    try {
-      id = UUID.fromString(args[1]);
-    } catch (IllegalArgumentException notUuid) {
-      var known = Bukkit.getOfflinePlayerIfCached(args[1]);
-      if (known == null) {
-        error(sender, "Unknown player. Use a previously joined username or UUID.");
-        return;
-      }
-      id = known.getUniqueId();
-    }
+    UUID id = knownPlayer(sender, args[1]);
+    if (id == null) return;
     try {
       if (args[0].equalsIgnoreCase("override")) {
         Rank rank =
@@ -1344,11 +1339,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     bountyMaps().initialize(event.getMap());
   }
 
-  private void rememberName(String name) {
-    recentPlayerNames.remove(name);
-    recentPlayerNames.add(name);
-    if (recentPlayerNames.size() > 1024)
-      recentPlayerNames.remove(recentPlayerNames.iterator().next());
+  private void rememberName(Player player) {
+    recentPlayerNames.putLast(player.getUniqueId(), player.getName());
+    if (recentPlayerNames.size() > 1024) recentPlayerNames.pollFirstEntry();
   }
 
   private void warnOperatorAboutLoot(Player player) {
@@ -1361,7 +1354,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   @EventHandler
   public void joined(org.bukkit.event.player.PlayerJoinEvent event) {
     Player player = event.getPlayer();
-    rememberName(player.getName());
+    rememberName(player);
     warnOperatorAboutLoot(player);
     try {
       deliveries.reconcile(player, data, true);
@@ -1476,7 +1469,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                     : args.length == 2
                         ? List.of("info", "override")
                         : args.length == 3
-                            ? recentPlayerNames.stream().sorted().toList()
+                            ? recentPlayerNames.values().stream().distinct().sorted().toList()
                             : args.length == 4 && args[1].equalsIgnoreCase("override")
                                 ? List.of("D", "C", "B", "A", "S", "all", "reset")
                                 : List.of();
@@ -1525,10 +1518,14 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         && (args[1].equalsIgnoreCase("recover") || args[1].equalsIgnoreCase("inspect")))
       return java.util.stream.Stream.concat(
               Bukkit.getOnlinePlayers().stream().map(Player::getName),
+              // Tab completion runs on the server thread. Never load a player file per hunt.
               data.hunts.keySet().stream()
-                  .map(Bukkit::getOfflinePlayer)
-                  .map(org.bukkit.OfflinePlayer::getName)
-                  .filter(java.util.Objects::nonNull))
+                  .filter(id -> Bukkit.getPlayer(id) == null)
+                  .map(
+                      id -> {
+                        var name = recentPlayerNames.get(id);
+                        return name != null ? name : id.toString();
+                      }))
           .distinct()
           .sorted()
           .toList();
@@ -1676,27 +1673,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       return;
     }
 
-    UUID player;
-    try {
-      player = UUID.fromString(name);
-    } catch (IllegalArgumentException invalidId) {
-      var known = Bukkit.getOfflinePlayerIfCached(name);
-      Player online = Bukkit.getPlayerExact(name);
-      if (online != null) {
-        known = online;
-      } else if (known == null) {
-        known =
-            Arrays.stream(Bukkit.getOfflinePlayers())
-                .filter(candidate -> name.equalsIgnoreCase(candidate.getName()))
-                .findFirst()
-                .orElse(null);
-      }
-      if (known == null) {
-        error(sender, "Unknown player. Use a known player name or UUID.");
-        return;
-      }
-      player = known.getUniqueId();
-    }
+    UUID player = knownPlayer(sender, name);
+    if (player == null) return;
 
     try {
       boolean reset = data.resetCooldown(player, rank);
