@@ -735,7 +735,16 @@ final class Encounters implements Listener {
                 zombie.setPersistent(false);
               });
       if (minion instanceof Mob mob && mob.isValid()) {
+        // Both spawning and assigning a target invoke other plugins synchronously.
+        if (!active(player, hunt, target)) {
+          mob.remove();
+          return;
+        }
         mob.setTarget(player);
+        if (!active(player, hunt, target) || !mob.isValid()) {
+          mob.remove();
+          return;
+        }
         helpers.computeIfAbsent(hunt.id(), ignored -> new ArrayList<>()).add(mob.getUniqueId());
         spawned++;
       }
@@ -747,22 +756,7 @@ final class Encounters implements Listener {
     World world = mark.getWorld();
     world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.65f, 0.9f);
     Set<UUID> warned = warnNearby(player, mark, "Heavy strike incoming. Move!");
-    for (int delay = 0; delay < 30; delay += 5) {
-      Bukkit.getScheduler()
-          .runTaskLater(
-              plugin,
-              () -> {
-                if (!active(player, hunt, target)) {
-                  return;
-                }
-                for (int i = 0; i < 16; i++) {
-                  double angle = i * Math.PI / 8;
-                  Location edge = mark.clone().add(Math.cos(angle) * 3, 0.15, Math.sin(angle) * 3);
-                  world.spawnParticle(Particle.FLAME, edge, 1, 0, 0, 0, 0);
-                }
-              },
-              delay);
-    }
+    warnArea(player, hunt, target, mark);
     Bukkit.getScheduler()
         .runTaskLater(
             plugin,
@@ -781,6 +775,29 @@ final class Encounters implements Listener {
               }
             },
             30);
+  }
+
+  private void warnArea(Player player, Hunt hunt, Mob target, Location mark) {
+    World world = mark.getWorld();
+    Runnable pulse =
+        () -> {
+          if (!active(player, hunt, target)) return;
+          for (int i = 0; i < 16; i++) {
+            double angle = i * Math.PI / 8;
+            world.spawnParticle(
+                Particle.FLAME,
+                mark.getX() + Math.cos(angle) * 3,
+                mark.getY() + 0.15,
+                mark.getZ() + Math.sin(angle) * 3,
+                1,
+                0,
+                0,
+                0,
+                0);
+          }
+        };
+    for (int delay = 0; delay < 30; delay += 5)
+      Bukkit.getScheduler().runTaskLater(plugin, pulse, delay);
   }
 
   private Set<UUID> warnNearby(Player driver, Location mark, String message) {
@@ -837,25 +854,7 @@ final class Encounters implements Listener {
     String label = ability.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
     Set<UUID> warned = warnNearby(player, mark, "Incoming " + label + "!");
     world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.5f, 1.25f);
-    for (int delay = 0; delay < 30; delay += 5)
-      Bukkit.getScheduler()
-          .runTaskLater(
-              plugin,
-              () -> {
-                if (!active(player, hunt, mob)) return;
-                for (int i = 0; i < 16; i++) {
-                  double angle = i * Math.PI / 8;
-                  world.spawnParticle(
-                      Particle.FLAME,
-                      mark.clone().add(Math.cos(angle) * 3, 0.15, Math.sin(angle) * 3),
-                      1,
-                      0,
-                      0,
-                      0,
-                      0);
-                }
-              },
-              delay);
+    warnArea(player, hunt, mob, mark);
     Bukkit.getScheduler()
         .runTaskLater(
             plugin,
@@ -928,10 +927,9 @@ final class Encounters implements Listener {
   private boolean active(Player player, Hunt hunt, Mob target) {
     Hunt current = data.hunts.get(data.leaderOf(player.getUniqueId()));
     Hall hall = data.halls.get(hunt.hall());
-    return player.isOnline()
+    return eligible(player, target.getWorld())
         && hall != null
         && hall.world().equals(target.getWorld().getUID())
-        && player.getWorld().equals(target.getWorld())
         && current != null
         && !current.complete()
         && current.tracks(target.getUniqueId())

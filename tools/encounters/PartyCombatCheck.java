@@ -113,12 +113,14 @@ public final class PartyCombatCheck {
         tasks.clear();
     }
 
+    private UUID permissionRemoved;
     private Player player(UUID id) {
         return stub(Player.class,(m,a) -> switch (m) {
             case "getUniqueId" -> id;
             case "getLocation" -> positions.get(id).clone();
             case "getWorld" -> world;
-            case "isOnline", "hasPermission" -> true;
+            case "isOnline" -> true;
+            case "hasPermission" -> !id.equals(permissionRemoved);
             case "isDead" -> false;
             case "getGameMode" -> GameMode.SURVIVAL;
             case "sendActionBar" -> warnings.merge(id,1,Integer::sum);
@@ -391,6 +393,11 @@ public final class PartyCombatCheck {
         positions.put(late,positions.get(ally));
         runTasks();
         check(strikes.equals(Map.of(owner,1,ally,1)),"Unwarned late entrant or visitor struck");
+        check((boolean)cast.invoke(encounters,online.get(owner),hunt,primary,hunt.contract().combat(),2L),"Second warning missing");
+        permissionRemoved = owner;
+        runTasks();
+        permissionRemoved = null;
+        check(strikes.equals(Map.of(owner,1,ally,1)),"Delayed attack ignored a driver losing permission");
 
         var death = new EntityDeathEvent(primary,source(alliedPet,alliedPet),new ArrayList<>(),4);
         encounters.suppressDrops(death);
