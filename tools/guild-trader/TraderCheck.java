@@ -563,8 +563,16 @@ public class TraderCheck {
                 when(player.hasPermission("markandmantle.admin")).thenReturn(true);
                 editor.command(player, false, new String[]{"confirm",id});
                 check(!writes.hasPending(), "another admin cannot approve");
+                // A queued reload from another administrator cannot install over a later save.
+                var second = mock(org.bukkit.command.ConsoleCommandSender.class);
+                when(second.hasPermission("markandmantle.admin")).thenReturn(true);
+                var secondMessages = new ArrayList<String>();
+                doAnswer(call -> { secondMessages.add(text(call.getArgument(0))); return null; }).when(second).sendMessage(any(Component.class));
+                editor.command(second, false, new String[]{"reload"});
                 editor.command(op, false, new String[]{"confirm",id});
                 writes.drain();
+                await(editor, secondMessages, "superseded");
+                check(secondMessages.stream().noneMatch(m -> m.startsWith("Reloaded")), "stale reload installed");
                 check(Files.readString(stockFile).equals(yaml) && Files.readString(Path.of("guild-trader.yml.bak")).equals(initial),
                         "confirmed shop and prior backup");
                 editor.command(op, false, new String[]{"confirm",id});
@@ -749,6 +757,7 @@ public class TraderCheck {
         var traders = new GuildTraders(data, h -> true, shop);
         var spawns = new AtomicInteger();
         var rejectNext = new AtomicBoolean(false);
+        var stopNext = new AtomicBoolean(false);
         doAnswer(call -> {
             BoundingBox bounds = call.getArgument(0);
             Predicate<? super Entity> filter = call.getArgument(1);
@@ -760,6 +769,7 @@ public class TraderCheck {
             call.<Consumer<WanderingTrader>>getArgument(2).accept(npc);
             if (spawns.incrementAndGet() == 1) traders.ensure(hall); // Synchronous spawn listener.
             if (rejectNext.getAndSet(false)) when(npc.isValid()).thenReturn(false);
+            if (stopNext.getAndSet(false)) traders.stop();
             return npc;
         }).when(world).spawn(any(Location.class), eq(WanderingTrader.class), org.mockito.ArgumentMatchers.<Consumer<WanderingTrader>>any());
 
@@ -792,14 +802,19 @@ public class TraderCheck {
         when(restored.isValid()).thenReturn(false); // Paper can stop tracking a live entity.
         traders.refresh();
         check(!residents.contains(restored) && residents.size() == 3, "tracking loss removes the old handle before replacement");
-        traders.stop();
-        check(residents.equals(List.of(natural, foreign)), "stop preserves ordinary and other-hall traders");
+        traders.retire(hall.id());
+        check(residents.equals(List.of(natural, foreign)), "retiring one hall preserves ordinary and other-hall traders");
         rejectNext.set(true);
         traders.refresh();
         check(residents.equals(List.of(natural, foreign)), "initially invalid spawn leaves no orphan");
         traders.refresh();
         traders.refresh();
         check(residents.size() == 3 && residents.containsAll(List.of(natural, foreign)), "retry after invalid spawn keeps exactly one");
+        traders.retire(hall.id());
+        stopNext.set(true);
+        traders.refresh();
+        traders.refresh();
+        check(residents.equals(List.of(natural, foreign)), "stop during spawn must leave only unrelated traders");
     }
 
     private static void checkFacesDoor(Location at, Location door) {

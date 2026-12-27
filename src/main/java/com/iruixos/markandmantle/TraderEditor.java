@@ -32,6 +32,8 @@ final class TraderEditor implements AutoCloseable {
           2, Thread.ofPlatform().daemon().name("Mark and Mantle editor-", 0).factory());
   private final Map<CommandSender, Session> sessions = new HashMap<>();
   private boolean publishing;
+  // Only the most recent save or reload may decide which prices are live.
+  private long shopRevision;
 
   // Only the main thread touches sessions, Bukkit objects and the active shop.
   private static final class Session {
@@ -148,6 +150,8 @@ final class TraderEditor implements AutoCloseable {
     return session;
   }
 
+  private record EditorLink(String original, String url) {}
+
   private void open(CommandSender sender, Session s) {
     String token = relay.live() ? TraderRelay.token(24) : null;
     s.token = token;
@@ -158,21 +162,21 @@ final class TraderEditor implements AutoCloseable {
         () -> {
           String original = file.read();
           TraderFile.parse(original);
-          if (token != null) relay.post("start", token, original);
-          return original;
+          if (token == null)
+            return new EditorLink(original, relay.base() + "#s=" + encode(original));
+          relay.post("start", token, original);
+          return new EditorLink(original, relay.base() + "#edit=" + token);
         },
-        original -> {
-          s.original = original;
-          String url;
+        link -> {
+          s.original = link.original();
+          String url = link.url();
           if (token != null) {
-            url = relay.base() + "#edit=" + token;
             s.nextPoll = System.nanoTime();
             tell(
                 sender,
                 YELLOW,
                 "Private link, valid for 10 minutes. Submit once and return here to review.");
           } else {
-            url = relay.base() + "#s=" + encode(original);
             sessions.remove(sender);
             tell(sender, YELLOW, "In Share, copy the trader command and paste it here to review.");
           }
@@ -320,6 +324,7 @@ final class TraderEditor implements AutoCloseable {
   private void save(CommandSender sender, Session s) {
     sessions.remove(sender);
     publishing = true;
+    shopRevision++;
     writes.submit(
         () -> file.save(s.original, s.candidate),
         () -> {
@@ -356,6 +361,7 @@ final class TraderEditor implements AutoCloseable {
   }
 
   private void reload(CommandSender sender, Session s, String expected) {
+    long request = ++shopRevision;
     run(
         sender,
         s,
@@ -367,6 +373,11 @@ final class TraderEditor implements AutoCloseable {
           return TraderFile.parse(yaml);
         },
         shop -> {
+          if (request != shopRevision) {
+            sessions.remove(sender);
+            tell(sender, YELLOW, "A newer trader save or reload superseded this request.");
+            return;
+          }
           var replacement = GuildTraderShop.validated(shop);
           var offers = shop.offers();
           traders.install(replacement);

@@ -42,6 +42,7 @@ final class GuildTraders implements Listener {
   private final GuildData data;
   private final Predicate<Hall> active;
   private GuildTraderShop shop;
+  private boolean stopped;
 
   void install(GuildTraderShop replacement) {
     shop = replacement;
@@ -59,13 +60,14 @@ final class GuildTraders implements Listener {
   }
 
   void refresh() {
+    if (stopped) return;
     for (String id : List.copyOf(traders.keySet())) if (!data.halls.containsKey(id)) retire(id);
-    for (Hall hall : data.halls.values()) ensure(hall);
+    for (Hall hall : List.copyOf(data.halls.values())) ensure(hall);
   }
 
   void ensure(Hall hall) {
     // Spawning and removing entities can synchronously dispatch plugin events.
-    if (!refreshing.add(hall.id())) return;
+    if (stopped || !hall.equals(data.halls.get(hall.id())) || !refreshing.add(hall.id())) return;
     try {
       reconcile(hall);
     } finally {
@@ -105,7 +107,7 @@ final class GuildTraders implements Listener {
                                 .get(TRADER, PersistentDataType.STRING)))) {
       extra.remove();
     }
-    if (!active.test(hall)) {
+    if (stopped || !active.test(hall)) {
       retire(hall.id());
       return;
     }
@@ -170,8 +172,12 @@ final class GuildTraders implements Listener {
                     npc.setPersistenceRequired(true);
                     npc.setPersistent(false);
                   });
-          if (trader.isValid()) traders.put(hall.id(), new Post(trader, at));
-          else trader.remove(); // A spawn outside entity tracking must not outlive its owner.
+          // Spawn listeners can remove a hall or stop the plugin before spawn returns.
+          if (!stopped
+              && trader.isValid()
+              && hall.equals(data.halls.get(hall.id()))
+              && active.test(hall)) traders.put(hall.id(), new Post(trader, at));
+          else trader.remove();
           return;
         }
     }
@@ -188,6 +194,7 @@ final class GuildTraders implements Listener {
   }
 
   void stop() {
+    stopped = true;
     List.copyOf(traders.keySet()).forEach(this::retire);
   }
 
