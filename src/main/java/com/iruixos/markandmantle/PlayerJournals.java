@@ -134,6 +134,10 @@ final class PlayerJournals {
   }
 
   private static Map<?, ?> document(Reader reader) throws IOException {
+    return document(reader, true);
+  }
+
+  private static Map<?, ?> document(Reader reader, boolean individual) throws IOException {
     var options = new LoaderOptions();
     options.setAllowDuplicateKeys(false);
     options.setCodePointLimit(
@@ -142,8 +146,12 @@ final class PlayerJournals {
       var dump = new DumperOptions();
       var parser = new Yaml(new SafeConstructor(options), new Representer(dump), dump, options);
       var documents = parser.loadAll(reader).iterator();
-      if (!documents.hasNext())
-        return Map.of(); // Bukkit can write an empty shard after an override reset.
+      if (!documents.hasNext()) {
+        // An override reset can legitimately empty one journal. A truncated roster
+        // must never mark a migration complete and mask a subsequently restored file.
+        if (individual) return Map.of();
+        throw new IOException("Missing legacy players document");
+      }
       Object value = documents.next();
       if (documents.hasNext()) throw new IOException("Expected a single YAML document");
       if (value instanceof Map<?, ?> map) return map;
@@ -163,11 +171,17 @@ final class PlayerJournals {
       for (String key : List.of("history", "counts", "unlocked"))
         if (state.contains(key) && !state.isConfigurationSection(key))
           throw new IllegalArgumentException(key);
-      integerFields(state, "reputation");
+      var unlocked = state.getConfigurationSection("unlocked");
+      if (unlocked != null) {
+        for (String key : unlocked.getKeys(false)) {
+          if (!unlocked.isBoolean(key)) throw new IllegalArgumentException("unlocked." + key);
+        }
+      }
+      nonnegativeFields(state, "reputation");
       var counts = state.getConfigurationSection("counts");
       if (counts != null)
         for (String key : counts.getKeys(false))
-          integerFields(GuildData.child(counts, key), "contracts", "targets");
+          nonnegativeFields(GuildData.child(counts, key), "contracts", "targets");
       var history = state.getConfigurationSection("history");
       if (history != null)
         for (String key : history.getKeys(false))
@@ -177,6 +191,14 @@ final class PlayerJournals {
       throw new IOException("Invalid player journal field: " + malformed.getMessage(), malformed);
     }
     return state;
+  }
+
+  private static void nonnegativeFields(ConfigurationSection row, String... keys) {
+    integerFields(row, keys);
+    for (String key : keys) {
+      if (row.getLong(key) < 0)
+        throw new IllegalArgumentException(row.getCurrentPath() + "." + key);
+    }
   }
 
   private static void integerFields(ConfigurationSection row, String... keys) {
@@ -329,7 +351,7 @@ final class PlayerJournals {
       if (!Files.isRegularFile(legacy)) throw new IOException("Expected a regular file");
       Map<?, ?> root;
       try (var reader = Files.newBufferedReader(legacy)) {
-        root = document(reader);
+        root = document(reader, false);
       }
       Object players = root.get("players");
       if (players == null && root.isEmpty()) players = Map.of();
