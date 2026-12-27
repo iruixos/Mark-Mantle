@@ -39,7 +39,9 @@ final class GuildTraders implements Listener {
     private final Set<String> refreshing = new HashSet<>();
     private final GuildData data;
     private final Predicate<Hall> active;
-    private final GuildTraderShop shop;
+    private GuildTraderShop shop;
+
+    void install(GuildTraderShop replacement) { shop = replacement; }
 
     GuildTraders(GuildData data, Predicate<Hall> active, GuildTraderShop shop) {
         this.data = data;
@@ -172,16 +174,22 @@ final class GuildTraders implements Listener {
         var trader = (WanderingTrader) target;
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (event.getHand() != EquipmentSlot.HAND || !player.hasPermission("bountyguild.use")
+        if (event.getHand() != EquipmentSlot.HAND || !player.hasPermission(MarkAndMantle.USE_PERMISSION)
                 || player.getOpenInventory().getTopInventory().getHolder(false) instanceof GuildInventory) return;
         String id = trader.getPersistentDataContainer().get(TRADER, PersistentDataType.STRING);
         if (!withinReach(player, id, trader)) return;
-        shop.browse(player, trader, () -> {
+        var opened = shop;
+        opened.open(player, trader, () -> {
+            if (opened != shop) {
+                player.closeInventory();
+                player.sendMessage(Component.text("Trader offers changed. Reopen the shop for current prices.", NamedTextColor.YELLOW));
+                return false;
+            }
             if (withinReach(player, id, trader)) return true;
             player.closeInventory();
             player.sendMessage(Component.text("Visit the Guild Trader to make a purchase.", NamedTextColor.YELLOW));
             return false;
-        }, 1);
+        });
     }
 
     @EventHandler(ignoreCancelled = true)

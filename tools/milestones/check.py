@@ -36,7 +36,7 @@ def enchantments(game):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--minecraft", type=Path, required=True, help="Minecraft 26.3 game JAR with vanilla data")
+    parser.add_argument("--minecraft", type=Path, required=True, help="Minecraft 26.4.1 game JAR with vanilla data")
     parser.add_argument("--previous", type=Path, help="RC7 plugin JAR for milestone upgrade checks")
     parser.add_argument("--configured", type=Path, help="Also inspect each reward from this operator's milestones section")
     parser.add_argument("--loot-recovery-only", action="store_true", help="Run only the equipment configuration startup checks")
@@ -59,7 +59,7 @@ def main():
             with ZipFile(args.previous) as old:
                 (work/"rc7.yml").write_bytes(old.read("guild-progression.yml"))
         with ZipFile(args.minecraft) as game:
-            assert json.loads(game.read("version.json"))["id"] == "26.3"
+            assert json.loads(game.read("version.json"))["id"] == "26.4.1"
             (classes/"minecraft-enchantments.tsv").write_text(enchantments(game))
             recipe = json.loads(game.read("data/minecraft/recipe/netherite_upgrade_smithing_template.json"))
             slots = [recipe["key"][symbol] for row in recipe["pattern"] for symbol in row]

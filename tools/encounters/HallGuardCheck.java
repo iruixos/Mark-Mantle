@@ -105,8 +105,8 @@ public final class HallGuardCheck {
                 if (denyCreeper) event.setCancelled(true);
                 return null;
             });
-            case "getMinecraftVersion" -> "26.3";
-            case "getBukkitVersion", "getVersion" -> "26.3-fixture";
+            case "getMinecraftVersion" -> "26.4.1";
+            case "getBukkitVersion", "getVersion" -> "26.4.1-fixture";
             default -> unexpected(m);
         }));
     }

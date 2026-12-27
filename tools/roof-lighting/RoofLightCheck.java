@@ -146,14 +146,14 @@ public final class RoofLightCheck implements LightChunk, LightChunkGetter {
 
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
-        if (!SharedConstants.getCurrentVersion().name().equals("26.3")) throw new AssertionError("Expected Minecraft 26.3");
+        if (!SharedConstants.getCurrentVersion().name().equals("26.4.1")) throw new AssertionError("Expected Minecraft 26.4.1");
         Bootstrap.bootStrap();
         var input=(ChestBlock)BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK,"minecraft:oxidized_copper_chest",false).blockState().getBlock();
         var payout=(ChestBlock)BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK,"minecraft:waxed_copper_chest",false).blockState().getBlock();
         if (input.getOpenChestSound()!=SoundEvents.COPPER_CHEST_OXIDIZED_OPEN || input.getCloseChestSound()!=SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE
                 || payout.getOpenChestSound()!=SoundEvents.COPPER_CHEST_OPEN || payout.getCloseChestSound()!=SoundEvents.COPPER_CHEST_CLOSE)
             throw new AssertionError("Unexpected native recycler chest sounds");
-        System.out.println("PASS Minecraft 26.3 native opening and closing sounds for oxidized and waxed copper chests");
+        System.out.println("PASS Minecraft 26.4.1 native opening and closing sounds for oxidized and waxed copper chests");
         try (var files = Files.list(Path.of(args[0]))) {
             boolean baseline=args.length>1 && args[1].equals("--baseline");
             Path mounts=args.length>1 && !baseline ? Path.of(args[1]) : null;

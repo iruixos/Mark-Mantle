@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--classpath", type=Path, required=True, help="File with the Paper 26.3 runtime and Mockito test classpath")
+parser.add_argument("--classpath", type=Path, required=True, help="File with the Paper 26.4.1 runtime and Mockito test classpath")
 parser.add_argument("--mockito-agent", type=Path, required=True, help="Mockito core 5.20 Java agent JAR")
 args = parser.parse_args()
 version = ElementTree.parse(ROOT / "pom.xml").getroot().findtext("{*}version")

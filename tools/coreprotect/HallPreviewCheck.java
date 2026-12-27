@@ -48,6 +48,7 @@ final class HallPreviewCheck {
     private int particles;
 
     HallPreviewCheck(BoardWorld world) throws Exception {
+        WillowmereCheck.field("hallWork").set(plugin, HallWork.INLINE);
         this.world = world;
         world.flatTerrain = true;
         for (var layout : HallLayout.values()) profiles.put(layout.defaultProfile, Map.of());

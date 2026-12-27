@@ -86,6 +86,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
     private final boolean poolEnabled, backgroundEnabled;
     private final int poolInterval;
     private final List<PoolSite> pool = new ArrayList<>();
+    private final Map<Rank, Map<Point, BlockData>> blueprints = new java.util.EnumMap<>(Rank.class);
     private record PoolSite(UUID world, long seed, Point point) {}
     private final String cleanupMode;
     private final long cleanupDelay;
@@ -130,6 +131,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
     private final StructureIndex index = new StructureIndex();
     private final Set<UUID> replay = new HashSet<>();
     private final Map<UUID,Set<UUID>> awaitingFlush = new LinkedHashMap<>();
+    private final Set<UUID> flushingWorlds = new HashSet<>();
 
     StructureProtection protection() { return protection; }
 
@@ -233,6 +235,13 @@ final class BountyStructures implements org.bukkit.event.Listener {
             protection.quarantine(null);
             plugin.getLogger().severe("Cannot enumerate " + directory + ": " + failure.getMessage() + ". Structure edits suspended.");
         }
+        // Initialize the two immutable relative layouts while the plugin is enabling.
+        Point origin = new Point(0, 0, 0);
+        blueprints.put(Rank.A, blueprint(origin, Rank.A));
+        blueprints.put(Rank.S, blueprint(origin, Rank.S));
+        // Paper initializes its block-entity state registry on the first barrel. Use an unplaced
+        // barrel here so the first bounty placement does not load that registry during a live tick.
+        ((org.bukkit.block.Barrel) Material.BARREL.createBlockData().createBlockState()).getInventory();
         Bukkit.getScheduler().runTaskTimer(plugin, this::cleanup, 20, 20);
         loadPool();
         if (poolEnabled && backgroundEnabled) Bukkit.getScheduler().runTaskTimer(plugin,this::background,1200,poolInterval*1200L);
@@ -315,9 +324,13 @@ final class BountyStructures implements org.bukkit.event.Listener {
         PoolSite site=new PoolSite(world.getUID(),world.getSeed(),new Point(point.x(),0,point.z()));
         pool.remove(site); pool.add(site);
         while(pool.size()>64) pool.removeFirst();
-        var yaml=new YamlConfiguration();
-        yaml.set("sites",pool.stream().map(p -> p.world()+"|"+p.seed()+"|"+p.point().x()+"|"+p.point().z()).toList());
-        try { GuildData.saveYaml(yaml,poolFile()); } catch(IOException e) { plugin.getLogger().warning("Could not save validated structure site: "+e.getMessage()); }
+        var rows = pool.stream().map(p -> p.world()+"|"+p.seed()+"|"+p.point().x()+"|"+p.point().z()).toList();
+        Path path = poolFile();
+        plugin.guildWrites().submit(() -> {
+            var yaml = new YamlConfiguration();
+            yaml.set("sites", rows);
+            GuildData.saveYaml(yaml, path);
+        }, () -> {}, error -> plugin.getLogger().warning("Could not save validated structure site: " + error.getMessage()));
     }
     private void background() {
         if (!eligible(Rank.S) || !surveys.isEmpty() || data.halls.isEmpty() || pool.size()>=64) return;
@@ -350,7 +363,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
 
     static boolean natural(Block block) {
         Material material = block.getType();
-        if (NATURAL.contains(material.name()) || terrainGround(material)) return true;
+        if (material.isAir() || terrainGround(material) || NATURAL.contains(material.name())) return true;
         if (material == Material.SEA_PICKLE)
             return block.getBlockData() instanceof org.bukkit.block.data.Waterlogged pickle && pickle.isWaterlogged();
         if (org.bukkit.Tag.LEAVES.isTagged(material))
@@ -499,6 +512,9 @@ final class BountyStructures implements org.bukkit.event.Listener {
         private boolean scanning;
         private boolean footprint = true;
         private Point surface;
+        private StructureRecord plannedSite;
+        private Path preparedFile;
+        private boolean preparingFile;
         private boolean started;
         private long lastReport, startedAt, scannedBlocks;
         private long deadline = System.currentTimeMillis() + searchTimeout;
@@ -712,7 +728,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
                             }
                         }
                     }
-                    Grade grade = grade(world, centerX, centerZ, hunt.rank());
+                    Grade grade = grade(world, centerX, centerZ, hunt.rank(), false);
                     surface = grade.center();
                     occupancyBounds = grade.footprint();
                     report("footprint accepted at Y=" + surface.y() + "; cuts=" + grade.cuts() + ", fills=" + grade.fills()
@@ -760,7 +776,6 @@ final class BountyStructures implements org.bukkit.event.Listener {
                         x++;
                         if (x > centerX + extent) {
                             scanComplete = true;
-                            finishPlacement();
                             return;
                         }
                     }
@@ -784,6 +799,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
         }
 
         private void finishPlacement() {
+            if (preparingFile) return;
             var occupants = world.getNearbyEntities(occupancyBounds);
             if (!occupants.isEmpty()) {
                 if (!occupants.stream().allMatch(BountyStructures::wildlife)) { retry("footprint occupied"); return; }
@@ -796,7 +812,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
             if (guildOverlap()) { retry("guild infrastructure inside safety buffer"); return; }
             String region = protection.region(world,centerX,centerZ,extent);
             if (region != null) { retry(region); return; }
-            Grade checked = grade(world, centerX, centerZ, hunt.rank());
+            Grade checked = grade(world, centerX, centerZ, hunt.rank(), !preview);
             if (!surface.equals(checked.center())) {
                 retry("site changed before placement"); return;
             }
@@ -807,7 +823,16 @@ final class BountyStructures implements org.bukkit.event.Listener {
             if (!unchanged(world,before)) { retry("site changed during final grading"); return; }
             if (!world.getNearbyEntities(checked.footprint()).isEmpty()) { retry("final footprint occupied"); return; }
             if (preview) { report("VALIDATED idle site; no blocks changed"); stop(); result.accept(surface); return; }
-            boolean placed = place(world, hunt, surface, edits, before, extent);
+            if (preparedFile == null) {
+                plannedSite = placementRecord(world, surface, edits, before);
+                prepareRecord(plannedSite);
+                return;
+            }
+            var generated = plannedSite.generated();
+            boolean samePlan = edits.size() == generated.size() && edits.entrySet().stream()
+                    .allMatch(e -> e.getValue().getAsString().equals(generated.get(e.getKey())));
+            if (!samePlan || !before.equals(plannedSite.before())) { retry("site changed during journal preparation"); return; }
+            boolean placed = place(world, hunt, surface, edits, plannedSite, preparedFile, extent);
             if (placed) report("PLACED at " + surface.x() + "," + surface.y() + "," + surface.z()
                     + " (" + edits.size() + " blocks; " + counters() + ")");
             else report("FALLBACK: placement or restoration-record write failed; see console warning");
@@ -818,6 +843,31 @@ final class BountyStructures implements org.bukkit.event.Listener {
                 Hunt issued = data.hunts.get(owner);
                 if (placed && issued != null && issued.id().equals(hunt.id())) markIssued(hunt.id());
             }
+        }
+
+        private void prepareRecord(StructureRecord site) {
+            preparingFile = true;
+            Path destination = file(hunt.id());
+            var prepared = new java.util.concurrent.atomic.AtomicReference<Path>();
+            plugin.guildWrites().submit(() -> prepared.set(DurableFiles.prepare(destination,
+                    temp -> site.yaml().save(temp.toFile()))), () -> {
+                preparingFile = false;
+                preparedFile = prepared.get();
+                if (surveys.get(hunt.id()) != this) discardPreparedFile();
+            }, failure -> {
+                preparingFile = false;
+                if (surveys.get(hunt.id()) != this) return;
+                plugin.getLogger().warning("Could not prepare bounty structure journal: " + failure.getMessage());
+                stop();
+                result.accept(null);
+            });
+        }
+
+        private void discardPreparedFile() {
+            if (preparedFile == null) return;
+            try { Files.deleteIfExists(preparedFile); }
+            catch (IOException failure) { plugin.getLogger().warning("Could not remove prepared structure journal " + preparedFile); }
+            preparedFile = null;
         }
 
         private void retry(String reason) {
@@ -847,6 +897,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
         }
 
         private void stop(boolean keepProgress) {
+            discardPreparedFile();
             SearchProgress progress = progressBars.get(owner);
             if (!keepProgress && progress != null && progress.hunt().equals(hunt.id())) hideProgress(owner);
             preparing.remove(hunt.id());
@@ -1011,6 +1062,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
 
     private static boolean vegetation(Block block) {
         Material type = block.getType();
+        if (terrainGround(type)) return false;
         return clear(type) || type == Material.TALL_GRASS || type == Material.LARGE_FERN
                 || type == Material.DEAD_BUSH || type == Material.MOSS_CARPET || type == Material.VINE
                 || type == Material.BAMBOO || type == Material.BAMBOO_SAPLING
@@ -1275,7 +1327,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
         return new int[]{cuts,fills};
     }
 
-    private Grade grade(World world, int cx, int cz, Rank rank) {
+    private Grade grade(World world, int cx, int cz, Rank rank, boolean captureBlocks) {
         int reach = rank == Rank.A ? 5 : 4;
         int clearance = rank == Rank.A ? 3 : 8;
         Map<Point, Integer> heights = new LinkedHashMap<>();
@@ -1302,13 +1354,13 @@ final class BountyStructures implements org.bukkit.event.Listener {
         }));
         String firstFailure=null,lastFailure=null;
         for(int base:bases) {
-            try { return gradeAtBase(world,cx,cz,rank,reach,clearance,heights,low,high,base,new HashSet<>(clearing)); }
+            try { return gradeAtBase(world,cx,cz,rank,reach,clearance,heights,low,high,base,new HashSet<>(clearing),captureBlocks); }
             catch(SiteRejected failure) { if(firstFailure==null) firstFailure=failure.getMessage(); lastFailure=failure.getMessage(); }
         }
         throw new SiteRejected("no suitable foundation elevation ("+bases.size()+" tried): "+firstFailure+(java.util.Objects.equals(firstFailure,lastFailure)?"":"; last: "+lastFailure));
     }
 
-    private Grade gradeAtBase(World world,int cx,int cz,Rank rank,int reach,int clearance,Map<Point,Integer> heights,int low,int high,int base,Set<Point> clearing) {
+    private Grade gradeAtBase(World world,int cx,int cz,Rank rank,int reach,int clearance,Map<Point,Integer> heights,int low,int high,int base,Set<Point> clearing,boolean captureBlocks) {
         int floor = base + 1;
         if (base <= world.getMinHeight() || floor + clearance >= world.getMaxHeight()) throw new SiteRejected("insufficient vertical world height at Y=" + base);
         Point center = new Point(cx, floor, cz);
@@ -1351,7 +1403,6 @@ final class BountyStructures implements org.bukkit.event.Listener {
         planOrphanCanopy(world,cx,cz,clearing,edits);
         // Restore every removed trunk/cap from the same restoration record, including protruding branches.
         for (Point p : clearing) edits.putIfAbsent(p, Material.AIR.createBlockData());
-        edits.putAll(blueprint(center, rank));
         if(!clearing.isEmpty()) {
             int minX=Integer.MAX_VALUE,minY=Integer.MAX_VALUE,minZ=Integer.MAX_VALUE,maxX=Integer.MIN_VALUE,maxY=Integer.MIN_VALUE,maxZ=Integer.MIN_VALUE;
             for(Point p:clearing){
@@ -1365,6 +1416,9 @@ final class BountyStructures implements org.bukkit.event.Listener {
                     throw new SiteRejected("tree clearance occupied by "+entity.getType());
             }
         }
+        if (!captureBlocks) return new Grade(center, Map.of(), Map.of(), cuts, fills, footprint);
+        var layout = blueprints.computeIfAbsent(rank, r -> blueprint(new Point(0,0,0), r));
+        layout.forEach((offset, state) -> edits.put(new Point(cx + offset.x(), floor + offset.y(), cz + offset.z()), state));
         Map<Point, String> before = new LinkedHashMap<>();
         edits.keySet().forEach(point -> before.put(point, HallBuilder.block(world, point).getBlockData().getAsString()));
         return new Grade(center, edits, before, cuts, fills, footprint);
@@ -1397,27 +1451,32 @@ final class BountyStructures implements org.bukkit.event.Listener {
         return contents;
     }
 
-    private boolean place(World world, Hunt hunt, Point spawn, Map<Point, BlockData> edits, Map<Point, String> before,
-                          int radius) {
+    private StructureRecord placementRecord(World world, Point spawn, Map<Point, BlockData> edits, Map<Point, String> before) {
         Map<Point,String> generated = new LinkedHashMap<>();
         Map<Point,Map<Integer,StructureRecord.Stock>> stock = new LinkedHashMap<>();
         edits.forEach((p,block) -> {
             generated.put(p,block.getAsString());
             if (block.getMaterial() == Material.BARREL) stock.put(p,rollBarrel());
         });
-        var site = new StructureRecord(world.getUID(),spawn,before,generated,0,0,0,Set.of(),false,Map.of(),stock,0);
+        return new StructureRecord(world.getUID(), spawn, before, generated, 0, 0, 0, Set.of(), false, Map.of(), stock, 0);
+    }
+
+    private boolean place(World world, Hunt hunt, Point spawn, Map<Point, BlockData> edits, StructureRecord site,
+                          Path prepared, int radius) {
         try {
-            persist(hunt.id(),site);
+            DurableFiles.commitPrepared(prepared, file(hunt.id()));
+            track(hunt.id(), site);
             String changed = protection.region(world,spawn.x(),spawn.z(),radius);
             if (changed != null) return defer(hunt.id(),changed);
             for (var entry : edits.entrySet()) HallBuilder.block(world,entry.getKey()).setBlockData(entry.getValue(),false);
-            for (var entry : stock.entrySet()) {
-                var barrel = (org.bukkit.block.Barrel)HallBuilder.block(world,entry.getKey()).getState();
-                if (!barrel.getInventory().isEmpty()) throw new IllegalStateException("generated barrel already contains items");
-                entry.getValue().forEach((slot,item) -> barrel.getInventory().setItem(slot,
+            for (var entry : site.stock().entrySet()) {
+                var barrel = (org.bukkit.block.Barrel)HallBuilder.block(world,entry.getKey()).getState(false);
+                var inventory = barrel.getInventory();
+                if (!inventory.isEmpty()) throw new IllegalStateException("generated barrel already contains items");
+                entry.getValue().forEach((slot,item) -> inventory.setItem(slot,
                         stockItem(hunt.id(), entry.getKey(), slot, item)));
             }
-            if (!unchanged(world,generated)) throw new IllegalStateException("placed blocks failed verification");
+            if (!unchanged(world,site.generated())) throw new IllegalStateException("placed blocks failed verification");
             return true;
         } catch (IOException | RuntimeException failure) {
             plugin.getLogger().warning("Bounty structure placement interrupted for " + hunt.id() + ": " + failure.getMessage());
@@ -1492,6 +1551,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
 
     private void cleanup() {
         if (saved.isEmpty()) return;
+        flushRestorations();
         Map<UUID,Hunt> active = new HashMap<>();
         for (Hunt hunt : data.hunts.values()) active.put(hunt.id(),hunt);
         // Rotate before invoking world or storage callbacks. A waiting site keeps its place in the next round.
@@ -1506,7 +1566,6 @@ final class BountyStructures implements org.bukkit.event.Listener {
             try { maintain(id,site,active.get(id)); }
             catch (IOException | RuntimeException failure) { defer(id,"structure maintenance failed: " + failure.getMessage()); }
         }
-        flushRestorations();
     }
 
     private void maintain(UUID id, StructureRecord site, Hunt hunt) throws IOException {
@@ -1666,22 +1725,38 @@ final class BountyStructures implements org.bukkit.event.Listener {
     }
 
     private void flushRestorations() {
-        if (awaitingFlush.isEmpty()) return;
-        // One flush per world batch, at most one world in each maintenance pass. All undo records
-        // remain authoritative through the blocking Paper writer flush and a fresh terrain comparison.
-        UUID worldId = awaitingFlush.keySet().iterator().next();
-        Set<UUID> ids = awaitingFlush.remove(worldId);
-        World world = Bukkit.getWorld(worldId);
-        if (world == null || protection.uncertain(worldId)) return;
-        try { world.save(true); }
-        catch (RuntimeException failure) {
-            ids.forEach(id -> defer(id,"chunk writer flush failed: " + failure.getMessage()));
+        // Keep this batch indexed and its journals authoritative while Paper drains its region writers.
+        // Further restorations in the same world join the next batch.
+        for (var batch : awaitingFlush.entrySet()) {
+            UUID worldId = batch.getKey();
+            if (flushingWorlds.contains(worldId)) continue;
+            World world = Bukkit.getWorld(worldId);
+            Set<UUID> ids = Set.copyOf(batch.getValue());
+            if (world == null || protection.uncertain(worldId)) {
+                awaitingFlush.remove(worldId);
+                return;
+            }
+            flushingWorlds.add(worldId);
+            plugin.hallWork().submit(world, () -> Bukkit.getWorld(worldId) == world && !protection.uncertain(worldId),
+                    work -> {
+                        HallWorldSave.flush(world, work);
+                        work.step(() -> finishRestorations(world, worldId, ids));
+                    }, failure -> ids.forEach(id -> defer(id, "chunk writer flush failed: " + failure.getMessage())), () -> {
+                        flushingWorlds.remove(worldId);
+                        var waiting = awaitingFlush.get(worldId);
+                        waiting.removeAll(ids);
+                        if (waiting.isEmpty()) awaitingFlush.remove(worldId);
+                    });
             return;
         }
+    }
+
+    private void finishRestorations(World world, UUID worldId, Set<UUID> ids) {
+        if (Bukkit.getWorld(worldId) != world || protection.uncertain(worldId)) return;
         for (UUID id : ids) {
             StructureRecord site = saved.get(id);
             try {
-                if (Bukkit.getWorld(worldId) != world || !site.playerEdits().isEmpty() || !loaded(world,id)
+                if (site == null || !site.playerEdits().isEmpty() || !loaded(world,id)
                         || !unchanged(world,site.before())) {
                     defer(id,"terrain changed during chunk writer flush");
                     continue;

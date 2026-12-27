@@ -173,39 +173,70 @@ final class PlayerJournals {
         catch (NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
     }
 
+    private final Map<UUID, GuildWrites.Pending> updating = new HashMap<>();
+
+    void awaitChange(UUID id) {
+        GuildWrites.Pending pending = updating.get(id);
+        if (pending != null) pending.publish();
+    }
+
     void confirm(UUID id) throws IOException {
         Path file = directory.resolve(id + ".yml");
-        verifyCurrent(id, file, shard(id));
+        awaitChange(id);
+        try { verifyCurrent(file, shard(id)); }
+        catch (IOException failure) { forget(id); throw failure; }
         DurableFiles.syncFile(file);
     }
 
     void change(UUID id, Consumer<YamlConfiguration> operation) throws IOException {
+        changeLater(id, operation, null, () -> {}, failure -> {});
+    }
+
+    void changeLater(UUID id, Consumer<YamlConfiguration> operation, GuildWrites writes,
+                     Runnable committed, Consumer<Exception> failed) throws IOException {
+        awaitChange(id);
         Shard prior = shard(id);
         Path file = directory.resolve(id + ".yml");
         var next = new YamlConfiguration();
         copy(prior.state(), next);
         operation.accept(next);
         if (!prior.normalized()) normalize.accept(next);
-        byte[] bytes = next.saveToString().getBytes(StandardCharsets.UTF_8);
-        if (prior.digest() == null) {
-            try {
-                DurableFiles.create(file, temp -> Files.write(temp, bytes));
-            } catch (FileAlreadyExistsException changed) {
-                forget(id);
-                throw new IOException("Guild journal appeared on disk; retry after reading " + file, changed);
+        // Personal journals contain only plain values. This private copy can be encoded on the worker.
+        var result = new Shard[1];
+        GuildWrites.Write write = () -> {
+            byte[] bytes = next.saveToString().getBytes(StandardCharsets.UTF_8);
+            if (prior.digest() == null) {
+                try { DurableFiles.create(file, temp -> Files.write(temp, bytes)); }
+                catch (FileAlreadyExistsException changed) {
+                    throw new IOException("Guild journal appeared on disk; retry after reading " + file, changed);
+                }
+            } else {
+                verifyCurrent(file, prior);
+                DurableFiles.publish(file, temp -> Files.write(temp, bytes));
             }
-        } else {
-            verifyCurrent(id, file, prior);
-            DurableFiles.publish(file, temp -> Files.write(temp, bytes));
+            result[0] = new Shard(next, digest(bytes), true);
+        };
+        if (writes == null) {
+            try { write.run(); }
+            catch (IOException failure) { forget(id); throw failure; }
+            cache(id, result[0]);
+            committed.run();
+            return;
         }
-        cache(id, new Shard(next, digest(bytes), true));
+        updating.put(id, writes.submit(write, () -> {
+            updating.remove(id);
+            cache(id, result[0]);
+            committed.run();
+        }, failure -> {
+            updating.remove(id);
+            forget(id);
+            failed.accept(failure);
+        }));
     }
 
-    private void verifyCurrent(UUID id, Path file, Shard prior) throws IOException {
-        if (!Arrays.equals(prior.digest(), digest(readShard(file)))) {
-            forget(id);
+    private static void verifyCurrent(Path file, Shard prior) throws IOException {
+        if (!Arrays.equals(prior.digest(), digest(readShard(file))))
             throw new IOException("Guild journal changed on disk; retry after reading " + file);
-        }
     }
 
     private void forget(UUID id) {

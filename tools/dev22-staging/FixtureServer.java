@@ -67,8 +67,26 @@ final class FixtureServer {
             case "isPrimaryThread" -> Thread.currentThread() == mainThread;
             case "getCurrentTick" -> tick;
             case "getTPS" -> new double[]{tps, tps, tps};
-            case "getMinecraftVersion" -> "26.3";
-            case "getBukkitVersion", "getVersion" -> "26.3-fixture";
+            case "createBlockData" -> {
+                var material = (org.bukkit.Material) args[0];
+                Class<? extends org.bukkit.block.data.BlockData> type = switch (material) {
+                    case CAMPFIRE -> org.bukkit.block.data.Lightable.class;
+                    case LANTERN -> org.bukkit.block.data.type.Lantern.class;
+                    case LADDER -> org.bukkit.block.data.Directional.class;
+                    default -> org.bukkit.block.data.BlockData.class;
+                };
+                yield stub(type, (method, arguments) -> switch (method) {
+                    case "getMaterial" -> material;
+                    case "createBlockState" -> stub(org.bukkit.block.Barrel.class, (barrelMethod, unused) -> {
+                        if (barrelMethod.equals("getInventory")) return null;
+                        return unexpected(barrelMethod);
+                    });
+                    case "setLit", "setHanging", "setFacing" -> null;
+                    default -> unexpected(method);
+                });
+            }
+            case "getMinecraftVersion" -> "26.4.1";
+            case "getBukkitVersion", "getVersion" -> "26.4.1-fixture";
             default -> unexpected(name);
         });
         // Bukkit.setServer logs the Paper build via a server-only service provider.

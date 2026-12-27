@@ -3,24 +3,29 @@ package com.iruixos.markandmantle;
 import com.iruixos.markandmantle.GuildData.Point;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
-/** Read committed placement history from the CoreProtect 24.1 block and world tables. */
+/** Read committed placement history from known CoreProtect schemas. */
 final class CoreProtectHistory {
     private static final Pattern PREFIX = Pattern.compile("[A-Za-z0-9_]*");
-    private static final Set<String> BACKENDS = Set.of("SQLITE", "MYSQL", "DUCKDB");
+    // This query reads internal tables. API 13 alone does not guarantee the same schema.
+    private static final Map<String, Set<String>> BACKENDS = Map.of(
+            "24.1", Set.of("SQLITE", "MYSQL", "DUCKDB"),
+            "25.0+local.060d4da.mc26.4.1", Set.of("SQLITE", "DUCKDB"));
 
     private static Class<?> historyConfig(Plugin plugin) throws ReflectiveOperationException {
-        if (!"24.1".equals(plugin.getPluginMeta().getVersion())) return null;
+        Set<String> supported = BACKENDS.get(plugin.getPluginMeta().getVersion());
+        if (supported == null) return null;
         Object api = plugin.getClass().getMethod("getAPI").invoke(plugin);
         if (api == null || !Boolean.TRUE.equals(api.getClass().getMethod("isEnabled").invoke(api))
                 || !Integer.valueOf(13).equals(api.getClass().getMethod("APIVersion").invoke(api))) return null;
         Class<?> config = plugin.getClass().getClassLoader().loadClass("net.coreprotect.config.ConfigHandler");
-        return BACKENDS.contains(String.valueOf(config.getField("databaseType").get(null))) ? config : null;
+        return supported.contains(String.valueOf(config.getField("databaseType").get(null))) ? config : null;
     }
 
     static String status(boolean enabled) {

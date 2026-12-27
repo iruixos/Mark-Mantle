@@ -79,9 +79,9 @@ final class BadlandsTerrainCheck {
         plugin.getConfig().set("bounties.structures.barrel-loot.enabled", false);
         // Grading a proposed site uses the world and structure settings before any guild record is needed.
         var structures = new BountyStructures(plugin, null);
-        Object grade = method("grade", World.class, int.class, int.class, Rank.class)
-                .invoke(structures, board.world, 0, 0, Rank.A);
-        method("grade", World.class, int.class, int.class, Rank.class).invoke(structures, board.world, 0, 0, Rank.S);
+        Object grade = method("grade", World.class, int.class, int.class, Rank.class, boolean.class)
+                .invoke(structures, board.world, 0, 0, Rank.A, true);
+        method("grade", World.class, int.class, int.class, Rank.class, boolean.class).invoke(structures, board.world, 0, 0, Rank.S, true);
         Map<Point, BlockData> edits = (Map<Point, BlockData>) grade.getClass().getDeclaredMethod("edits").invoke(grade);
         check(edits.get(new Point(0, 126, 1)).getMaterial() == AIR, "footprint cut");
         check(!edits.containsKey(new Point(0, 125, 1)), "leave the exposed white footprint layer intact");

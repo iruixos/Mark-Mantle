@@ -1,0 +1,5 @@
+name: PlacementHistoryProbe
+version: '1'
+main: com.iruixos.check.PlacementHistoryProbe
+api-version: '26.4.1'
+depend: [CoreProtect, MarkAndMantle]

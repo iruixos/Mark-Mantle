@@ -125,6 +125,7 @@ public final class CoreProtectCheck {
         world.cells.get(hearth).cooking = food;
         sql.executeUpdate("INSERT INTO " + PREFIX + "block(wid,action,x,y,z) VALUES(1,1,605,-40,605)");
         var plugin = new MarkAndMantle();
+        WillowmereCheck.field("hallWork").set(plugin, HallWork.INLINE);
         plugin.getConfig().set("bounties.structures.site-pool.enabled", false);
         plugin.getConfig().set("bounties.structures.barrel-loot.enabled", false);
         plugin.getConfig().set("bounties.structures.debug.operators", false);

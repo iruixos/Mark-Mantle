@@ -1,0 +1,14 @@
+[
+ "# Edit this file and run /mam trader reload. The order of the wares is shared by every guild hall.",
+ "# Each offer has a unique ID and gives one bundle of up to a stack.",
+ "# item accepts MATERIAL, an optional quantity and optional enchantment=level entries.",
+ "# A number is a price in emeralds. For mixed prices, every part is required.",
+ "# Example: {blocks: 2, emeralds: 1, diamond-blocks: 1, diamonds: 3} costs 19 emeralds AND 12 diamonds.",
+ "# One block is worth nine loose units of its own currency. The trader makes change in that currency.",
+ "# The two payments together must fit in 37 stacks of blocks. Set wares: {} for no items.",
+ "# Each rate uses 1–64 of each unit. Block exchanges multiply both sides by nine.",
+ "currency-exchange:",
+ "  enabled: true",
+ "  diamond-to-emerald: {diamonds: 1, emeralds: 3}",
+ "  emerald-to-diamond: {emeralds: 4, diamonds: 1}"
+]

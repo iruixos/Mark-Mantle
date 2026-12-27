@@ -82,6 +82,8 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 public final class MarkAndMantle extends JavaPlugin implements Listener {
+    static final String USE_PERMISSION = "markandmantle.use";
+    static final String ADMIN_PERMISSION = "markandmantle.admin";
     private static final String DISPLAY_NAME = "Mark & Mantle";
     private String lootRecoveryWarning;
     private static final String LEGACY_PLUGIN_NAME = "BountyGuild";
@@ -99,6 +101,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     private final Map<ChunkKey, List<HallAddition>> hallAdditions = new HashMap<>();
     private final Map<ChunkKey, List<Hall>> interiorUpdates = new HashMap<>();
     private final Map<String, HallJournal> pendingHalls = new HashMap<>();
+    private HallWork hallWork = new HallWork(this);
     private final HallEditChecks hallEdits = new HallEditChecks(this);
     private final Set<String> activeHallWrites = new HashSet<>();
     private final Map<String, HallJournal> occupiedRetries = new HashMap<>();
@@ -120,6 +123,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     private final Map<UUID, org.bukkit.scheduler.BukkitTask> searchTimers = new HashMap<>();
     private static final double STATION_RADIUS = 6.0;
     private GuildData data;
+    private GuildWrites guildWrites;
+    private final Set<UUID> claiming = new HashSet<>();
+
+    GuildWrites guildWrites() { return guildWrites; }
+    HallWork hallWork() { return hallWork; }
+
     private Encounters encounters;
     private BountyStructures bountyStructures;
     private final NamespacedKey receptionistKey = guildKey("receptionist");
@@ -174,6 +183,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        hallWork = new HallWork(this);
         printStartupBanner();
         int aggroRange;
         BountyLoot equipmentLoot;
@@ -239,11 +249,20 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         forfeitKey = guildKey("last-forfeit");
         lootCaches.start();
         encounters = new Encounters(this, data, aggroRange, equipmentLoot, lootCaches);
+        guildWrites = new GuildWrites(getLogger());
+        data.backgroundWrites(guildWrites);
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            guildWrites.tick();
+            data.pumpWrites();
+        }, 1, 1);
+        if (!getServer().getWorlds().isEmpty()) HallBuilder.warmRuntime(getServer().getWorlds().getFirst());
         startHalls();
         hallGuards = new HallGuards(data, this::editableHall);
         hallGuards.start(this);
         guildTraders = new GuildTraders(data, this::editableHall, GuildTraderShop.load(this));
         guildTraders.start(this);
+        traderEditor = new TraderEditor(this, guildTraders);
+        getServer().getScheduler().runTaskTimer(this, traderEditor::tick, 5, 5);
         recycler.start();
         progression.start();
         if (hallProtection != null) getServer().getPluginManager().registerEvents(hallProtection, this);
@@ -316,6 +335,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         try {
+            if (traderEditor != null) stopComponent("trader editor", traderEditor::close);
+            stopComponent("hall work", hallWork::close);
+            if (encounters != null) stopComponent("pending encounters", encounters::drainDeaths);
+            if (guildWrites != null) stopComponent("pending guild writes", this::drainGuildWrites);
             if (recycler != null) stopComponent("gear recycling", recycler::stop);
             if (hallGuards != null) stopComponent("hall guards", hallGuards::stop);
             if (guildTraders != null) stopComponent("guild traders", guildTraders::stop);
@@ -329,11 +352,22 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             pendingStations.clear();
             if (encounters != null) stopComponent("encounter checkpoints", encounters::shutdown);
         } finally {
+            if (guildWrites != null) {
+                stopComponent("final guild writes", this::drainGuildWrites);
+                guildWrites.close();
+            }
             if (diagnosticsLog != null) {
                 diagnosticsLog.close();
                 diagnosticsLog = null;
             }
         }
+    }
+
+    private void drainGuildWrites() throws IOException {
+        do {
+            guildWrites.drain();
+            data.flushWrites();
+        } while (guildWrites.hasPending());
     }
 
     private void stopComponent(String name, java.io.Closeable cleanup) {
@@ -352,6 +386,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     private HallProtection hallProtection;
     private HallGuards hallGuards;
     private GuildTraders guildTraders;
+    private TraderEditor traderEditor;
     private GearRecycler recycler;
 
     /** Main-thread, read-only API for companion plugins; no chunk loads. */
@@ -476,7 +511,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
 
     boolean recyclerMaintenance(Player player, Block block) {
-        return hallProtection == null ? player.hasPermission("bountyguild.admin") : hallProtection.maintenanceAt(block, player);
+        return hallProtection == null ? player.hasPermission(ADMIN_PERMISSION) : hallProtection.maintenanceAt(block, player);
     }
 
     boolean editableHall(Hall hall) {
@@ -719,8 +754,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         String group = args.length == 0 ? "help" : args[0].toLowerCase(Locale.ROOT);
         String[] subArgs = Arrays.copyOfRange(args, Math.min(1, args.length), args.length);
         switch (group) {
+            case "trader", "editor" -> traderEditor.command(sender, group.equals("editor"), subArgs);
             case "guild" -> {
-                if (sender instanceof Player player && player.hasPermission("bountyguild.use")) {
+                if (sender instanceof Player player && player.hasPermission(USE_PERMISSION)) {
                     if (subArgs.length > 0 && subArgs[0].equalsIgnoreCase("recycling")) {
                         if (subArgs.length == 2 && subArgs[1].equalsIgnoreCase("return")) recycler.returnGear(player);
                         else player.sendMessage("Use the oxidized chest and its button in a guild hall. To take back all unexchanged deposits, use /mam guild recycling return.");
@@ -730,21 +766,21 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             }
             case "rank" -> rankCommand(sender,subArgs);
             case "party" -> {
-                if(sender instanceof Player player&&player.hasPermission("bountyguild.use"))parties.command(player,subArgs);
+                if(sender instanceof Player player&&player.hasPermission(USE_PERMISSION))parties.command(player,subArgs);
                 else error(sender,"Guild parties require an in-game player with bounty permission.");
             }
             case "guildhall" -> {
                 if (subArgs.length > 0 && subArgs[0].equalsIgnoreCase("maintenance")) {
                     if (hallProtection == null) error(sender, "Guild hall protection is disabled.");
                     else hallProtection.maintenance(sender, subArgs);
-                } else if (sender.hasPermission("bountyguild.admin")) {
+                } else if (sender.hasPermission(ADMIN_PERMISSION)) {
                     hallCommand(sender, subArgs);
                 } else {
                     error(sender, "You do not have permission to manage guild halls.");
                 }
             }
             case "bountycooldown" -> {
-                if (!sender.hasPermission("bountyguild.admin")) {
+                if (!sender.hasPermission(ADMIN_PERMISSION)) {
                     error(sender, "You do not have permission to reset bounty cooldowns.");
                 } else if (subArgs.length == 3 && subArgs[0].equalsIgnoreCase("reset")) {
                     resetCooldown(sender, subArgs[1], subArgs[2]);
@@ -757,16 +793,16 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                         || subArgs[0].equalsIgnoreCase("rewardchest"))) {
                     bountyAdmin(sender, subArgs);
                 } else if (subArgs.length > 0 && subArgs[0].equalsIgnoreCase("structures")) {
-                    if (!sender.hasPermission("bountyguild.admin")) error(sender, "You do not have permission to inspect bounty structures.");
+                    if (!sender.hasPermission(ADMIN_PERMISSION)) error(sender, "You do not have permission to inspect bounty structures.");
                     else try { bountyStructures.inspect(sender, subArgs.length == 2 ? Integer.parseInt(subArgs[1]) : 1); }
                     catch (IllegalArgumentException invalid) { error(sender, "Use /mam bounty structures [page]."); }
                 } else if (subArgs.length > 0 && subArgs[0].equalsIgnoreCase("rotate")) {
-                    if (!sender.hasPermission("bountyguild.admin")) error(sender, "You do not have permission to rotate bounties.");
+                    if (!sender.hasPermission(ADMIN_PERMISSION)) error(sender, "You do not have permission to rotate bounties.");
                     else if (subArgs.length != 3) sender.sendMessage(Component.text(ROTATION_USAGE));
                     else refreshRotation(sender, subArgs[1], subArgs[2]);
                 } else if (!(sender instanceof Player player)) {
                     error(sender, "Bounty commands require an in-game player.");
-                } else if (!player.hasPermission("bountyguild.use")) {
+                } else if (!player.hasPermission(USE_PERMISSION)) {
                     error(sender, "You do not have permission to use bounties.");
                 } else if (!bountyCommand(player, subArgs)) {
                     sender.sendMessage(Component.text(BOUNTY_USAGE));
@@ -779,7 +815,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     private void commandHelp(CommandSender sender) {
         sender.sendMessage(Component.text(DISPLAY_NAME + " commands (/mam also works)", NamedTextColor.GOLD));
-        if (sender instanceof Player && sender.hasPermission("bountyguild.use")) {
+        if (sender instanceof Player && sender.hasPermission(USE_PERMISSION)) {
             sender.sendMessage(Component.text(BOUNTY_USAGE));
             sender.sendMessage(Component.text("/mam party — open the Guild Party menu"));
             sender.sendMessage(Component.text("/mam guild — guild profile and services"));
@@ -788,7 +824,11 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         if (sender instanceof Player && sender.hasPermission(HallProtection.BYPASS)) {
             sender.sendMessage(Component.text(HallProtection.USAGE));
         }
-        if (sender.hasPermission("bountyguild.admin")) {
+        if (sender.hasPermission(ADMIN_PERMISSION)) {
+            if (TraderEditor.allowed(sender)) {
+                sender.sendMessage(Component.text("/mam editor — open the Guild Shop Editor"));
+                sender.sendMessage(Component.text("/mam trader import <code> | review | confirm <id> | cancel | reload"));
+            }
             sender.sendMessage(Component.text(hallUsage(sender)));
             sender.sendMessage(Component.text(COOLDOWN_USAGE));
             sender.sendMessage(Component.text(ROTATION_USAGE));
@@ -816,7 +856,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
 
     private void bountyAdmin(CommandSender sender, String[] args) {
-        if (!sender.hasPermission("bountyguild.admin")) {
+        if (!sender.hasPermission(ADMIN_PERMISSION)) {
             error(sender, "You do not have permission to inspect or recover bounties.");
             return;
         }
@@ -890,7 +930,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
 
     private void rankCommand(CommandSender sender,String[] args){
-        if(!sender.hasPermission("bountyguild.admin")){error(sender,"You do not have permission to manage rank access.");return;}
+        if(!sender.hasPermission(ADMIN_PERMISSION)){error(sender,"You do not have permission to manage rank access.");return;}
         if(args.length<2||!(args[0].equalsIgnoreCase("info")&&args.length==2||args[0].equalsIgnoreCase("override")&&args.length==3)){
             error(sender,"Use /mam rank info <player> or /mam rank override <player> <rank|all|reset>.");return;
         }
@@ -1061,9 +1101,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        boolean admin = sender.hasPermission("bountyguild.admin");
+        boolean admin = sender.hasPermission(ADMIN_PERMISSION);
         boolean builder = sender instanceof Player && sender.hasPermission(HallProtection.BYPASS);
-        boolean canHunt = sender instanceof Player && sender.hasPermission("bountyguild.use");
+        boolean canHunt = sender instanceof Player && sender.hasPermission(USE_PERMISSION);
         List<String> choices;
         if (args.length <= 1) {
             choices = new ArrayList<>();
@@ -1073,12 +1113,14 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             if(canHunt)choices.addAll(List.of("party","guild"));
             if (admin || builder) choices.add("guildhall");
             if (admin) {
+                if (TraderEditor.allowed(sender)) choices.addAll(List.of("editor", "trader"));
                 choices.add("bountycooldown");
                 choices.add("rank");
             }
             choices.add("help");
         } else {
             choices = switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "trader" -> TraderEditor.allowed(sender) && args.length == 2 ? TraderEditor.ACTIONS : List.of();
                 case "bounty" -> bountyChoices(canHunt, admin, args);
                 case "party" -> !canHunt?List.of():args.length==2?List.of("menu","status","invite","leave","disband"):
                         args.length==3&&args[1].equalsIgnoreCase("invite")?Bukkit.getOnlinePlayers().stream().map(Player::getName).toList():List.of();
@@ -1303,6 +1345,11 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         getServer().getScheduler().runTask(this, () -> recoverHalls(event.getWorld()));
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void unloadHallWorld(org.bukkit.event.world.WorldUnloadEvent event) {
+        if (hallWork.active(event.getWorld())) event.setCancelled(true);
+    }
+
     private void recoverHalls(World world) {
         for (HallJournal journal : List.copyOf(pendingHalls.values())) {
             if (journal.hall().world().equals(world.getUID())) recoverHall(journal, world);
@@ -1311,27 +1358,33 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 .flatMap(entry -> entry.getValue().stream()).distinct().toList().forEach(update -> updateBoards(world, update));
     }
 
-    private void beginHall(HallJournal journal) throws IOException {
-        if (!unreadableHallJournals.isEmpty()) throw new IOException("Repair the unreadable hall journal first.");
+    private void beginHall(HallJournal journal, HallWork work) throws IOException {
+        work.step(() -> {
+            if (!unreadableHallJournals.isEmpty()) throw new IOException("Repair the unreadable hall journal first.");
+        });
         journal.write(hallJournalFile(journal.hall()));
-        pendingHalls.put(journal.hall().id(), journal);
-        if (hallGuards != null) hallGuards.retire(journal.hall().id());
-        if (guildTraders != null) guildTraders.retire(journal.hall().id());
-        if (hallProtection != null && !data.halls.containsKey(journal.hall().id())) hallProtection.index(journal.hall(), true);
+        work.step(() -> {
+            pendingHalls.put(journal.hall().id(), journal);
+            if (hallGuards != null) hallGuards.retire(journal.hall().id());
+            if (guildTraders != null) guildTraders.retire(journal.hall().id());
+            if (hallProtection != null && !data.halls.containsKey(journal.hall().id()))
+                hallProtection.index(journal.hall(), true);
+        });
     }
 
-    private void finishHall(Hall hall) throws IOException {
+    private void finishHall(Hall hall, HallWork work) throws IOException {
         DurableFiles.retire(hallJournalFile(hall));
-        pendingHalls.remove(hall.id());
-        occupiedRetries.remove(hall.id());
-        if (hallProtection != null && !data.halls.containsKey(hall.id())) hallProtection.remove(hall);
+        work.step(() -> {
+            pendingHalls.remove(hall.id());
+            occupiedRetries.remove(hall.id());
+            if (hallProtection != null && !data.halls.containsKey(hall.id())) hallProtection.remove(hall);
+        });
     }
 
-    private HallJournal replaceIntent(Hall hall, HallJournal.Action action) throws IOException {
+    private void replaceIntent(Hall hall, HallJournal.Action action, HallWork work) throws IOException {
         var replacement = new HallJournal(hall, action);
         replacement.publish(hallJournalFile(hall));
-        pendingHalls.put(hall.id(), replacement);
-        return replacement;
+        work.step(() -> pendingHalls.put(hall.id(), replacement));
     }
 
     private void retryWhenClear(HallJournal journal, HallRemoval.Occupied occupied) {
@@ -1351,54 +1404,66 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     private void recoverHall(HallJournal journal, World world, CommandSender sender) {
         Hall hall = journal.hall();
-        hallEdits.run(world, hall.id() + "/transaction", () -> pendingHalls.get(hall.id()) == journal
-                && !unreadableHallJournals.contains("*"), check -> recoverHall(journal, world, sender, check));
-    }
-
-    private void recoverHall(HallJournal journal, World world, CommandSender sender, HallEditChecks.Check check) {
-        Hall hall = journal.hall();
-        if (unreadableHallJournals.contains("*") || !activeHallWrites.add(hall.id())) return;
-        try {
+        if (pendingHalls.get(hall.id()) != journal || !unreadableHallJournals.isEmpty()
+                || !activeHallWrites.add(hall.id())) return;
+        hallWork.submit(world, () -> pendingHalls.get(hall.id()) == journal, work -> {
             DurableFiles.checkWritable();
-            Hall registered = data.halls.get(hall.id());
-            if (registered != null && !registered.blockRecordIdentity().equals(hall.blockRecordIdentity())) {
+            Hall registered = work.main(() -> data.halls.get(hall.id()));
+            if (registered != null && !registered.blockRecordIdentity().equals(hall.blockRecordIdentity()))
                 throw new IOException("Registered hall identity differs from the transaction");
-            }
             if (journal.action() == HallJournal.Action.DISCARD_UNREGISTERED && registered != null)
                 throw new IOException("Refusing to discard the original terrain for a registered hall");
+            java.util.function.Consumer<BoundingBox> guard = volume -> {
+                if (bountyStructures.protection().registeredRegion(world, volume) != null) throw new HallBlocked(volume);
+            };
             if (journal.action() == HallJournal.Action.REMOVE && registered != null) {
-                completeRemoval(world, registered, sender, check);
+                completeRemoval(world, registered, sender, guard, work);
             } else if (journal.action() == HallJournal.Action.CREATE && registered != null) {
-                // Registration was committed after the world flush. Only publish its indexes.
                 HallRemoval.verifyRecord(blockRecord(hall), hall);
-                finishHall(hall);
-                unindexHall(registered);
-                index(registered);
+                finishHall(hall, work);
+                work.step(() -> {
+                    unindexHall(registered);
+                    index(registered);
+                });
             } else {
                 if (journal.action() == HallJournal.Action.CREATE) {
-                    HallRemoval.Result result = HallRemoval.undo(blockRecord(hall), world, hall, true, box -> check.require(box, hall));
-                    removeReceptionists(world, hall);
-                    clearHallMarkers(world, hall);
-                    world.save(true);
-                    check.require(result.footprint(), hall);
-                    if (result.skipped() > 0) getLogger().warning("Preserved " + result.skipped()
-                            + " changed blocks while recovering " + hall.id());
-                    replaceIntent(hall, HallJournal.Action.DISCARD_UNREGISTERED);
+                    var result = HallRemoval.undo(blockRecord(hall), world, hall, true, guard, work);
+                    work.step(() -> {
+                        guard.accept(result.footprint());
+                        removeReceptionists(world, hall);
+                        clearHallMarkers(world, hall);
+                    });
+                    HallWorldSave.flush(world, work);
+                    work.step(() -> {
+                        guard.accept(result.footprint());
+                        if (result.skipped() > 0) getLogger().warning("Preserved " + result.skipped()
+                                + " changed blocks while recovering " + hall.id());
+                    });
+                    replaceIntent(hall, HallJournal.Action.DISCARD_UNREGISTERED, work);
                 }
                 DurableFiles.retire(blockRecord(hall));
-                finishHall(hall);
+                finishHall(hall, work);
             }
-        } catch (HallEditChecks.Waiting waiting) {
-            throw waiting;
-        } catch (HallRemoval.Occupied occupied) {
-            retryWhenClear(journal, occupied);
-            if (sender instanceof Player) error(sender, occupied.getMessage());
-        } catch (IOException | RuntimeException failure) {
-            getLogger().log(Level.SEVERE, "Hall transaction retained for " + hall.id(), failure);
-            if (sender instanceof Player) error(sender, "Hall transaction retained: " + failure.getMessage());
-        } finally {
-            activeHallWrites.remove(hall.id());
-        }
+        }, failure -> {
+            if (failure instanceof HallBlocked blocked) {
+                hallEdits.run(world, hall.id() + "/transaction", () -> pendingHalls.get(hall.id()) == journal,
+                        check -> {
+                    check.require(blocked.bounds, hall);
+                    Bukkit.getScheduler().runTask(this, () -> recoverHall(journal, world, sender));
+                });
+            } else if (failure instanceof HallRemoval.Occupied occupied) {
+                retryWhenClear(journal, occupied);
+                if (sender instanceof Player) error(sender, occupied.getMessage());
+            } else {
+                getLogger().log(Level.SEVERE, "Hall transaction retained for " + hall.id(), failure);
+                if (sender instanceof Player) error(sender, "Hall transaction retained: " + failure.getMessage());
+            }
+        }, () -> activeHallWrites.remove(hall.id()));
+    }
+
+    private static final class HallBlocked extends RuntimeException {
+        final BoundingBox bounds;
+        HallBlocked(BoundingBox bounds) { this.bounds = bounds.clone(); }
     }
 
     private void removeHall(CommandSender sender, String id) {
@@ -1424,32 +1489,63 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 error(sender, "Collect the remaining recycling payout before removing this hall.");
                 return;
             }
-            if (pending == null) beginHall(new HallJournal(hall, HallJournal.Action.REMOVE));
-            else if (pending.action() != HallJournal.Action.REMOVE || !pending.hall().equals(hall)) {
+            if (pending == null) {
+                var journal = new HallJournal(hall, HallJournal.Action.REMOVE);
+                activeHallWrites.add(hall.id());
+                hallWork.submit(world, () -> true, work -> beginHall(journal, work),
+                        failure -> error(sender, "The removal intent could not be saved: " + failure.getMessage()),
+                        () -> {
+                            activeHallWrites.remove(hall.id());
+                            if (pendingHalls.get(hall.id()) == journal) recoverHall(journal, world, sender);
+                        });
+            } else if (pending.action() != HallJournal.Action.REMOVE || !pending.hall().equals(hall)) {
                 throw new IOException("Finish the pending hall transaction first.");
+            } else {
+                recoverHall(pending, world, sender);
             }
-            recoverHall(pendingHalls.get(hall.id()), world, sender);
         } catch (IOException | RuntimeException failure) {
             getLogger().log(Level.WARNING, "Could not remove guild hall " + hall.id(), failure);
             error(sender, "The hall could not be removed: " + failure.getMessage());
         }
     }
 
-    private void completeRemoval(World world, Hall hall, CommandSender sender, HallEditChecks.Check check) throws IOException {
+    private void completeRemoval(World world, Hall hall, CommandSender sender,
+            java.util.function.Consumer<BoundingBox> guard, HallWork work) throws IOException {
         DurableFiles.checkWritable();
-        unindexHall(hall);
-        // Leave the region protected while a failed or interrupted removal awaits a retry.
-        if (hallProtection != null) hallProtection.index(hall, true);
-        if (recycler != null) recycler.stations.remove(world, hall, box -> check.require(box, hall));
-        HallRemoval.Result result = HallRemoval.undo(blockRecord(hall), world, hall, false, box -> check.require(box, hall));
-        removeReceptionists(world, hall);
-        // The Stonewatch retrofit markers are evidence used by undo on an interrupted legacy removal.
-        world.save(true);
-        check.require(result.footprint(), hall);
-        clearHallMarkers(world, hall);
-        world.save(true);
-        check.require(result.footprint(), hall);
-        Map<UUID, Hunt> affected = data.unregisterHall(hall);
+        work.step(() -> {
+            unindexHall(hall);
+            // Protect the partially restored hall across retries and server restarts.
+            if (hallProtection != null) hallProtection.index(hall, true);
+        });
+        if (recycler != null) recycler.stations.remove(world, hall, guard, work);
+        var result = HallRemoval.undo(blockRecord(hall), world, hall, false, guard, work);
+        work.step(() -> {
+            guard.accept(result.footprint());
+            removeReceptionists(world, hall);
+        });
+        HallWorldSave.flush(world, work);
+        work.step(() -> {
+            guard.accept(result.footprint());
+            clearHallMarkers(world, hall);
+        });
+        HallWorldSave.flush(world, work);
+        var affected = new java.util.concurrent.atomic.AtomicReference<Map<UUID, Hunt>>();
+        work.registry(data, staged -> {
+            guard.accept(result.footprint());
+            affected.set(staged.unregisterHall(hall));
+        });
+        work.step(() -> unregisterRemovedHall(hall, affected.get()));
+        DurableFiles.retire(blockRecord(hall));
+        finishHall(hall, work);
+        work.step(() -> {
+            sender.sendMessage(Component.text("Removed " + hall.name() + " and reverted " + result.reverted()
+                    + " blocks. Skipped " + result.skipped() + " changed blocks.", NamedTextColor.GREEN));
+            if (!result.recorded()) sender.sendMessage(Component.text(
+                    "This older hall used template matching. Original terrain was not recorded.", NamedTextColor.GRAY));
+        });
+    }
+
+    private void unregisterRemovedHall(Hall hall, Map<UUID, Hunt> affected) {
         if (hallProtection != null) hallProtection.remove(hall);
         for (var entry : affected.entrySet()) {
             UUID owner = entry.getKey();
@@ -1468,14 +1564,6 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                         + (hunt.complete() ? "Collect your completed bounty with /markandmantle bounty claim."
                         : "Your unfinished bounty was cancelled."), NamedTextColor.GOLD));
             }
-        }
-        DurableFiles.retire(blockRecord(hall));
-        finishHall(hall);
-        sender.sendMessage(Component.text("Removed " + hall.name() + " and reverted " + result.reverted()
-                + " blocks. Skipped " + result.skipped() + " changed blocks.", NamedTextColor.GREEN));
-        if (!result.recorded()) {
-            sender.sendMessage(Component.text("This older hall used template matching. Original terrain was not recorded.",
-                    NamedTextColor.GRAY));
         }
     }
 
@@ -1602,33 +1690,38 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     private void finishPreview(Player player, Site site, UUID token, Throwable failure) {
         UUID owner = player.getUniqueId();
         if (!currentHallRequest(player, site, token)) return;
-        try {
-            if (failure != null) {
-                error(player, "The terrain could not be loaded for the preview.");
-                return;
-            }
-            Plan plan = HallBuilder.plan(site, cutFill);
-            validateHallSite(site, plan, player);
-            if (!currentHallRequest(player, site, token)) return;
-            previews.put(owner, new Preview(site, plan, System.currentTimeMillis() + PREVIEW_LIFETIME));
-            player.sendMessage(Component.text(plan.hall().name() + " · " + site.layout().dimensions() + " · floor Y " + plan.hall().floor()
-                    + " · max cut " + plan.cut() + " · max fill " + plan.fill()
-                    + " · " + plan.edits().size() + " blocks affected", NamedTextColor.GREEN));
-            player.sendMessage(Component.text("Green outlines the hall. Red marks cuts and blue marks fills.", NamedTextColor.GRAY));
-            player.sendMessage(Component.text("Step clear of the outline and build with /mam guildhall create " + site.id() + " within two minutes.",
-                    NamedTextColor.GRAY));
-        } catch (RuntimeException error) {
-            error(player, error.getMessage());
-        } finally {
+        if (failure != null) {
             previewRequests.remove(owner, token);
+            error(player, "The terrain could not be loaded for the preview.");
+            return;
         }
+        hallWork.submit(site.world(), () -> currentHallRequest(player, site, token), work -> {
+            HallWork.Action guard = () -> {
+                if (!currentHallRequest(player, site, token)) throw new IllegalStateException("Preview superseded.");
+            };
+            Plan plan = HallBuilder.plan(site, cutFill, work, guard);
+            work.step(() -> {
+                guard.run();
+                validateHallSite(site, plan, player);
+                previews.put(owner, new Preview(site, plan, System.currentTimeMillis() + PREVIEW_LIFETIME));
+                player.sendMessage(Component.text(plan.hall().name() + " · " + site.layout().dimensions() + " · floor Y " + plan.hall().floor()
+                        + " · max cut " + plan.cut() + " · max fill " + plan.fill()
+                        + " · " + plan.edits().size() + " blocks affected", NamedTextColor.GREEN));
+                player.sendMessage(Component.text("Green outlines the hall. Red marks cuts and blue marks fills.", NamedTextColor.GRAY));
+                player.sendMessage(Component.text("Step clear of the outline and build with /mam guildhall create " + site.id() + " within two minutes.",
+                        NamedTextColor.GRAY));
+            });
+        }, problem -> {
+            if (player.isOnline() && player.getWorld() == site.world() && !previewRequests.containsKey(owner))
+                error(player, problem.getMessage());
+        }, () -> previewRequests.remove(owner, token));
     }
 
     private boolean currentHallRequest(Player player, Site site, UUID token) {
         UUID owner = player.getUniqueId();
         if (!token.equals(previewRequests.get(owner))) return false;
         if (isEnabled() && player.isOnline() && player.getWorld() == site.world()
-                && player.hasPermission("bountyguild.admin")) return true;
+                && player.hasPermission(ADMIN_PERMISSION)) return true;
         previewRequests.remove(owner, token);
         return false;
     }
@@ -1681,31 +1774,51 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             return;
         }
         Site site = preview.site();
-        try {
-            Plan current = HallBuilder.plan(site, cutFill);
-            if (!current.hall().equals(preview.plan().hall()) || !current.edits().equals(preview.plan().edits())
-                    || !current.before().equals(preview.plan().before())) {
-                throw new IllegalArgumentException("The site changed after previewing. Preview it again.");
-            }
-            validateHallSite(site, current, null);
-            placeHall(player, site.world(), current);
-        } catch (RuntimeException failure) {
-            error(player, failure.getMessage());
+        Hall hall = preview.plan().hall();
+        if (!activeHallWrites.add(hall.id())) {
+            error(player, "Another operation is changing this hall.");
+            return;
         }
+        player.sendMessage(Component.text("Validating and building " + hall.name() + "…", NamedTextColor.GRAY));
+        hallWork.submit(site.world(), () -> true, work -> {
+            HallWork.Action guard = () -> {
+                if (previews.get(player.getUniqueId()) != preview || !player.isOnline()
+                        || player.getWorld() != site.world() || !player.hasPermission(ADMIN_PERMISSION))
+                    throw new IllegalArgumentException("Create a fresh preview for this hall first.");
+            };
+            Plan current = HallBuilder.plan(site, cutFill, work, guard);
+            work.step(() -> {
+                guard.run();
+                if (!current.hall().equals(hall) || !current.edits().equals(preview.plan().edits())
+                        || !current.before().equals(preview.plan().before()))
+                    throw new IllegalArgumentException("The site changed after previewing. Preview it again.");
+                validateHallSite(site, current, null);
+            });
+            beginHall(new HallJournal(hall, HallJournal.Action.DISCARD_UNREGISTERED), work);
+            placeHall(player, site.world(), current, work);
+        }, failure -> {
+            var journal = pendingHalls.get(hall.id());
+            if (journal != null) {
+                getLogger().log(Level.WARNING, "Could not finish creation of " + hall.id(), failure);
+                recoverHall(journal, site.world());
+            }
+            error(player, failure.getMessage() == null ? "Guild hall placement failed." : failure.getMessage());
+        }, () -> activeHallWrites.remove(hall.id()));
     }
 
-    private void placeHall(Player player, World world, Plan current) {
+    private void placeHall(Player player, World world, Plan current, HallWork work) throws IOException {
         Hall hall = current.hall();
-        HallJournal journal = new HallJournal(hall, HallJournal.Action.DISCARD_UNREGISTERED);
-        if (!activeHallWrites.add(hall.id())) return;
-        try {
-            beginHall(journal);
-            HallRemoval.prepare(blockRecord(hall), current);
-            var volume = HallSiteChecks.bounds(current);
-            HallSiteChecks.occupants(world, volume, current.edits());
+        HallRemoval.prepare(blockRecord(hall), current, work);
+        var volume = HallSiteChecks.bounds(current);
+        HallWork.Action guard = () -> {
             requireHallPlacementRegion(world, volume);
-            journal = replaceIntent(hall, HallJournal.Action.CREATE);
-            HallBuilder.place(world, current);
+            HallSiteChecks.occupants(world, volume, current.edits());
+        };
+        work.step(guard);
+        replaceIntent(hall, HallJournal.Action.CREATE, work);
+        HallBuilder.place(world, current, work, guard);
+        work.step(() -> {
+            guard.run();
             Point desk = hall.at(hall.layout().receptionist);
             Location location = Encounters.pointLocation(world, desk);
             location.setYaw(hall.facing().yaw());
@@ -1735,28 +1848,21 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 }
             });
             if (hall.layout() == HallLayout.FROSTLINE) FrostlineHall.markInteriorCurrent(world, hall);
-            world.save(true);
+        });
+        HallWorldSave.flush(world, work);
+        work.registry(data, staged -> {
             requireHallPlacementRegion(world, volume);
-            data.addHall(hall);
-            finishHall(hall);
-            index(hall, fixtures);
-            if (recycler != null) recycler.stations.ensure(hall);
+            staged.addHall(hall);
+        });
+        finishHall(hall, work);
+        work.step(() -> index(hall, hallFixtures(hall)));
+        if (recycler != null) recycler.stations.ensureNew(world, hall, work);
+        work.step(() -> {
             if (guildTraders != null) guildTraders.ensure(hall);
             previews.remove(player.getUniqueId());
             player.sendMessage(Component.text(hall.name() + " generated. Its five bounty lecterns are ready.",
                     NamedTextColor.GREEN));
-        } catch (IOException | RuntimeException failure) {
-            getLogger().log(Level.SEVERE, "Could not finish creation of " + hall.id(), failure);
-            activeHallWrites.remove(hall.id());
-            if (pendingHalls.get(hall.id()) == journal) recoverHall(journal, world);
-            if (data.halls.containsKey(hall.id())) {
-                player.sendMessage(Component.text(hall.name() + " is registered. Check the server log for indexing details."));
-            } else {
-                error(player, failure.getMessage() == null ? "Guild hall placement failed." : failure.getMessage());
-            }
-        } finally {
-            activeHallWrites.remove(hall.id());
-        }
+        });
     }
 
     private void showPreviews() {
@@ -1806,7 +1912,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (player.hasPermission("bountyguild.use") && atStation(player, station)) {
+        if (player.hasPermission(USE_PERMISSION) && atStation(player, station)) {
             open(player, station);
         }
     }
@@ -1891,7 +1997,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     public void receptionist(PlayerInteractEntityEvent event) {
         if (event.getRightClicked().getPersistentDataContainer().has(receptionistKey)) {
             event.setCancelled(true);
-            if(event.getHand()==EquipmentSlot.HAND&&event.getPlayer().hasPermission("bountyguild.use"))progression.menu(event.getPlayer());
+            if(event.getHand()==EquipmentSlot.HAND&&event.getPlayer().hasPermission(USE_PERMISSION))progression.menu(event.getPlayer());
         }
     }
 
@@ -1906,6 +2012,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     public void quit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID id = player.getUniqueId();
+        if (traderEditor != null) traderEditor.disconnect(player);
         parties.disconnect(id);
         offers.remove(id);
         forfeitConfirmations.remove(id);
@@ -2279,6 +2386,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     private String contractEligibility(Player player, Offer offer, BountyRotation.Round round){
         UUID id=player.getUniqueId();
+        if (parties.changing(id)) return "The guild is recording a party roster change.";
         if(!data.leaderOf(id).equals(id))return "Only your party leader can accept a bounty.";
         UUID completed = data.lockedMember(id, offer.contract().id(), round);
         if (completed != null) {
@@ -2294,7 +2402,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         Rank rank = offer.station().rank();
         for(UUID member:data.roster(id)){
             Player p=Bukkit.getPlayer(member);
-            if(p==null||!p.hasPermission("bountyguild.use")||p.isDead()||!p.getWorld().equals(player.getWorld())
+            if(p==null||!p.hasPermission(USE_PERMISSION)||p.isDead()||!p.getWorld().equals(player.getWorld())
                     ||p.getLocation().distanceSquared(player.getLocation())>32*32)
                 return "Every party member must be online and within 32 blocks.";
             if(data.hunts.containsKey(member))return p.getName()+" already has a bounty or unclaimed reward.";
@@ -2346,7 +2454,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         }
         MapView map = BountyMap.create(player.getWorld(), x, z);
         // Map initialization dispatches a Bukkit event before the hunt is committed.
-        if (!atStation(player, offer.station()) || !player.hasPermission("bountyguild.use")) {
+        if (!atStation(player, offer.station()) || !player.hasPermission(USE_PERMISSION)) {
             error(player, "Board access changed. Reopen the issuing lectern.");
             return false;
         }
@@ -2399,10 +2507,19 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         }
         if (map == null) {
             map = BountyMap.create(player.getWorld(), hunt.x(), hunt.z());
-            hunt = hunt.withMap(map.getId());
-            try{data.setHunt(data.leaderOf(player.getUniqueId()),hunt);}
-            catch(IOException failure){reportSaveFailure(player,failure);return;}
-            bountyMaps().issued(data.leaderOf(player.getUniqueId()), hunt);
+            UUID owner = data.leaderOf(player.getUniqueId());
+            Hunt replacement = hunt.withMap(map.getId());
+            try {
+                if (!data.replaceHunt(owner, hunt, replacement)) {
+                    error(player, "Your bounty changed. Reopen the issuing lectern.");
+                    return;
+                }
+            } catch (IOException failure) {
+                reportSaveFailure(player, failure);
+                return;
+            }
+            hunt = replacement;
+            bountyMaps().issued(owner, hunt);
             mapUpdated(hunt.mapId());
             BountyMap.mark(map, hunt);
         }
@@ -2447,56 +2564,92 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             papers.add(paper.getType());
             if (prepared[i] != null) souvenirs.put(paper.getType(), prepared[i]);
         }
-        if (reserved != null) return deliveries.updatePayoutPapers(reserved, player, papers, souvenirs, returned);
-        return deliveries.stage(player, "payout", hunt.id(), owner, rewards,
-                xpAmount(hunt.rank(), hunt.contract()), papers, souvenirs, returned);
+        var entry = reserved == null
+                ? deliveries.propose(player, "payout", hunt.id(), owner, rewards,
+                        xpAmount(hunt.rank(), hunt.contract()), papers, souvenirs, returned)
+                : deliveries.proposePapers(reserved, player, papers, souvenirs, returned);
+        return guildWrites == null ? deliveries.publish(entry) : entry;
     }
 
     private void claim(Player player, Hunt hunt) {
-        var receipt = player.getPersistentDataContainer();
         UUID owner = player.getUniqueId();
-        String payout = hunt.id().toString();
-        boolean returned;
-        GuildProgression.Completion completion;
+        if (!claiming.add(owner)) {
+            player.sendMessage(Component.text("The guild is recording your payout."));
+            return;
+        }
+        continueClaim(player, hunt);
+    }
+
+    private void claimFailed(Player player, Exception failure) {
+        claiming.remove(player.getUniqueId());
+        reportSaveFailure(player, failure);
+    }
+
+    private void continueClaim(Player player, Hunt hunt) {
+        UUID owner = player.getUniqueId();
+        Hunt current = data.hunts.get(owner);
+        if (current == null || !current.complete() || !current.id().equals(hunt.id()) ||
+                (guildWrites != null && !player.isOnline())) {
+            claiming.remove(owner);
+            return;
+        }
         try {
+            var receipt = player.getPersistentDataContainer();
+            String payout = hunt.id().toString();
+            boolean returned;
             if (payout.equals(receipt.get(payoutKey, PersistentDataType.STRING))) {
-                // Finish a turn-in already paid by an earlier version.
                 returned = payout.equals(receipt.get(progression.bonusKey(), PersistentDataType.STRING));
             } else {
-                var delivery = stagePayout(player, hunt);
+                var delivery = stagePayout(player, current);
+                if (delivery != null && deliveries.get("payout", hunt.id(), owner) != delivery) {
+                    deliveries.publishLater(delivery, guildWrites, () -> continueClaim(player, hunt),
+                            failure -> claimFailed(player, failure));
+                    return;
+                }
                 if (delivery == null || !deliveries.apply(player, delivery)) {
+                    claiming.remove(owner);
                     error(player, "Make room for the full payout. Your reward is waiting here.");
                     return;
                 }
                 returned = delivery.paperworkBonus();
             }
-            completion = progression.record(owner, hunt, data.hasPartyPayout(owner), returned);
+            progression.recordLater(owner, current, data.hasPartyPayout(owner), returned, guildWrites, completion ->
+                data.submit(staged -> {
+                    Hunt outstanding = staged.hunts.get(owner);
+                    if (outstanding == null || !outstanding.id().equals(hunt.id()) || !outstanding.complete())
+                        throw new IOException("The bounty changed during turn-in");
+                    staged.setHunt(owner, null);
+                }, () -> finishClaim(player, current, completion), failure -> claimFailed(player, failure)),
+                failure -> claimFailed(player, failure));
         } catch (IOException | RuntimeException failure) {
-            reportSaveFailure(player, failure);
-            return;
+            claimFailed(player, failure);
         }
+    }
+
+    private void finishClaim(Player player, Hunt hunt, GuildProgression.Completion completion) {
+        UUID owner = player.getUniqueId();
+        claiming.remove(owner);
         mapUpdated(hunt.mapId());
         Point mapSite = hunt.site()==null ? new Point(hunt.x(),0,hunt.z()) : hunt.site();
         bountyMaps().completed(hunt.mapId(), mapSite);
         BountyMap.complete(hunt.mapId(),mapSite.x(),mapSite.z());
+        lootCaches.retireClaims(owner, hunt.id().toString());
+        offers.remove(owner);
+        if (guildWrites != null && !player.isOnline()) return;
         progression.notify(player,completion);
-        if (save(player, null)) {
-            lootCaches.retireClaims(owner, payout);
-            offers.remove(player.getUniqueId());
-            player.sendMessage(Component.text("Bounty paid. " + hunt.contract().payout() + xpPayout(hunt.rank(), hunt.contract(), "  "),
-                    NamedTextColor.GREEN));
-            Location position = player.getLocation();
-            player.playSound(position, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85f, 1.2f);
-            player.playSound(position, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.3f);
-            player.spawnParticle(Particle.HAPPY_VILLAGER, position.add(0, 1.0, 0), 22, 0.65, 0.5, 0.65, 0.0);
-            player.spawnParticle(Particle.END_ROD, position, 10, 0.45, 0.35, 0.45, 0.05);
-        }
+        player.sendMessage(Component.text("Bounty paid. " + hunt.contract().payout() + xpPayout(hunt.rank(), hunt.contract(), "  "),
+                NamedTextColor.GREEN));
+        Location position = player.getLocation();
+        player.playSound(position, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.85f, 1.2f);
+        player.playSound(position, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.3f);
+        player.spawnParticle(Particle.HAPPY_VILLAGER, position.add(0, 1.0, 0), 22, 0.65, 0.5, 0.65, 0.0);
+        player.spawnParticle(Particle.END_ROD, position, 10, 0.45, 0.35, 0.45, 0.05);
     }
 
     // A personal cache is a claim location; the durable reward stays in guild-state.
     boolean gearAvailable(UUID owner, String huntId) {
         Hunt hunt = data.hunts.get(owner);
-        return hunt != null && hunt.complete() && hunt.id().toString().equals(huntId)
+        return !claiming.contains(owner) && hunt != null && hunt.complete() && hunt.id().toString().equals(huntId)
                 && !data.pendingGear(owner).isEmpty()
                 && deliveries.get("gear", hunt.id(), owner) == null && deliveries.get("payout", hunt.id(), owner) == null;
     }
@@ -2513,7 +2666,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
     boolean redeemGear(Player player, UUID owner, String huntId) {
         Hunt hunt = data.hunts.get(owner);
-        if (hunt == null || !hunt.complete() || !hunt.id().toString().equals(huntId)
+        if (claiming.contains(owner) || hunt == null || !hunt.complete() || !hunt.id().toString().equals(huntId)
                 || deliveries.get("payout", hunt.id(), owner) != null
                 || (owner.equals(player.getUniqueId()) && hasGearReceipt(player, huntId))) {
             player.sendMessage(Component.text("This equipment has already been claimed."));
@@ -2666,16 +2819,6 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         player.sendMessage(Component.text("Bounty forfeited. XP penalty: " + (-delivery.xp())
                 + ". All bounty ranks locked for " + forfeitLockoutMinutes + " minutes.", NamedTextColor.RED));
         return true;
-    }
-
-    private boolean save(Player player, Hunt hunt) {
-        try {
-            data.setHunt(player.getUniqueId(), hunt);
-            return true;
-        } catch (IOException | RuntimeException ex) {
-            reportSaveFailure(player, ex);
-            return false;
-        }
     }
 
     private void reportSaveFailure(Player player, Exception error) {

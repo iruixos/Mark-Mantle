@@ -14,6 +14,8 @@ final class Parties {
     private final MarkAndMantle plugin;
     private final GuildData data;
     private final Predicate<UUID> pending;
+    private final Set<UUID> changing = new HashSet<>();
+    boolean changing(UUID player) { return changing.contains(player); }
     private final Map<UUID,Invite> invites=new HashMap<>();
     private record Invite(UUID leader,UUID recipient,long expires) {}
 
@@ -24,7 +26,7 @@ final class Parties {
     private long lifetime(){return Math.clamp(plugin.getConfig().getInt("bounties.parties.invite-seconds",120),15,600)*1000L;}
     private boolean enabled(){return plugin.getConfig().getBoolean("bounties.parties.enabled",true);}
     boolean busy(UUID player){
-        return data.roster(player).stream().anyMatch(id->pending.test(id)
+        return data.roster(player).stream().anyMatch(id->changing.contains(id)||pending.test(id)
                 ||data.hunts.containsKey(id)&&!data.hunts.get(id).complete());
     }
     private String name(UUID id){
@@ -56,7 +58,7 @@ final class Parties {
         boolean locked=busy(id);
         List<Player> candidates=enabled()&&!locked&&id.equals(leader)&&roster.size()<limit()
                 ? Bukkit.getOnlinePlayers().stream().filter(q->!q.equals(p))
-                    .filter(q->q.hasPermission("bountyguild.use")&&data.roster(q.getUniqueId()).size()==1&&!busy(q.getUniqueId()))
+                    .filter(q->q.hasPermission(MarkAndMantle.USE_PERMISSION)&&data.roster(q.getUniqueId()).size()==1&&!busy(q.getUniqueId()))
                     .sorted(Comparator.comparing(Player::getName)).limit(70).map(q->(Player)q).toList()
                 : List.of();
         List<Component> pages=new ArrayList<>();
@@ -92,6 +94,29 @@ final class Parties {
         GuildDialogs.show(p,"Guild Party",chapters,true,plugin.canReturnToBoard(p)?
                 List.of(GuildDialogs.command("Back to bounty board","/mam bounty board")):List.of());
     }
+    private void change(Player player, UUID leader, Set<UUID> next, Runnable committed) {
+        Set<UUID> previous = Set.copyOf(data.roster(leader));
+        var affected = new HashSet<>(previous);
+        affected.addAll(next);
+        if (!Collections.disjoint(affected, changing)) {
+            fail(player, "The guild is recording a roster change.");
+            return;
+        }
+        changing.addAll(affected);
+        data.submit(staged -> {
+            if (!staged.roster(leader).equals(previous))
+                throw new IOException("The roster changed before the party could be saved");
+            staged.setParty(leader, next);
+        }, () -> {
+            changing.removeAll(affected);
+            committed.run();
+        }, failure -> {
+            changing.removeAll(affected);
+            plugin.getLogger().warning("Party save failed: " + failure.getMessage());
+            fail(player, "The guild could not save the party. Try again.");
+        });
+    }
+
     void command(Player p,String[] args){
         expire();
         UUID id=p.getUniqueId(),leader=data.leaderOf(id);Set<UUID> roster=data.roster(id);
@@ -106,7 +131,7 @@ final class Parties {
                     if(!enabled()){fail(p,"Party invitations are disabled.");return;}
                     if(args.length!=2){fail(p,"Choose an online player.");return;}
                     Player target=MarkAndMantle.onlinePlayer(args[1]);
-                    if(target==null||target.equals(p)||!target.hasPermission("bountyguild.use")){fail(p,"That adventurer is unavailable.");return;}
+                    if(target==null||target.equals(p)||!target.hasPermission(MarkAndMantle.USE_PERMISSION)){fail(p,"That adventurer is unavailable.");return;}
                     UUID other=target.getUniqueId();
                     if(!leader.equals(id)||busy(id)||roster.size()>=limit()||data.roster(other).size()!=1||busy(other)){
                         fail(p,"Only an idle party leader may invite an available solo player.");return;
@@ -129,13 +154,16 @@ final class Parties {
                     if(action.equals("decline")){invites.remove(token);tell(p,"Invitation declined.");return;}
                     UUID host=invite.leader();var members=new HashSet<>(data.roster(host));
                     Player hostPlayer=Bukkit.getPlayer(host);
-                    if(!enabled()||hostPlayer==null||!hostPlayer.hasPermission("bountyguild.use")||!data.leaderOf(host).equals(host)
+                    if(!enabled()||hostPlayer==null||!hostPlayer.hasPermission(MarkAndMantle.USE_PERMISSION)||!data.leaderOf(host).equals(host)
                             ||busy(host)||busy(id)||roster.size()!=1||members.size()>=limit()){
                         invites.remove(token);fail(p,"That party is no longer available.");return;
                     }
-                    members.add(id);data.setParty(host,members);invites.remove(token);
-                    cancelOutgoingInvites(id);
-                    notify(host,p.getName()+" joined the guild party.");
+                    members.add(id);
+                    change(p, host, members, () -> {
+                        invites.remove(token);
+                        cancelOutgoingInvites(id);
+                        notify(host,p.getName()+" joined the guild party.");
+                    });
                 }
                 case "leave","disband","kick"->{
                     if(args.length!=(action.equals("kick")?2:1)){
@@ -152,13 +180,13 @@ final class Parties {
                         UUID member=UUID.fromString(args[1]);
                         if(member.equals(leader)||!remaining.remove(member)){fail(p,"Invalid party member.");return;}
                     }
-                    data.setParty(leader,remaining);
-                    if (remaining.size() < 2) cancelOutgoingInvites(leader);
-                    for(UUID old:roster){Player member=Bukkit.getPlayer(old);if(member!=null)tell(member,"Guild party roster updated.");}
+                    change(p, leader, remaining, () -> {
+                        if (remaining.size() < 2) cancelOutgoingInvites(leader);
+                        for(UUID old:roster){Player member=Bukkit.getPlayer(old);if(member!=null)tell(member,"Guild party roster updated.");}
+                    });
                 }
                 default->fail(p,"Use /mam party to open the Guild Party menu.");
             }
-        }catch(IOException failure){plugin.getLogger().warning("Party save failed: "+failure.getMessage());fail(p,"The guild could not save the party. Try again.");}
-        catch(IllegalArgumentException invalid){fail(p,"Invalid or outdated party action.");}
+        }catch(IllegalArgumentException invalid){fail(p,"Invalid or outdated party action.");}
     }
 }

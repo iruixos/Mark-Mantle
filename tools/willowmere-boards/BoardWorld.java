@@ -140,8 +140,8 @@ final class BoardWorld {
         });
         var server = stub(Server.class, (m,a) -> switch (m) {
             case "isPrimaryThread" -> Thread.currentThread() == mainThread;
-            case "getMinecraftVersion" -> "26.3";
-            case "getBukkitVersion", "getVersion" -> "26.3-fixture";
+            case "getMinecraftVersion" -> "26.4.1";
+            case "getBukkitVersion", "getVersion" -> "26.4.1-fixture";
             case "getWorlds" -> List.of(world);
             case "getPlayer" -> players.stream().filter(p -> p.getUniqueId().equals(a[0])).findFirst().orElse(null);
             case "getOnlinePlayers" -> List.copyOf(players);
@@ -295,6 +295,7 @@ final class BoardWorld {
             Material mat = shape.getMaterial();
             Class<? extends BlockState> type = mat.name().endsWith("COPPER_CHEST") ? Chest.class : mat == Material.LECTERN ? Lectern.class : mat.name().endsWith("_SIGN")
                     ? Sign.class : mat.name().endsWith("_BANNER") ? Banner.class
+                    : mat == Material.BARREL ? org.bukkit.block.Barrel.class
                     : mat == Material.CAMPFIRE ? org.bukkit.block.Campfire.class : BlockState.class;
             Class<? extends Inventory> inventoryType = mat == Material.LECTERN ? LecternInventory.class : Inventory.class;
             return stub(type,(m,a) -> switch (m) {
@@ -322,6 +323,7 @@ final class BoardWorld {
                     default -> unexpected(call);
                 });
                 case "getSnapshotInventory" -> stub(LecternInventory.class,(call,args) -> switch (call) {
+                    case "isEmpty" -> !stored && book == null;
                     case "getItem" -> book;
                     case "setItem" -> { book=(ItemStack)args[1]; yield null; }
                     default -> unexpected(call);
@@ -337,6 +339,8 @@ final class BoardWorld {
                         default -> unexpected(call);
                     });
                 }
+                case "isLocked", "hasLootTable" -> false;
+                case "getSeed" -> 0L;
                 case "getAllowedEditorUniqueId","customName" -> null;
                 case "isOperatorFeaturesAllowed" -> false;
                 case "getPatterns" -> List.copyOf(patterns);

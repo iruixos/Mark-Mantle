@@ -248,15 +248,24 @@ final class GuildProgression implements Listener {
     }
 
     Completion record(UUID id,Hunt hunt,boolean party,boolean returned)throws IOException{
+        var result = new Completion[1];
+        recordLater(id, hunt, party, returned, null, value -> result[0] = value, failure -> {});
+        return result[0];
+    }
+
+    void recordLater(UUID id, Hunt hunt, boolean party, boolean returned, GuildWrites writes,
+                     java.util.function.Consumer<Completion> committed, java.util.function.Consumer<Exception> failed) throws IOException {
         if (!hunt.complete()) throw new IllegalArgumentException("Cannot credit an incomplete hunt");
+        journals.awaitChange(id);
         Rank before = earned(id);
         String entry = "history."+hunt.id();
         if (recorded(id, hunt)) {
             journals.confirm(id);
-            return new Completion(before,before,0);
+            committed.accept(new Completion(before,before,0));
+            return;
         }
         long points = award(hunt,returned);
-        journals.change(id, state -> {
+        journals.changeLater(id, state -> {
             Rank rank = hunt.rank();
             state.set("counts."+rank+".contracts", Math.incrementExact(count(id,rank)));
             state.set("counts."+rank+".targets", Math.addExact(targets(id,rank), hunt.contract().count()));
@@ -286,9 +295,10 @@ final class GuildProgression implements Listener {
             for (GuildTitle title : titles) {
                 if (unlocked(state, summary, title)) state.set("unlocked."+title.id, true);
             }
-        });
-        summaries.remove(id);
-        return new Completion(before,earned(id),points);
+        }, writes, () -> {
+            summaries.remove(id);
+            committed.accept(new Completion(before, earned(id), points));
+        }, failed);
     }
 
     private static final class ContractWins {
@@ -563,12 +573,12 @@ final class GuildProgression implements Listener {
         if (!(event.getView().getTopInventory().getHolder(false) instanceof GuildInventory menu)) return;
         event.setCancelled(true);
         if (event.getClick() != ClickType.LEFT || !(event.getWhoClicked() instanceof Player p)
-                || !menu.owner.equals(p.getUniqueId()) || !p.hasPermission("bountyguild.use")) return;
+                || !menu.owner.equals(p.getUniqueId()) || !p.hasPermission(MarkAndMantle.USE_PERMISSION)) return;
         int slot = event.getRawSlot();
         GuildInventory.Action action = menu.action(slot);
         if (action == null) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!p.isOnline() || !p.hasPermission("bountyguild.use")
+            if (!p.isOnline() || !p.hasPermission(MarkAndMantle.USE_PERMISSION)
                     || p.getOpenInventory().getTopInventory().getHolder(false) != menu
                     || menu.action(slot) != action || !menu.canUse.getAsBoolean()) return;
             try {
@@ -786,7 +796,7 @@ final class GuildProgression implements Listener {
             GuildTitle title;
             try {
                 title = titleById.get(journals.get(id).getString("selected-title"));
-                if (title == null || !p.hasPermission("bountyguild.use") || p.isDead() || p.isSneaking() || p.isInvisible()
+                if (title == null || !p.hasPermission(MarkAndMantle.USE_PERMISSION) || p.isDead() || p.isSneaking() || p.isInvisible()
                         || p.getGameMode()==GameMode.SPECTATOR || !unlocked(id,title)) {
                     removeDisplay(id);
                     continue;

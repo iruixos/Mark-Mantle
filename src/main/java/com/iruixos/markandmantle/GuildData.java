@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.function.Consumer;
 
 final class GuildData {
     enum Rank {
@@ -380,6 +381,12 @@ final class GuildData {
     private final Map<UUID, java.util.Set<UUID>> parties = new LinkedHashMap<>();
     final Map<String, Map<Rank, List<Contract>>> profiles = new HashMap<>();
     private final Path file;
+    private final boolean draft;
+    private GuildWrites writes;
+    private GuildWrites.Pending publishing;
+    interface Mutation { void apply(GuildData staged) throws IOException; }
+    private record Change(Mutation mutation, Runnable committed, Consumer<Exception> failed) {}
+    private final List<Change> waiting = new ArrayList<>();
     private final Map<UUID, EnumMap<Rank, Long>> cooldowns = new HashMap<>();
     private final java.util.Set<Integer> retiredMaps = new java.util.TreeSet<>();
     private final java.util.Set<UUID> forfeitedDeliveries = new java.util.HashSet<>();
@@ -389,6 +396,7 @@ final class GuildData {
     private final Map<String, CompletedRound> completedRounds = new HashMap<>();
     GuildData(Path file, Map<String, Map<Rank, List<Contract>>> catalogues) throws IOException, InvalidConfigurationException {
         this.file = file;
+        this.draft = false;
         DurableFiles.directory(file.toAbsolutePath().getParent());
         YamlConfiguration stored = new YamlConfiguration();
         if (!Files.notExists(file)) {
@@ -404,6 +412,91 @@ final class GuildData {
         } catch (IllegalArgumentException invalid) {
             throw new IllegalArgumentException("Invalid guild registry " + file + " (" + invalid.getMessage() + ")", invalid);
         }
+    }
+
+    private GuildData(GuildData source) {
+        file = source.file;
+        draft = true;
+        profiles.putAll(source.profiles);
+        copyState(source);
+    }
+
+    private void copyState(GuildData source) {
+        halls.clear(); halls.putAll(source.halls);
+        hunts.clear(); hunts.putAll(source.hunts);
+        parties.clear(); parties.putAll(source.parties);
+        partyGear.clear(); partyGear.putAll(source.partyGear);
+        soloGear.clear(); soloGear.putAll(source.soloGear);
+        cooldowns.clear();
+        source.cooldowns.forEach((id, ranks) -> cooldowns.put(id, new EnumMap<>(ranks)));
+        forfeitLockouts.clear(); forfeitLockouts.putAll(source.forfeitLockouts);
+        forfeitedDeliveries.clear(); forfeitedDeliveries.addAll(source.forfeitedDeliveries);
+        retiredMaps.clear(); retiredMaps.addAll(source.retiredMaps);
+        completedRounds.clear(); completedRounds.putAll(source.completedRounds);
+    }
+
+    void backgroundWrites(GuildWrites writer) { writes = writer; }
+
+    void submit(Mutation mutation, Runnable committed, Consumer<Exception> failed) {
+        if (writes != null) {
+            waiting.add(new Change(mutation, committed, failed));
+            return;
+        }
+        try {
+            mutation.apply(this);
+        } catch (IOException | RuntimeException error) {
+            failed.accept(error);
+            return;
+        }
+        committed.run();
+    }
+
+    void pumpWrites() {
+        if (publishing != null || waiting.isEmpty()) return;
+        var batch = waiting.subList(0, Math.min(16, waiting.size()));
+        var changes = List.copyOf(batch);
+        batch.clear();
+        var accepted = new ArrayList<Change>();
+        GuildData staged = this;
+        for (Change change : changes) {
+            GuildData trial = new GuildData(staged);
+            try {
+                change.mutation().apply(trial);
+                staged = trial;
+                accepted.add(change);
+            } catch (IOException | RuntimeException error) {
+                writes.notifySafely(() -> change.failed().accept(error));
+            }
+        }
+        if (accepted.isEmpty()) return;
+        GuildData snapshot = staged;
+        // ItemStack serializers belong to Paper. Encode only those sections on the main
+        // thread. The worker owns the private snapshot and writes the ordinary YAML file.
+        final String gear;
+        try {
+            gear = snapshot.gearYaml().saveToString();
+        } catch (RuntimeException failure) {
+            accepted.forEach(change -> writes.notifySafely(() -> change.failed().accept(failure)));
+            return;
+        }
+        publishing = writes.submit(() -> snapshot.writeState(gear), () -> {
+            publishing = null;
+            copyState(snapshot);
+            accepted.forEach(change -> writes.notifySafely(change.committed()));
+        }, failure -> {
+            publishing = null;
+            accepted.forEach(change -> writes.notifySafely(() -> change.failed().accept(failure)));
+        });
+    }
+
+    // A less frequent synchronous writer must see all earlier mutations before
+    // taking its rollback snapshot. Queries continue to see the last committed state.
+    void flushWrites() throws IOException {
+        while (publishing != null || !waiting.isEmpty()) {
+            pumpWrites();
+            if (publishing != null) publishing.publish();
+        }
+        if (writes != null) DurableFiles.checkWritable();
     }
 
     private void readState(YamlConfiguration stored) {
@@ -608,6 +701,7 @@ final class GuildData {
 
     void completeSolo(UUID owner, Hunt completed, List<org.bukkit.inventory.ItemStack> loot,
                       BountyRotation.Round round) throws IOException {
+        flushWrites();
         Hunt active = hunts.get(owner);
         if (active == null || active.complete() || !completed.complete() || !completed.id().equals(active.id())
                 || roster(owner).size() != 1) throw new IllegalStateException("Invalid solo completion");
@@ -637,12 +731,14 @@ final class GuildData {
     boolean committedForfeit(UUID delivery) { return forfeitedDeliveries.contains(delivery); }
 
     void acknowledgeForfeit(UUID delivery) throws IOException {
+        flushWrites();
         if (!forfeitedDeliveries.remove(delivery)) return;
         try { save(); }
         catch (IOException | RuntimeException failure) { forfeitedDeliveries.add(delivery); throw failure; }
     }
 
     void forfeitHunt(UUID player, Hunt hunt, long until, UUID delivery) throws IOException {
+        flushWrites();
         if (hunts.get(player) != hunt || hunt.complete()) throw new IllegalStateException("Forfeit requires the active hunt");
         forfeitedDeliveries.add(delivery);
         boolean addedMap = retiredMaps.add(hunt.mapId());
@@ -659,6 +755,7 @@ final class GuildData {
     }
 
     boolean resetCooldown(UUID player, Rank rank) throws IOException {
+        flushWrites();
         EnumMap<Rank, Long> existing = cooldowns.get(player);
         if ((existing == null || rank != null && !existing.containsKey(rank)) && !(rank == null && forfeitLockouts.containsKey(player))) {
             return false;
@@ -697,6 +794,7 @@ final class GuildData {
     }
 
     void setParty(UUID leader,java.util.Set<UUID> roster) throws IOException {
+        flushWrites();
         var old=parties.get(leader);
         var affected=new java.util.HashSet<>(roster);
         affected.addAll(old==null?java.util.Set.of(leader):old);
@@ -718,6 +816,7 @@ final class GuildData {
     }
 
     void acceptHunt(UUID player, Hunt hunt, long cooldownUntil, BountyRotation.Round round) throws IOException {
+        flushWrites();
         if(!leaderOf(player).equals(player))throw new IllegalArgumentException("Only the party leader may accept");
         if (lockedMember(player, hunt.contract().id(), round) != null)
             throw new IllegalArgumentException("This contract is locked for your roster until the ledger refreshes.");
@@ -748,6 +847,7 @@ final class GuildData {
 
     void completeParty(UUID owner,Hunt completed,java.util.Set<UUID> contributors,
                        Map<UUID,List<org.bukkit.inventory.ItemStack>> equipment, BountyRotation.Round round) throws IOException {
+        flushWrites();
         var roster=roster(owner);
         Hunt current=hunts.get(owner);
         if(current==null||current.complete()||!completed.complete()||!current.id().equals(completed.id()))
@@ -772,7 +872,15 @@ final class GuildData {
         }
     }
 
+    boolean replaceHunt(UUID owner, Hunt expected, Hunt replacement) throws IOException {
+        flushWrites();
+        if (hunts.get(owner) != expected) return false;
+        setHunt(owner, replacement);
+        return true;
+    }
+
     void setHunt(UUID player, Hunt replacement) throws IOException {
+        flushWrites();
         Hunt previous = replacement == null ? hunts.remove(player) : hunts.put(player, replacement);
         var gear=replacement==null?partyGear.remove(player):null;
         var solo=replacement==null?soloGear.remove(player):null;
@@ -791,6 +899,7 @@ final class GuildData {
     }
 
     void addHall(Hall hall) throws IOException {
+        flushWrites();
         halls.put(hall.id, hall);
         try {
             save();
@@ -801,6 +910,7 @@ final class GuildData {
     }
 
     void updateHall(Hall hall) throws IOException {
+        flushWrites();
         Hall previous = halls.replace(hall.id(), hall);
         try {
             save();
@@ -811,6 +921,7 @@ final class GuildData {
     }
 
     Map<UUID, Hunt> unregisterHall(Hall hall) throws IOException {
+        flushWrites();
         Map<UUID, Hunt> affected = new HashMap<>();
         hunts.forEach((player, hunt) -> {
             if (hunt.hall.equals(hall.id)) {
@@ -839,11 +950,22 @@ final class GuildData {
     }
 
     void save() throws IOException {
+        if (draft) return;
+        flushWrites();
+        writeState(gearYaml().saveToString());
+    }
+
+    private YamlConfiguration gearYaml() {
         YamlConfiguration stored = new YamlConfiguration();
         var savedGear=stored.createSection("party-gear");
         partyGear.forEach((member,item)->savedGear.set(member.toString(),item));
         var solo = stored.createSection("solo-gear");
         soloGear.forEach((member,items)->solo.set(member.toString(),items));
+        return stored;
+    }
+
+    private void writeState(String gear) throws IOException {
+        YamlConfiguration stored = new YamlConfiguration();
         var savedParties=stored.createSection("parties");
         parties.forEach((leader,roster)->savedParties.set(leader.toString(),roster.stream().map(UUID::toString).sorted().toList()));
         ConfigurationSection savedHalls = stored.createSection("halls");
@@ -918,7 +1040,12 @@ final class GuildData {
                 savedCooldowns.set(player + "." + rank, until);
             }
         }));
-        saveYaml(stored, file);
+        DurableFiles.publish(file, temp -> {
+            try (var out = Files.newBufferedWriter(temp)) {
+                out.write(gear);
+                out.write(stored.saveToString());
+            }
+        });
         completedRounds.values().removeIf(saved -> saved.round().expired(now));
         forfeitLockouts.values().removeIf(until -> until <= now);
         cooldowns.values().removeIf(entries -> {

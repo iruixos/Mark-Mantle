@@ -47,7 +47,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 final class HallProtection implements Listener {
-    static final String BYPASS = "bountyguild.hall.bypass";
+    static final String BYPASS = "markandmantle.hall.bypass";
     static final String USAGE = "/mam guildhall maintenance <on|off|status>";
     final HallRegions regions = new HallRegions();
     private final HallRegions suspended = new HallRegions();

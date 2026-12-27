@@ -171,3 +171,9 @@ profiles:
   savannah: {}
   coast: {}
   mangrove-swamp: {}
+
+# Set the editor root URL for /mam editor. Empty keeps browser sessions off.
+# Live editing also requires the relay and MAM_EDITOR_KEY in the server environment.
+trader-editor:
+  url: ""
+  live: false

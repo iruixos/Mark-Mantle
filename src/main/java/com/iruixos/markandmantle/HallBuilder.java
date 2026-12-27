@@ -101,21 +101,28 @@ final class HallBuilder {
     private record Surface(int across, int in, int y) {}
 
     static Plan plan(Site site, int limit) {
+        try { return plan(site, limit, HallWork.INLINE, () -> {}); }
+        catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
+    }
+
+    static Plan plan(Site site, int limit, HallWork work, HallWork.Action guard) throws java.io.IOException {
         World world = site.world();
         HallLayout layout = site.layout();
         List<Surface> surfaces = new ArrayList<>();
         Map<Integer, Integer> counts = new HashMap<>();
+        List<Point> columns = new ArrayList<>();
         for (int u = -layout.halfWidth; u <= layout.halfWidth; u++) {
             for (int v = 0; v <= layout.back; v++) {
-                if (layout == HallLayout.FROSTLINE && !layout.foundation(u, v) && !layout.landing(u, v)) {
-                    continue;
-                }
-                Point horizontal = site.point(u, 0, v);
-                int y = surface(world, horizontal.x(), horizontal.z());
-                surfaces.add(new Surface(u, v, y));
-                counts.merge(y, 1, Integer::sum);
+                if (layout != HallLayout.FROSTLINE || layout.foundation(u, v) || layout.landing(u, v))
+                    columns.add(new Point(u, 0, v));
             }
         }
+        work.each(columns, guard, column -> {
+            Point horizontal = site.point(column.x(), 0, column.z());
+            int y = surface(world, horizontal.x(), horizontal.z());
+            surfaces.add(new Surface(column.x(), column.z(), y));
+            counts.merge(y, 1, Integer::sum);
+        });
         List<Integer> heights = surfaces.stream().map(Surface::y).sorted().toList();
         int median = heights.get(heights.size() / 2);
         int common = counts.keySet().stream().min(Comparator
@@ -123,17 +130,16 @@ final class HallBuilder {
                 .thenComparingInt(y -> Math.abs(y - median))
                 .thenComparingInt(Integer::intValue)).orElseThrow();
         int floor = site.floorOverride() == null ? common + 1 : site.floorOverride();
-        if (floor + Math.min(-1, layout.bottom) < world.getMinHeight() || floor + layout.top >= world.getMaxHeight()) {
-            throw new IllegalArgumentException("The hall would exceed the world's building height.");
-        }
-
-        Hall hall = new Hall(site.id(), site.name(), site.profile(), world.getUID(), site.x(), floor, site.z(),
-                site.facing(), layout);
+        Hall hall = work.main(() -> {
+            if (floor + Math.min(-1, layout.bottom) < world.getMinHeight() || floor + layout.top >= world.getMaxHeight())
+                throw new IllegalArgumentException("The hall would exceed the world's building height.");
+            return new Hall(site.id(), site.name(), site.profile(), world.getUID(), site.x(), floor,
+                    site.z(), site.facing(), layout);
+        });
         PlanBuilder builder = new PlanBuilder(hall);
-        int cut = 0;
-        int fill = 0;
+        int[] cut = {0}, fill = {0};
         List<GradeMarker> grading = new ArrayList<>();
-        for (Surface surface : surfaces) {
+        work.each(surfaces, guard, surface -> {
             int u = surface.across();
             int v = surface.in();
             int y = surface.y();
@@ -148,8 +154,8 @@ final class HallBuilder {
             if (landing && Math.abs(difference) > 1) {
                 throw new IllegalArgumentException("The front steps would miss the ground near " + coordinates(at) + ".");
             }
-            cut = Math.max(cut, Math.max(0, -difference));
-            fill = Math.max(fill, foundation || landing ? Math.max(0, difference) : 0);
+            cut[0] = Math.max(cut[0], Math.max(0, -difference));
+            fill[0] = Math.max(fill[0], foundation || landing ? Math.max(0, difference) : 0);
             if ((u & 1) == 0 && (v & 1) == 0 && (difference < 0 || difference > 0 && (foundation || landing))) {
                 grading.add(new GradeMarker(site.point(u, Math.max(y, ground) + 1, v), difference > 0));
             }
@@ -167,21 +173,24 @@ final class HallBuilder {
                     builder.put(u, base - floor, v, stone);
                 }
             }
-        }
-        buildLayout(builder, hall);
-        layout.style.fixtures.forEach(builder::fixture);
-        // Only a new construction plan owns these edits. Its terrain journal records each one.
-        lightNewRoof(builder, layout);
+        });
+        work.step(() -> {
+            buildLayout(builder, hall);
+            layout.style.fixtures.forEach(builder::fixture);
+            // Only a new construction plan owns these edits. Its terrain journal records each one.
+            lightNewRoof(builder, layout);
+        });
         Map<Point, BlockData> edits = new LinkedHashMap<>();
         Map<Point, String> before = new LinkedHashMap<>();
-        for (var entry : builder.blocks.entrySet()) {
+        work.each(builder.blocks.entrySet(), guard, entry -> {
             Point point = entry.getKey();
             Block block = block(world, point);
             BlockData desired = entry.getValue();
-            if (block.getBlockData() instanceof org.bukkit.block.data.type.Leaves leaves && leaves.isPersistent()) {
+            BlockData actual = block.getBlockData();
+            if (actual instanceof org.bukkit.block.data.type.Leaves leaves && leaves.isPersistent()) {
                 throw new IllegalArgumentException("Landscaped leaves occupy " + coordinates(point) + ".");
             }
-            if (block.isLiquid() || block.getBlockData() instanceof org.bukkit.block.data.Waterlogged w
+            if (block.isLiquid() || actual instanceof org.bukkit.block.data.Waterlogged w
                     && w.isWaterlogged()) {
                 throw new IllegalArgumentException("Water or lava occupies " + coordinates(point) + ".");
             }
@@ -189,11 +198,11 @@ final class HallBuilder {
                     && !(layout == HallLayout.FROSTLINE && FROST_EXCAVATION.contains(block.getType()))) {
                 throw new IllegalArgumentException("The plan would replace " + block.getType() + " at " + coordinates(point) + ".");
             }
-            if (!block.getBlockData().equals(desired) && !(block.getType().isAir() && desired.getMaterial().isAir())) {
+            if (!actual.equals(desired) && !(block.getType().isAir() && desired.getMaterial().isAir())) {
                 edits.put(point, desired);
-                before.put(point, block.getBlockData().getAsString());
+                before.put(point, actual.getAsString());
             }
-        }
+        });
         List<Point> edges = new ArrayList<>();
         for (int u = -layout.halfWidth; u <= layout.halfWidth; u++) {
             edges.add(site.point(u, floor + 1, 0));
@@ -203,7 +212,7 @@ final class HallBuilder {
             edges.add(site.point(-layout.halfWidth, floor + 1, v));
             edges.add(site.point(layout.halfWidth, floor + 1, v));
         }
-        return new Plan(hall, edits, before, cut, fill, List.copyOf(edges), List.copyOf(grading));
+        return new Plan(hall, edits, before, cut[0], fill[0], List.copyOf(edges), List.copyOf(grading));
     }
 
     static Map<Point, BlockData> blueprint(Hall hall) {
@@ -316,10 +325,10 @@ final class HallBuilder {
         return labels;
     }
 
-    static void place(World world, Plan plan) {
+    static void place(World world, Plan plan, HallWork work, HallWork.Action guard) throws java.io.IOException {
         HallStyle style = plan.hall().layout().style;
-        var standards = style.standards(plan.hall());
-        for (var edit : plan.edits().entrySet()) {
+        var standards = work.main(() -> style.standards(plan.hall()));
+        work.each(plan.edits().entrySet(), guard, edit -> {
             Block block = block(world, edit.getKey());
             if (!block.getBlockData().getAsString().equals(plan.before().get(edit.getKey()))) {
                 throw new IllegalStateException("Terrain changed at " + edit.getKey());
@@ -329,11 +338,35 @@ final class HallBuilder {
             if (!block.getBlockData().equals(edit.getValue())) {
                 throw new IllegalStateException("Could not place hall block at " + edit.getKey());
             }
-        }
-        for (Rank rank : Rank.values()) {
+        });
+        work.each(List.of(Rank.values()), guard, rank -> {
+            Point point = plan.hall().lectern(rank);
+            requireUnchangedTile(world, plan, point);
             stockBoard(world, plan.hall(), rank);
-        }
-        signLabels(plan.hall()).forEach((point, lines) -> sign(world, point, lines.toArray(String[]::new)));
+        });
+        var labels = signLabels(plan.hall());
+        work.each(labels.entrySet(), guard, entry -> {
+            requireUnchangedTile(world, plan, entry.getKey());
+            sign(world, entry.getKey(), entry.getValue().toArray(String[]::new));
+        });
+    }
+
+    private static void requireUnchangedTile(World world, Plan plan, Point point) {
+        var desired = plan.edits().get(point);
+        var state = block(world, point).getState();
+        if (desired == null || !desired.equals(state.getBlockData())
+                || state instanceof Lectern board && !board.getSnapshotInventory().isEmpty()
+                || !java.util.Objects.equals(HallMetadata.fingerprint(desired.createBlockState()), HallMetadata.fingerprint(state)))
+            throw new IllegalStateException("Hall fixture was changed during construction at " + point);
+    }
+
+    /** Resolve Paper’s lazy entity, block-state and text serializers during startup, before players join. */
+    static void warmRuntime(World world) {
+        world.createEntity(new org.bukkit.Location(world, 0, world.getMinHeight() + 1, 0),
+                org.bukkit.entity.Villager.class);
+        HallMetadata.fingerprint(Material.SPRUCE_WALL_SIGN.createBlockData().createBlockState());
+        HallMetadata.fingerprint(Material.LECTERN.createBlockData().createBlockState());
+        vegetation(Material.GRASS_BLOCK);
     }
 
     static ItemStack boardBook(Hall hall, Rank rank) {

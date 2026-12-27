@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.iruixos</groupId>
     <artifactId>markandmantle</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.4-dev.3</version>
     <name>Mark &amp; Mantle</name>
     <description>Guild halls and ranked mob bounties for Minecraft Paper.</description>
     <licenses>
@@ -16,9 +16,9 @@
     </licenses>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.build.outputTimestamp>2026-12-05T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-24T00:00:00Z</project.build.outputTimestamp>
         <maven.compiler.release>25</maven.compiler.release>
-        <paper.version>26.3.build.270-stable</paper.version>
+        <paper.version>26.4.1.build.88-beta</paper.version>
     </properties>
     <repositories>
         <repository>

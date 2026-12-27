@@ -82,6 +82,8 @@ public final class WillowmereCheck {
 
     static MarkAndMantle start(GuildData data) throws Exception {
         var plugin=new MarkAndMantle();
+        try { field("hallWork").set(plugin, HallWork.INLINE); }
+        catch (NoSuchFieldException legacy) { /* RC16 executes its hall work directly. */ }
         field("data").set(plugin,data);
         plugin.getConfig().set("bounties.structures.barrel-loot.enabled", false);
         field("bountyStructures").set(plugin,new BountyStructures(plugin,data));

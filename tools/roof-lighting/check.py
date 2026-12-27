@@ -1,4 +1,4 @@
-"""Check native Java Edition 26.3 roof lighting and upgrade six edited pre-RC17 hall records."""
+"""Check native Java Edition 26.4.1 roof lighting and upgrade six edited pre-RC17 hall records."""
 import argparse
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--legacy", "--rc3", type=Path, required=True, help="packaged RC3 or RC16 plugin")
 parser.add_argument("--game-classpath", type=Path, required=True,
-                    help="text file containing the Minecraft 26.3 game JAR and its runtime classpath")
+                    help="text file containing the Minecraft 26.4.1 game JAR and its runtime classpath")
 args = parser.parse_args()
 old = args.legacy.resolve(strict=True)
 version = ElementTree.parse(ROOT / "pom.xml").getroot().findtext("{*}version")

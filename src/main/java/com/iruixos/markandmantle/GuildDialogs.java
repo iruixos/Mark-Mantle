@@ -44,7 +44,7 @@ final class GuildDialogs {
         return ActionButton.builder(Component.text(label)).width(BUTTON_WIDTH)
                 .action(DialogAction.customClick((response,audience)->{
                     if(audience instanceof Player p && p.getUniqueId().equals(owner.getUniqueId())
-                            && p.isOnline()&&p.hasPermission("bountyguild.use"))run.run();
+                            && p.isOnline()&&p.hasPermission(MarkAndMantle.USE_PERMISSION))run.run();
                 },ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(2)).build())).build();
     }
     static Screen render(Component chapter){

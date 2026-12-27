@@ -141,7 +141,7 @@ final class GearRecycler implements Listener {
     }
 
     private boolean access(Player p, Spot spot) {
-        if (!plugin.editableHall(spot.hall()) || !p.hasPermission("bountyguild.use") || p.getGameMode() == GameMode.SPECTATOR
+        if (!plugin.editableHall(spot.hall()) || !p.hasPermission(MarkAndMantle.USE_PERMISSION) || p.getGameMode() == GameMode.SPECTATOR
                 || !p.getWorld().getUID().equals(spot.hall().world()) || !spot.loaded(p.getWorld())) return false;
         Block chest = spot.chest(p.getWorld()), button = spot.button(p.getWorld());
         if (!stations.serving(spot) || !spot.equals(stations.at(chest)) || p.getLocation().distanceSquared(chest.getLocation().add(.5,.5,.5)) > 49 || !spot.owns(chest)

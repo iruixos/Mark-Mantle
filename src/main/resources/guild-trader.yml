@@ -1,11 +1,15 @@
-# Every guild hall offers these wares in the order listed. Edit this file and restart Paper to apply changes.
-# Each purchase gives one bundle. Use a unique ID for each offer.
-# item accepts MATERIAL, an optional quantity (up to one stack), and optional enchantment=level entries.
-# Prices range from 1 to 21,312 emeralds per bundle. Use a whole number for loose emeralds or a mapping
-# with blocks, emeralds, or both. The menu shows the denominations you choose.
-# For example, 27, {blocks: 3}, and {blocks: 2, emeralds: 9} cost the same.
-# Players can pay with either form in their inventory, hotbar, or offhand. One block buys nine emeralds' worth.
-# The trader gives loose emeralds as change when breaking a block. Set wares: {} for an empty shop.
+# Edit this file and run /mam trader reload. The order of the wares is shared by every guild hall.
+# Each offer has a unique ID and gives one bundle of up to a stack.
+# item accepts MATERIAL, an optional quantity and optional enchantment=level entries.
+# A number is a price in emeralds. For mixed prices, every part is required.
+# Example: {blocks: 2, emeralds: 1, diamond-blocks: 1, diamonds: 3} costs 19 emeralds AND 12 diamonds.
+# One block is worth nine loose units of its own currency. The trader makes change in that currency.
+# The two payments together must fit in 37 stacks of blocks. Set wares: {} for no items.
+# Each rate uses 1–64 of each unit. Block exchanges multiply both sides by nine.
+currency-exchange:
+  enabled: true
+  diamond-to-emerald: {diamonds: 1, emeralds: 3}
+  emerald-to-diamond: {emeralds: 4, diamonds: 1}
 wares:
   sea-pickles:
     item: SEA_PICKLE 4
@@ -74,7 +78,7 @@ wares:
     item: TURTLE_SCUTE 1
     price: {blocks: 2}
   eye-of-ender:
-    item:  ENDER_EYE 1
+    item: ENDER_EYE 1
     price: {blocks: 2}
   nautilus-shell:
     item: NAUTILUS_SHELL 1

@@ -121,6 +121,8 @@ final class RecyclingStations {
     private final Path file;
     private final Map<String,Anchor> anchors = new TreeMap<>();
     private final Map<Location,Spot> indexed = new HashMap<>();
+    private boolean publishingAnchor;
+    private final Set<Hall> deferred = new java.util.LinkedHashSet<>();
     private final Set<String> reported = new HashSet<>();
     private final Map<Spot,Object> closingLids = new HashMap<>();
 
@@ -153,6 +155,12 @@ final class RecyclingStations {
     private void saveAnchor(String key, Anchor next) throws IOException {
         var updated = new TreeMap<>(anchors);
         if (next == null) updated.remove(key); else updated.put(key,next);
+        writeAnchors(updated);
+        anchors.clear();
+        anchors.putAll(updated);
+    }
+
+    private void writeAnchors(Map<String, Anchor> updated) throws IOException {
         var yaml = new YamlConfiguration();
         updated.forEach((id, a) -> {
             if (a.floor != null) yaml.set(id+".floor",a.floor);
@@ -160,9 +168,53 @@ final class RecyclingStations {
             if (a.frontWall != null) yaml.set(id+".front-wall",a.frontWall);
         });
         GuildData.saveYaml(yaml,file);
-        anchors.clear();
-        anchors.putAll(updated);
     }
+
+    private void saveAnchor(String key, Anchor next, HallWork work) throws IOException {
+        var updated = work.main(() -> {
+            if (next != null && anchors.containsKey(key)) return null;
+            var snapshot = new TreeMap<>(anchors);
+            if (next == null) snapshot.remove(key); else snapshot.put(key, next);
+            publishingAnchor = true;
+            return snapshot;
+        });
+        if (updated == null) return;
+        try {
+            writeAnchors(updated);
+            work.step(() -> {
+                anchors.clear();
+                anchors.putAll(updated);
+            });
+        } finally {
+            work.step(() -> {
+                publishingAnchor = false;
+                if (!deferred.isEmpty()) {
+                    var resume = List.copyOf(deferred);
+                    deferred.clear();
+                    org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> resume.forEach(this::ensure));
+                }
+            });
+        }
+    }
+
+    void ensureNew(World world, Hall hall, HallWork work) throws IOException {
+        String key = key(hall);
+        Anchor chosen = work.main(() -> {
+            if (anchors.containsKey(key) || !plugin.editableHall(hall)) return null;
+            for (int i = 0; i < 3; i++) {
+                Spot spot = Spot.at(hall, i);
+                if (!spot.loaded(world)) {
+                    if (hall.layout() == HallLayout.TIDEGLASS) return null;
+                } else if (usable(world, spot, false, List.of())) {
+                    return EMPTY.withDestination(hall, i);
+                }
+            }
+            return null;
+        });
+        if (chosen != null) saveAnchor(key, chosen, work);
+        work.step(() -> ensure(hall));
+    }
+
     private static List<Spot> recorded(Hall hall, Anchor a) {
         if (a == null) return List.of();
         List<Spot> result = a.previous(hall);
@@ -227,6 +279,7 @@ final class RecyclingStations {
     }
 
     void ensure(Hall hall) {
+        if (publishingAnchor) { deferred.add(hall); return; }
         World world = Bukkit.getWorld(hall.world());
         if (world == null || !plugin.editableHall(hall)) return;
         String key = key(hall);
@@ -388,20 +441,27 @@ final class RecyclingStations {
     }
 
     void remove(World world, Hall hall, java.util.function.Consumer<BoundingBox> check) throws IOException {
+        remove(world, hall, check, HallWork.INLINE);
+    }
+
+    void remove(World world, Hall hall, java.util.function.Consumer<BoundingBox> check, HallWork work) throws IOException {
         String key = key(hall);
-        var spots = recorded(hall,anchors.get(key));
+        var spots = work.main(() -> recorded(hall, anchors.get(key)));
         if (spots.isEmpty()) return;
-        if (ledger.active(hall.blockRecordIdentity()) != null) throw new IOException("Collect the remaining recycling payout first.");
-        var area = spots.getFirst().box();
-        for (Spot s : spots) {
-            area.union(s.box());
-            if (s.owns(s.chest(world)) && !s.idlePhysicalChest(s.chest(world)))
-                throw new IOException("Empty the physical recycling chest and close it first.");
-        }
-        check.accept(area);
-        for (Spot s : spots) clear(world,s);
-        world.save(true);
-        saveAnchor(key,null);
-        for (Spot s : spots) unindex(world,s);
+        work.step(() -> {
+            if (ledger.active(hall.blockRecordIdentity()) != null) throw new IOException("Collect the remaining recycling payout first.");
+            var area = spots.getFirst().box();
+            for (Spot s : spots) {
+                area.union(s.box());
+                if (s.owns(s.chest(world)) && !s.idlePhysicalChest(s.chest(world)))
+                    throw new IOException("Empty the physical recycling chest and close it first.");
+            }
+            check.accept(area);
+            for (Spot s : spots) clear(world,s);
+        });
+        if (work == HallWork.INLINE) world.save(true);
+        else HallWorldSave.flush(world, work);
+        saveAnchor(key, null, work);
+        work.step(() -> { for (Spot s : spots) unindex(world,s); });
     }
 }

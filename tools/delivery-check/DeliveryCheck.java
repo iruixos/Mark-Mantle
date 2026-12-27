@@ -256,6 +256,50 @@ public final class DeliveryCheck {
         }
     }
 
+    private static void backgroundRegistry(Path root) throws Exception {
+        var file = root.resolve("registry.yml");
+        var data = new GuildData(file, Map.of());
+        UUID leader = UUID.randomUUID(), ally = UUID.randomUUID(), other = UUID.randomUUID();
+        var roster = Set.of(leader, ally);
+        data.save();
+        var outcomes = new java.util.ArrayList<String>();
+        try (var writes = new GuildWrites(java.util.logging.Logger.getAnonymousLogger())) {
+            data.backgroundWrites(writes);
+            data.submit(draft -> draft.setParty(leader, roster), () -> outcomes.add("roster"),
+                    failure -> { throw new AssertionError(failure); });
+            data.submit(draft -> {
+                draft.setParty(leader, Set.of());
+                throw new IOException("injected mutation failure");
+            }, () -> { throw new AssertionError("invalid mutation published"); }, e -> outcomes.add("rejected"));
+            data.submit(draft -> {
+                require(draft.roster(leader).equals(roster), "failed mutation leaked into next draft");
+                draft.setParty(leader, Set.of(leader, ally, other));
+            }, () -> outcomes.add("joined"), e -> { throw new AssertionError(e); });
+            data.pumpWrites();
+            require(data.roster(leader).size() == 1 && outcomes.equals(List.of("rejected")),
+                    "foreground saw speculative roster");
+            data.flushWrites();
+            require(outcomes.equals(List.of("rejected", "roster", "joined")), "missing completion callback");
+            require(new GuildData(file, Map.of()).roster(ally).size() == 3, "committed roster lost on restart");
+
+            Files.move(root, root.resolveSibling("registry-offline"));
+            try {
+                data.submit(draft -> draft.setParty(leader, Set.of()), () -> { throw new AssertionError("write succeeded"); },
+                        e -> outcomes.add("disk failure"));
+                data.flushWrites();
+                require(data.roster(ally).size() == 3 && outcomes.getLast().equals("disk failure"),
+                        "failed disk write leaked speculative state");
+            } finally { Files.move(root.resolveSibling("registry-offline"), root); }
+            data.submit(draft -> draft.setParty(leader, Set.of()), () -> outcomes.add("retried"),
+                    e -> { throw new AssertionError(e); });
+            // A legacy synchronous publisher must preserve changes submitted before it.
+            data.setParty(other, Set.of(other, leader));
+            var reopened = new GuildData(file, Map.of());
+            require(outcomes.getLast().equals("retried") && reopened.roster(ally).size() == 1 &&
+                    reopened.roster(other).equals(Set.of(other, leader)), "synchronous save lost queued mutation");
+        }
+    }
+
     private static void rollback(Path file) throws Exception {
         var profiles = Map.<String,Map<GuildData.Rank,List<GuildData.Contract>>>of("frontier",Map.of());
         var data = new GuildData(file,profiles);
@@ -462,6 +506,7 @@ public final class DeliveryCheck {
         completion(dir);
         registryValidation(dir);
         rollback(dir.resolve("rollback.yml"));
+        backgroundRegistry(Files.createDirectory(dir.resolve("async-registry")));
         boundaries(dir);
         paperwork(Files.createDirectory(dir.resolve("paperwork")));
         var profiles = Map.<String,Map<GuildData.Rank,List<GuildData.Contract>>>of("frontier",Map.of());

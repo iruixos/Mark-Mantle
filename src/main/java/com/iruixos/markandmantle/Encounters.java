@@ -79,6 +79,7 @@ final class Encounters implements Listener {
     private final Map<UUID, BossBar> bars = new HashMap<>();
     private final Map<UUID, Long> completionUntil = new HashMap<>();
     private final Map<UUID, Runnable> pendingDeaths = new HashMap<>();
+    private final Map<UUID, Integer> settlingHunts = new HashMap<>();
     private final Map<UUID, Long> nextStrikes = new HashMap<>();
     private final Map<UUID, Integer> nextAbilityMember = new HashMap<>();
     private final Map<UUID, List<UUID>> helpers = new HashMap<>();
@@ -107,7 +108,7 @@ final class Encounters implements Listener {
         // Exactly one driver per shared hunt, selected from online members in its world.
         for (UUID owner : List.copyOf(data.hunts.keySet())) {
             Hunt hunt = data.hunts.get(owner);
-            if (hunt == null || hunt.complete()) continue;
+            if (hunt == null || hunt.complete() || settling(hunt)) continue;
             try {
                 driveHunt(owner, hunt);
             } catch (RuntimeException failure) {
@@ -122,7 +123,7 @@ final class Encounters implements Listener {
         if (online.isEmpty()) return;
         var locations = hunt.entities().stream().map(Encounters::resolve).filter(java.util.Objects::nonNull)
                 .map(Entity::getLocation).toList();
-        Player player = online.stream().filter(p -> hall != null && !p.isDead() && p.hasPermission("bountyguild.use")
+        Player player = online.stream().filter(p -> hall != null && !p.isDead() && p.hasPermission(MarkAndMantle.USE_PERMISSION)
                 && p.getWorld().getUID().equals(hall.world()))
                 .min(java.util.Comparator.comparingDouble(p -> driverDistance(p,hunt,locations))).orElse(null);
         if (player == null) { online.forEach(this::hideBar); return; }
@@ -309,7 +310,7 @@ final class Encounters implements Listener {
             if (spawned.isEmpty()) return hunt;
             // Spawning dispatches synchronous events. Recheck the hunt and every staged member before publishing IDs.
             if (data.hunts.get(owner) != hunt || spawned.stream().anyMatch(m -> !m.isValid() || !m.getWorld().equals(world))
-                    || !save(owner, updated)) return hunt;
+                    || !save(owner, hunt, updated)) return hunt;
             committed = true;
             displaced.forEach(Entity::remove);
             if (hunt.defeatedCount() == 0 && hunt.entities().isEmpty())
@@ -367,7 +368,7 @@ final class Encounters implements Listener {
             bar.progress((float) Math.clamp(mob.getHealth() / max, 0, 1));
         }
         if (hunt.rank() == Rank.A && hunt.contract().combat().abilities().isEmpty() && !hunt.reinforcements() && mob.getHealth() <= max / 2) {
-            if (save(data.leaderOf(player.getUniqueId()), hunt.calledReinforcements())) {
+            if (save(data.leaderOf(player.getUniqueId()), hunt, hunt.calledReinforcements())) {
                 callReinforcements(player, hunt, mob);
             }
         }
@@ -463,7 +464,7 @@ final class Encounters implements Listener {
         boolean committed = false;
         try {
             if (mob.isValid() && mob.getWorld().equals(world) && data.hunts.get(owner) == hunt)
-                committed = save(owner,updated.withTarget(point,mob.getUniqueId()));
+                committed = save(owner, hunt, updated.withTarget(point,mob.getUniqueId()));
         } finally {
             if (!committed) mob.remove();
         }
@@ -634,7 +635,7 @@ final class Encounters implements Listener {
 
     private static boolean eligible(Player player, World world) {
         return player != null && player.isOnline() && !player.isDead() && world.equals(player.getWorld())
-                && player.hasPermission("bountyguild.use");
+                && player.hasPermission(MarkAndMantle.USE_PERMISSION);
     }
 
     private static boolean hasAttack(CombatLoadout combat, Rank rank) {
@@ -710,7 +711,8 @@ final class Encounters implements Listener {
                 case REINFORCEMENTS -> {
                     UUID owner=data.leaderOf(player.getUniqueId());
                     Hunt latest=data.hunts.get(owner);
-                    if(latest!=null&&!latest.reinforcements()&&save(owner,latest.calledReinforcements()))callReinforcements(player,latest,mob);
+                    if (latest != null && !latest.reinforcements() && save(owner, latest, latest.calledReinforcements()))
+                        callReinforcements(player, latest, mob);
                 }
             }
         },30);
@@ -792,85 +794,113 @@ final class Encounters implements Listener {
         });
     }
 
+    void drainDeaths() {
+        var deaths = List.copyOf(pendingDeaths.values());
+        pendingDeaths.clear();
+        deaths.forEach(Runnable::run);
+    }
+
     private void settleDeath(UUID owner, Hunt hunt, UUID victim, Location spot, Set<UUID> roster,
                              Set<UUID> participants, boolean credited) {
-        boolean group = roster.size() > 1;
-        Player player = Bukkit.getPlayer(owner);
-        Hunt updated = hunt.contract().pack()
-                ? hunt.withMember(hunt.memberIndex(victim),
-                    new MemberState(null,null,credited),hunt.site(),credited?participants:Set.of())
-                : credited ? hunt.finish() : hunt.withTarget(null, null);
-        boolean persisted;
-        if (updated.complete()) {
-            var round = plugin.currentRound(data.halls.get(hunt.hall()), hunt.rank());
-            try {
-                if (group) {
-                    participants.addAll(updated.participants());
+        // Sibling deaths can arrive in the same tick. Apply each to the latest staged pack state.
+        settlingHunts.merge(hunt.id(), 1, Integer::sum);
+        class Settlement {
+            Hunt before;
+            Hunt after;
+
+            void stage(GuildData staged) throws IOException {
+                before = staged.hunts.get(owner);
+                if (before == null || before.complete() || !before.id().equals(hunt.id()) || !before.tracks(victim)) return;
+                after = before.contract().pack()
+                        ? before.withMember(before.memberIndex(victim), new MemberState(null, null, credited),
+                                before.site(), credited ? participants : Set.of())
+                        : credited ? before.finish() : before.withTarget(null, null);
+                if (!after.complete()) {
+                    staged.setHunt(owner, after);
+                    return;
+                }
+                var round = plugin.currentRound(staged.halls.get(before.hall()), before.rank());
+                if (roster.size() > 1) {
+                    participants.addAll(after.participants());
                     participants.retainAll(roster);
                     Map<UUID, List<ItemStack>> equipment = new HashMap<>();
                     for (UUID contributor : participants) {
-                        equipment.put(contributor, equipmentLoot.roll(hunt.rank(), hunt.contract(), ThreadLocalRandom.current()));
+                        equipment.put(contributor, equipmentLoot.roll(before.rank(), before.contract(), ThreadLocalRandom.current()));
                     }
-                    data.completeParty(owner, updated, participants, equipment, round);
+                    staged.completeParty(owner, after, participants, equipment, round);
                 } else {
-                    data.completeSolo(owner, updated, equipmentLoot.roll(hunt.rank(), hunt.contract(), ThreadLocalRandom.current()), round);
+                    staged.completeSolo(owner, after, equipmentLoot.roll(before.rank(), before.contract(), ThreadLocalRandom.current()), round);
                 }
-                persisted = true;
-            } catch (IOException failure) {
-                plugin.getLogger().severe("Could not persist bounty completion: " + failure.getMessage());
-                persisted = false;
             }
-        } else {
-            persisted = save(owner, updated);
+
+            void release() {
+                settlingHunts.computeIfPresent(hunt.id(), (id, count) -> count == 1 ? null : count - 1);
+            }
+
+            void committed() {
+                release();
+                if (after != null) publishDeath(owner, before, after, spot, roster, participants, credited);
+            }
+
+            void failed(Exception failure) {
+                release();
+                plugin.getLogger().log(java.util.logging.Level.SEVERE, "Could not persist bounty target death " + victim, failure);
+            }
         }
-        if (persisted) {
-            if (hunt.contract().pack() && !updated.complete()) {
+        var settlement = new Settlement();
+        data.submit(settlement::stage, settlement::committed, settlement::failed);
+    }
+
+    private void publishDeath(UUID owner, Hunt hunt, Hunt updated, Location spot, Set<UUID> roster,
+                              Set<UUID> participants, boolean credited) {
+        boolean group = roster.size() > 1;
+        Player player = Bukkit.getPlayer(owner);
+        if (hunt.contract().pack() && !updated.complete()) {
+            for(UUID member:roster){
+                Player ally=Bukkit.getPlayer(member);
+                if(ally==null)continue;
+                if(bars.containsKey(member))updatePackBar(ally,updated);
+                ally.sendMessage(Component.text(credited?"Target defeated: "+updated.defeatedCount()+"/"+updated.contract().count():"A bounty target will return to the search area.",hunt.rank().color));
+            }
+            return;
+        }
+        cleanFight(owner, hunt);
+        if (updated.complete()) {
+            if (updated.contract().pack()) {
+                for(UUID member:roster){
+                    Player ally=Bukkit.getPlayer(member);
+                    if(ally==null||!ally.getWorld().equals(spot.getWorld())||ally.getLocation().distanceSquared(spot)>OWNER_RANGE*OWNER_RANGE)continue;
+                    updatePackBar(ally,updated);
+                    completionUntil.put(member,System.nanoTime()+1_000_000_000L);
+                }
+            }
+            plugin.bountyStructures().defeated(hunt);
+            participants.addAll(updated.participants());
+            if(!group && player != null && player.getWorld().equals(spot.getWorld())){
+                if (!data.pendingGear(owner).isEmpty() && !lootCaches.place(player, hunt, participants)) {
+                    lootCaches.fallback(player, updated, spot);
+                }
+            }
+            if(group){
                 for(UUID member:roster){
                     Player ally=Bukkit.getPlayer(member);
                     if(ally==null)continue;
-                    if(bars.containsKey(member))updatePackBar(ally,updated);
-                    ally.sendMessage(Component.text(credited?"Target defeated: "+updated.defeatedCount()+"/"+updated.contract().count():"A bounty target will return to the search area.",hunt.rank().color));
+                    if(participants.contains(member)){
+                        showBountySlain(ally,hunt);
+                        ally.sendMessage(Component.text("Party bounty complete. Claim your payout and equipment at the issuing lectern.",hunt.rank().color));
+                        if (ally.getWorld().equals(spot.getWorld()) && !ally.isDead()
+                                && ally.getLocation().distanceSquared(spot) <= OWNER_RANGE * OWNER_RANGE) {
+                            lootCaches.placePersonal(ally, updated);
+                        }
+                    }else ally.sendMessage(Component.text("Party bounty complete. No reward earned: no recorded contribution.",NamedTextColor.GRAY));
                 }
-                return;
-            }
-            cleanFight(owner, hunt);
-            if (updated.complete()) {
-                if (updated.contract().pack()) {
-                    for(UUID member:roster){
-                        Player ally=Bukkit.getPlayer(member);
-                        if(ally==null||!ally.getWorld().equals(spot.getWorld())||ally.getLocation().distanceSquared(spot)>OWNER_RANGE*OWNER_RANGE)continue;
-                        updatePackBar(ally,updated);
-                        completionUntil.put(member,System.nanoTime()+1_000_000_000L);
-                    }
-                }
-                plugin.bountyStructures().defeated(hunt);
-                participants.addAll(updated.participants());
-                if(!group && player != null && player.getWorld().equals(spot.getWorld())){
-                    if (!data.pendingGear(owner).isEmpty() && !lootCaches.place(player, hunt, participants)) {
-                        lootCaches.fallback(player, updated, spot);
-                    }
-                }
-                if(group){
-                    for(UUID member:roster){
-                        Player ally=Bukkit.getPlayer(member);
-                        if(ally==null)continue;
-                        if(participants.contains(member)){
-                            showBountySlain(ally,hunt);
-                            ally.sendMessage(Component.text("Party bounty complete. Claim your payout and equipment at the issuing lectern.",hunt.rank().color));
-                            if (ally.getWorld().equals(spot.getWorld()) && !ally.isDead()
-                                    && ally.getLocation().distanceSquared(spot) <= OWNER_RANGE * OWNER_RANGE) {
-                                lootCaches.placePersonal(ally, updated);
-                            }
-                        }else ally.sendMessage(Component.text("Party bounty complete. No reward earned: no recorded contribution.",NamedTextColor.GRAY));
-                    }
-                }else if (player != null) showBountySlain(player, hunt);
-            }
-            if (player != null && !group) {
-                String message = credited ? "Bounty complete. Return to " + data.halls.get(hunt.hall()).name()
-                        + " and use the " + hunt.rank() + "-rank lectern."
-                        : "Your bounty target will return to the search area.";
-                player.sendMessage(Component.text(message, hunt.rank().color));
-            }
+            }else if (player != null) showBountySlain(player, hunt);
+        }
+        if (player != null && !group) {
+            String message = credited ? "Bounty complete. Return to " + data.halls.get(hunt.hall()).name()
+                    + " and use the " + hunt.rank() + "-rank lectern."
+                    : "Your bounty target will return to the search area.";
+            player.sendMessage(Component.text(message, hunt.rank().color));
         }
     }
 
@@ -887,7 +917,7 @@ final class Encounters implements Listener {
         var roster = data.roster(owner);
         if(roster.size()>1){
             if(!roster.contains(participant.getUniqueId()))return;
-            if(!participant.hasPermission("bountyguild.use")||participant.isDead())return;
+            if(!participant.hasPermission(MarkAndMantle.USE_PERMISSION)||participant.isDead())return;
             var key=damageKey(participant.getUniqueId());
             var pdc=event.getEntity().getPersistentDataContainer();
             double accumulated=pdc.getOrDefault(key,PersistentDataType.DOUBLE,0d);
@@ -1064,22 +1094,26 @@ final class Encounters implements Listener {
     @EventHandler
     public void unloaded(EntitiesUnloadEvent event) {
         boolean changed = false;
-        for (Entity entity : event.getEntities()) {
-            UUID owner = owner(entity);
-            Hunt hunt = owner == null ? null : data.hunts.get(owner);
-            if (hunt == null || hunt.complete() || !hunt.tracks(entity.getUniqueId())) continue;
-            Hunt updated = checkpoint(owner,hunt,entity);
-            if (updated != hunt) {
-                data.hunts.put(owner,updated);
+        try {
+            for (Entity entity : event.getEntities()) {
+                UUID owner = owner(entity);
+                Hunt hunt = owner == null ? null : data.hunts.get(owner);
+                if (hunt == null || hunt.complete() || !hunt.tracks(entity.getUniqueId())) continue;
+                Hunt updated = checkpoint(owner, hunt, entity);
+                if (updated == hunt) continue;
+                if (!changed) {
+                    data.flushWrites();
+                    Hunt latest = data.hunts.get(owner);
+                    if (latest == null || latest.complete() || !latest.tracks(entity.getUniqueId())) continue;
+                    if (latest != hunt) updated = checkpoint(owner, latest, entity);
+                    if (updated == latest) continue;
+                }
+                data.hunts.put(owner, updated);
                 changed = true;
             }
-        }
-        if (changed) {
-            try {
-                data.save();
-            } catch (IOException error) {
-                plugin.getLogger().severe("Could not save bounty target positions: " + error.getMessage());
-            }
+            if (changed) data.save();
+        } catch (IOException error) {
+            plugin.getLogger().severe("Could not save bounty target positions: " + error.getMessage());
         }
     }
 
@@ -1151,7 +1185,7 @@ final class Encounters implements Listener {
     boolean recover(UUID owner) {
         owner=data.leaderOf(owner);
         Hunt hunt = data.hunts.get(owner);
-        if (hunt == null || hunt.complete() || !data.halls.containsKey(hunt.hall())) return false;
+        if (hunt == null || hunt.complete() || settling(hunt) || !data.halls.containsKey(hunt.hall())) return false;
         Hunt updated = hunt;
         List<Entity> previous = new ArrayList<>();
         World world = Bukkit.getWorld(data.halls.get(hunt.hall()).world());
@@ -1173,7 +1207,7 @@ final class Encounters implements Listener {
                 previous.add(mob);
             }
         }
-        if (data.hunts.get(owner) != hunt || !save(owner, updated.resetMembers())) return false;
+        if (!save(owner, hunt, updated.resetMembers())) return false;
         cleanFight(owner, hunt);
         previous.forEach(Entity::remove);
         return true;
@@ -1202,10 +1236,15 @@ final class Encounters implements Listener {
         data.save();
     }
 
-    private boolean save(UUID owner, Hunt hunt) {
+    private boolean settling(Hunt hunt) {
+        return settlingHunts.containsKey(hunt.id())
+                || (!pendingDeaths.isEmpty() && hunt.entities().stream().anyMatch(pendingDeaths::containsKey));
+    }
+
+    private boolean save(UUID owner, Hunt expected, Hunt replacement) {
+        if (settling(expected)) return false;
         try {
-            data.setHunt(owner, hunt);
-            return true;
+            return data.replaceHunt(owner, expected, replacement);
         } catch (IOException error) {
             plugin.getLogger().severe("Could not write bounty state: " + error.getMessage());
             return false;

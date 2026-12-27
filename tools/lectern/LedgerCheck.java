@@ -128,7 +128,7 @@ public final class LedgerCheck {
                 case "getName" -> name;
                 case "isOnline" -> true;
                 case "isDead" -> false;
-                case "hasPermission" -> permitted && args[0].equals("bountyguild.use");
+                case "hasPermission" -> permitted && args[0].equals("markandmantle.use");
                 case "getWorld" -> world.world;
                 case "getLocation" -> at.clone();
                 case "getInventory" -> inventory;

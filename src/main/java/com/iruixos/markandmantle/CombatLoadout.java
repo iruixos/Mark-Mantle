@@ -86,7 +86,18 @@ record CombatLoadout(Double health, Double attackDamage, Double rangedDamage, Do
         }
     }
 
-    private record Gear(Material material, Map<Enchantment, Integer> enchantments) {
+    private record Gear(Material material, Map<Enchantment, Integer> enchantments,
+                        Map<String, Integer> savedEnchantments) {
+        Gear(Material material, Map<Enchantment, Integer> enchantments) {
+            this(material, enchantments, savedKeys(enchantments));
+        }
+
+        private static Map<String, Integer> savedKeys(Map<Enchantment, Integer> enchantments) {
+            var keys = new LinkedHashMap<String, Integer>();
+            enchantments.forEach((enchantment, level) -> keys.put(enchantment.key().asString(), level));
+            return java.util.Collections.unmodifiableMap(keys);
+        }
+
         private static final Gear EMPTY = new Gear(Material.AIR, Map.of());
 
         ItemStack createItem() {
@@ -131,7 +142,7 @@ record CombatLoadout(Double health, Double attackDamage, Double rangedDamage, Do
             section.set("material", material.name());
             if (!enchantments.isEmpty()) {
                 ConfigurationSection configured = section.createSection("enchantments");
-                enchantments.forEach((enchantment, level) -> configured.set(enchantment.key().asString(), level));
+                savedEnchantments.forEach(configured::set);
             }
         }
     }

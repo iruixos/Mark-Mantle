@@ -46,6 +46,35 @@ final class DurableFiles {
 
     interface Writer { void write(Path temp) throws IOException; }
 
+    /** Prepare detached contents on the writer thread. No authoritative name changes here. */
+    static Path prepare(Path destination, Writer writer) throws IOException {
+        checkWritable();
+        Path temp = Files.createTempFile(destination.toAbsolutePath().getParent(), ".guild-", ".tmp");
+        try {
+            writer.write(temp);
+            syncFile(temp);
+            return temp;
+        } catch (IOException | RuntimeException failure) {
+            Files.deleteIfExists(temp);
+            throw failure;
+        }
+    }
+
+    /** Publish the already synced file after the server has revalidated its terrain snapshot. */
+    static void commitPrepared(Path temp, Path destination) throws IOException {
+        checkWritable();
+        Path parent = destination.toAbsolutePath().getParent();
+        try (var directory = FileChannel.open(parent, StandardOpenOption.READ)) {
+            Files.move(temp, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            try { directory.force(true); }
+            catch (IOException | RuntimeException failure) {
+                uncertainPublish = new IOException("Could not confirm publication of " + destination, failure);
+                throw uncertainPublish;
+            }
+        }
+    }
+
+
     static void publish(Path destination, Writer writer) throws IOException {
         publish(destination, writer, true);
     }

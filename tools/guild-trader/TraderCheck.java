@@ -102,7 +102,7 @@ public class TraderCheck {
         when(view.getPlayer()).thenReturn(player);
         when(player.getOpenInventory()).thenReturn(view);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
-        when(player.hasPermission("bountyguild.use")).thenReturn(true);
+        when(player.hasPermission("markandmantle.use")).thenReturn(true);
         when(player.isOnline()).thenReturn(true);
         when(player.getWorld()).thenReturn(world);
         when(shopTrader.getWorld()).thenReturn(world);
@@ -141,6 +141,26 @@ public class TraderCheck {
     private void allowOpeningMenus() {
         doAnswer(call -> { top = call.getArgument(0); return player.getOpenInventory(); })
                 .when(player).openInventory(any(Inventory.class));
+    }
+
+    void permissions() throws Exception {
+        var descriptor = new YamlConfiguration();
+        descriptor.options().pathSeparator('/');
+        try (var reader = new InputStreamReader(TraderCheck.class.getResourceAsStream("/plugin.yml"))) {
+            descriptor.load(reader);
+        }
+        var nodes = descriptor.getConfigurationSection("permissions");
+        check(nodes.getKeys(false).equals(Set.of("markandmantle.use", "markandmantle.admin",
+                "markandmantle.hall.bypass")), "declared permission names");
+        check(nodes.getBoolean(MarkAndMantle.USE_PERMISSION + "/default")
+                && "op".equals(nodes.getString(MarkAndMantle.ADMIN_PERMISSION + "/default"))
+                && "op".equals(nodes.getString(HallProtection.BYPASS + "/default")), "permission defaults");
+        var delegate = mock(Player.class);
+        when(delegate.hasPermission("markandmantle.use")).thenReturn(true);
+        when(delegate.hasPermission("markandmantle.hall.bypass")).thenReturn(true);
+        check(!TraderEditor.allowed(delegate), "guild use and maintenance do not grant editor access");
+        when(delegate.hasPermission("markandmantle.admin")).thenReturn(true);
+        check(TraderEditor.allowed(delegate), "delegated editor access");
     }
 
     void payments() {
@@ -190,12 +210,108 @@ public class TraderCheck {
         }
     }
 
+    void currencies() throws Exception {
+        for (int mask = 1; mask < 16; mask++) {
+            var price = new EmeraldPrice(mask & 1, (mask >> 1) & 1, (mask >> 2) & 1, (mask >> 3) & 1);
+            String yaml = "wares: {a: {item: BREAD, price: {blocks: " + price.blocks() + ", emeralds: " + price.emeralds()
+                    + ", diamond-blocks: " + price.diamondBlocks() + ", diamonds: " + price.diamonds() + "}}}";
+            var parsed = TraderFile.parse(yaml);
+            check(parsed.offers().get("a").price().equals(price), "price import " + mask);
+            var shop = GuildTraderShop.validated(parsed);
+            inventory.clear();
+            inventory.setItem(0, stack(Material.EMERALD_BLOCK, 2));
+            inventory.setItemInOffHand(stack(Material.DIAMOND_BLOCK, 2));
+            shop.open(player, shopTrader, () -> true);
+            click(11);
+            String shown = String.join(" ", top.getItem(0).lore().stream().map(TraderCheck::text).toList());
+            check(shown.equals("Price: " + price.display()), "price lore " + mask);
+            click(0);
+            if (mask == 15) {
+                check(top.getItem(20).getType() == Material.EMERALD_BLOCK && top.getItem(21).getType() == Material.EMERALD
+                        && top.getItem(22).getType() == Material.DIAMOND_BLOCK && top.getItem(23).getType() == Material.DIAMOND,
+                        "four advertised denominations");
+            }
+            click(15);
+            check(units(inventory, Material.BREAD) == 1
+                    && 9 * units(inventory, Material.EMERALD_BLOCK) + units(inventory, Material.EMERALD) == 18 - price.total()
+                    && 9 * units(inventory, Material.DIAMOND_BLOCK) + units(inventory, Material.DIAMOND) == 18 - price.diamondTotal(),
+                    "independent balances " + mask);
+            click(9);
+            check(top.getItem(11).getType() == Material.CHEST, "back to main menu");
+        }
+        var goods = stack(Material.BREAD, 1);
+        var both = new EmeraldPrice(2, 0, 3, 0);
+        inventory.clear();
+        inventory.setItem(0, stack(Material.EMERALD_BLOCK, 64));
+        var named = stack(Material.DIAMOND, 3);
+        named.editMeta(m -> m.displayName(Component.text("Souvenir")));
+        inventory.setItem(1, named);
+        var before = inventory.getContents();
+        check(EmeraldPayments.purchase(inventory, both, goods) == INSUFFICIENT_FUNDS
+                && Arrays.equals(before, inventory.getContents()), "no cross-payment or custom token use");
+        for (int i = 0; i < 35; i++) inventory.setItem(i, stack(Material.STONE, 64));
+        inventory.setItem(35, stack(Material.EMERALD_BLOCK, 1));
+        inventory.setItemInOffHand(stack(Material.DIAMOND_BLOCK, 1));
+        before = inventory.getContents();
+        check(EmeraldPayments.purchase(inventory, both, goods) == NO_ROOM && Arrays.equals(before, inventory.getContents()),
+                "two change stacks and goods require three slots");
+        inventory.clear(0);
+        check(EmeraldPayments.purchase(inventory, both, goods) == PURCHASED && units(inventory, Material.DIAMOND) == 6
+                && units(inventory, Material.EMERALD) == 7 && units(inventory, Material.BREAD) == 1, "two change stacks");
+        var shop = GuildTraderShop.validated(TraderFile.parse("wares: {}"));
+        inventory.clear();
+        inventory.setItem(0, stack(Material.DIAMOND, 1));
+        shop.open(player, shopTrader, () -> true);
+        click(13); click(12); click(11);
+        check(units(inventory, Material.DIAMOND) == 1, "cancelled conversion");
+        click(12); click(15, ClickType.LEFT); click(15, ClickType.LEFT); tick();
+        check(units(inventory, Material.DIAMOND) == 0 && units(inventory, Material.EMERALD) == 3, "sell diamond once");
+        click(18); click(15); click(12); click(15);
+        check(units(inventory, Material.DIAMOND) == 0 && units(inventory, Material.EMERALD) == 3, "round trip blocked");
+        inventory.setItem(0, stack(Material.EMERALD, 4));
+        click(15);
+        check(units(inventory, Material.DIAMOND) == 1 && units(inventory, Material.EMERALD) == 0, "buy diamond");
+        inventory.clear();
+        inventory.setItem(0, stack(Material.EMERALD_BLOCK, 4));
+        click(14); click(15);
+        check(units(inventory, Material.DIAMOND_BLOCK) == 1 && units(inventory, Material.EMERALD_BLOCK) == 0, "buy block");
+        click(18); click(13); click(14); click(15);
+        check(units(inventory, Material.DIAMOND_BLOCK) == 0 && units(inventory, Material.EMERALD_BLOCK) == 3, "sell block");
+        var custom = GuildTraderShop.validated(TraderFile.parse(
+                "currency-exchange: {diamond-to-emerald: {diamonds: 2, emeralds: 5}}\nwares: {}"));
+        inventory.clear();
+        inventory.setItem(0, stack(Material.DIAMOND_BLOCK, 1));
+        custom.open(player, shopTrader, () -> true);
+        click(13); click(12); click(15);
+        check(units(inventory, Material.EMERALD) == 5 && units(inventory, Material.DIAMOND) == 7,
+                "custom whole lot and same-currency change");
+        var off = GuildTraderShop.validated(TraderFile.parse("currency-exchange: {enabled: false}\nwares: {}"));
+        off.open(player, shopTrader, () -> true);
+        check(top.getSize() == 9 && top.getItem(4).getType() == Material.BARRIER, "disabled exchange");
+        for (String bad : List.of("currency-exchange: {diamond-to-emerald: {diamonds: 1, emeralds: 4}}\nwares: {}",
+                "currency-exchange: {emerald-to-diamond: {diamonds: 2, emeralds: 5}}\nwares: {}",
+                "currency-exchange: {enabled: 'false'}\nwares: {}",
+                "wares: {a: {item: BREAD, price: {diamonds: 1, blocks: 2368}}}",
+                "wares: {a: {item: BREAD, price: {diamonds: -1, blocks: 1}}}",
+                "wares: {a: {item: DIAMOND_BLOCK, price: 35}}",
+                "wares: {a: {item: EMERALD_BLOCK, price: {diamonds: 2, emeralds: 2}}}")) {
+            try { GuildTraderShop.validated(TraderFile.parse(bad)); throw new AssertionError("accepted " + bad); }
+            catch (IllegalArgumentException expected) {}
+        }
+        GuildTraderShop.validated(TraderFile.parse("wares: {a: {item: DIAMOND_BLOCK, price: 36}}"));
+        inventory.clear();
+        player.closeInventory();
+    }
+
     void shop() throws Exception {
         var shop = GuildTraderShop.load(plugin);
         shop.browse(player, shopTrader, () -> true, 1);
+        String current = Files.readString(stockFile);
+        var command = TraderCode.encode(current);
+        check(command.length() <= 220 && TraderCode.decode(command).equals(current), "stock code fits one command");
         var defaults = YamlConfiguration.loadConfiguration(stockFile.toFile()).getConfigurationSection("wares");
         var offerIds = List.copyOf(defaults.getKeys(false));
-        check(offerIds.size() == 36 && top.getSize() == 36, "four rows of default wares");
+        check(offerIds.size() == 36 && top.getSize() == 45, "four rows of default wares and navigation");
         int offerSlot = 0;
         for (String id : offerIds) {
             var offer = defaults.getConfigurationSection(id);
@@ -318,7 +434,7 @@ public class TraderCheck {
     private void openPrice(int blocks, int emeralds) {
         var goods = stack(Material.HEAVY_CORE, 2);
         var ware = new GuildTraderShop.Ware(goods, new EmeraldPrice(emeralds, blocks));
-        new GuildTraderShop(List.of(ware)).browse(player, shopTrader, () -> true, 1);
+        new GuildTraderShop(List.of(ware), CurrencyExchange.DISABLED).browse(player, shopTrader, () -> true, 1);
         click(0);
         check(goods.equals(top.getItem(4)) && ((GuildInventory)top.getHolder(false)).action(4) == null,
                 "read-only purchase bundle at top center");
@@ -363,6 +479,134 @@ public class TraderCheck {
         click(15, ClickType.LEFT); click(15, ClickType.LEFT); tick();
         check(units(inventory, Material.HEAVY_CORE) == 2 && units(inventory, Material.EMERALD) == 8
                 && units(inventory, Material.EMERALD_BLOCK) == 0, "one purchase at the full price from the last page");
+    }
+
+    static void await(TraderEditor editor, List<String> messages, String prefix) throws Exception {
+        for (int i = 0; i < 500; i++) {
+            editor.tick();
+            if (messages.stream().anyMatch(m -> m.contains(prefix))) return;
+            Thread.sleep(10);
+        }
+        throw new AssertionError("Missing " + prefix + " in " + messages);
+    }
+
+    void liveEditor(GuildTraders traders, GuildWrites writes) throws Exception {
+        var op = mock(org.bukkit.command.ConsoleCommandSender.class);
+        when(op.hasPermission("markandmantle.admin")).thenReturn(true);
+        var messages = new ArrayList<String>();
+        doAnswer(call -> { messages.add(text(call.getArgument(0))); return null; }).when(op).sendMessage(any(Component.class));
+        String source = Files.readString(stockFile);
+        String revised = "wares: {bread: {item: BREAD, price: 6}}\n";
+        try (var mocks = mockConstruction(TraderRelay.class, (site, context) -> {
+            when(site.live()).thenReturn(true);
+            when(site.base()).thenReturn(java.net.URI.create("https://editor.invalid/"));
+            when(site.post(eq("poll"),anyString(),eq(""))).thenReturn(revised);
+        }); var editor = new TraderEditor(plugin, traders)) {
+            editor.command(op, true, new String[0]);
+            await(editor, messages, "#edit=");
+            String secret = messages.getLast().split("#edit=")[1];
+            check(secret.matches("[A-Za-z0-9_-]{32}"), "unguessable session link");
+            var site = mocks.constructed().getFirst();
+            verify(site).post("start",secret,source);
+            await(editor, messages, "Confirm save");
+            verify(site).post("poll",secret,"");
+            check(!writes.hasPending() && Files.readString(stockFile).equals(source), "submission needs in-game confirmation");
+            String id = messages.stream().filter(m -> m.contains("Confirm save")).findFirst().orElseThrow().split("confirm ")[1];
+            editor.command(op, false, new String[]{"confirm",id});
+            writes.drain();
+            check(Files.readString(stockFile).equals(revised), "confirmed relay submission stored");
+            messages.clear();
+            editor.command(op, true, new String[0]);
+            await(editor, messages, "#edit=");
+            when(op.hasPermission("markandmantle.admin")).thenReturn(false);
+            editor.tick();
+            verify(site, timeout(2000)).post(eq("cancel"),anyString(),eq(""));
+            check(!writes.hasPending(), "loss of permission cancels session");
+        } finally { Files.writeString(stockFile, source); }
+    }
+
+    void editor(GuildTraders traders, WanderingTrader npc) throws Exception {
+        var config = new YamlConfiguration();
+        config.set("trader-editor.url", "http://localhost:8000/");
+        when(plugin.getConfig()).thenReturn(config);
+        var op = mock(org.bukkit.command.ConsoleCommandSender.class);
+        when(op.getName()).thenReturn("TestAdmin");
+        var messages = new ArrayList<String>();
+        doAnswer(call -> { messages.add(text(call.getArgument(0))); return null; }).when(op).sendMessage(any(Component.class));
+        String old = Files.readString(stockFile);
+        String yaml = "# Test 🧱\ncurrency-exchange: {emerald-to-diamond: {diamonds: 1, emeralds: 5}}\nwares:\n  bricks:\n    item: BRICK 4\n    price: {blocks: 3, emeralds: 2, diamonds: 3, diamond-blocks: 1}\n";
+        try (var writes = new GuildWrites(plugin.getLogger())) {
+            when(plugin.guildWrites()).thenReturn(writes);
+            try (var editor = new TraderEditor(plugin, traders)) {
+                Files.writeString(stockFile, TraderCode.decode("G"));
+                String initial = Files.readString(stockFile);
+                liveEditor(traders, writes);
+                editor.command(op, false, new String[]{"import","E"});
+                check(messages.getLast().contains("Only a trader"), "denied operator");
+                when(op.hasPermission("markandmantle.admin")).thenReturn(true);
+                messages.clear();
+                editor.command(op, true, new String[0]);
+                await(editor, messages, "http://localhost:8000/#s=G");
+                check(TraderFile.parse(initial).offers().size() == 36 && TraderFile.parse(TraderCode.decode("E")).offers().size() == 9, "aliases");
+                check(TraderCode.decode("1eJyLNtYxNtIxNNCJjjY10jE0N4iNjQUAL5UE0Q").equals(initial), "legacy browser snapshot");
+                var code = TraderCode.encode(yaml);
+                check(TraderCode.decode("https://test.invalid/#s=" + code).equals(yaml), "offline import with Unicode");
+                messages.clear();
+                editor.command(op, false, new String[]{"import","1/2:" + code.substring(0, 14)});
+                editor.command(op, false, new String[]{"import","2/2:" + code.substring(14)});
+                await(editor, messages, "Confirm save");
+                check(messages.stream().anyMatch(m -> m.contains("5 E → 1 D")), "rate change reviewed");
+                check(Files.readString(stockFile).equals(initial), "preview is read-only");
+                String id = messages.stream().filter(m -> m.contains("Confirm save")).findFirst().orElseThrow().split("confirm ")[1];
+                editor.command(op, false, new String[]{"confirm","wrong"});
+                check(!writes.hasPending(), "wrong token does not write");
+                when(player.hasPermission("markandmantle.admin")).thenReturn(true);
+                editor.command(player, false, new String[]{"confirm",id});
+                check(!writes.hasPending(), "another admin cannot approve");
+                editor.command(op, false, new String[]{"confirm",id});
+                writes.drain();
+                check(Files.readString(stockFile).equals(yaml) && Files.readString(Path.of("guild-trader.yml.bak")).equals(initial),
+                        "confirmed shop and prior backup");
+                editor.command(op, false, new String[]{"confirm",id});
+                check(!writes.hasPending(), "used confirmation cannot be replayed");
+                var quote = top;
+                String revision = messages.stream().filter(m -> m.contains("Reload now")).findFirst().orElseThrow().split("reload ")[1];
+                check(quote.getHolder() instanceof GuildInventory && ((GuildInventory)quote.getHolder()).canUse.getAsBoolean(),
+                        "saving alone keeps active quote");
+                messages.clear();
+                Files.writeString(stockFile, "wares: {bad: {item: NO_ITEM, price: 1}}");
+                editor.command(op, false, new String[]{"reload"});
+                await(editor, messages, "Trader unchanged");
+                check(((GuildInventory)quote.getHolder()).canUse.getAsBoolean(), "failed reload keeps last shop");
+                messages.clear();
+                Files.writeString(stockFile, yaml);
+                editor.command(op, false, new String[]{"reload",revision});
+                await(editor, messages, "Reloaded 1");
+                click(15);
+                check(top.getHolder() == null, "stale buy action rejected on reload");
+                traders.interact(new PlayerInteractEntityEvent(player, npc, EquipmentSlot.HAND));
+                click(11);
+                check(top.getItem(0).getType() == Material.BRICK && top.getItem(0).getAmount() == 4, "existing NPC displays new stock");
+                messages.clear();
+                editor.command(op, false, new String[]{"import","E"});
+                await(editor, messages, "Confirm save");
+                String stale = messages.stream().filter(m -> m.contains("Confirm save")).findFirst().orElseThrow().split("confirm ")[1];
+                Files.writeString(stockFile, initial);
+                editor.command(op, false, new String[]{"confirm",stale});
+                writes.drain();
+                check(Files.readString(stockFile).equals(initial) && messages.getLast().contains("Save failed"), "intervening changes preserved");
+                for (String bad : List.of("wares: {one: {item: BREAD, price: 0}}", "wares: {one: &a {item: BREAD, price: 1}, two: *a}",
+                        "wares: {one: {item: BREAD, price: 1, price: 2}}", "wares: {one: {item: BREAD, price: 5, ==: bad}}",
+                        "wares: {}\n---\nwares: {}","wares: {one: {item: BREAD, price: 1}, ONE: {item: BREAD, price: 3}}")) {
+                    try { TraderFile.parse(bad); throw new AssertionError("accepted bad YAML " + bad); }
+                    catch (IllegalArgumentException expected) {}
+                }
+                for (String bad : List.of(code.substring(0,code.length()-3), "3broken",code+"xyz","1!?","2AA")) {
+                    try { TraderCode.decode(bad); throw new AssertionError("accepted invalid code"); }
+                    catch (IllegalArgumentException expected) {}
+                }
+            }
+        } finally { Files.writeString(stockFile, old); }
     }
 
     void halls() throws Exception {
@@ -419,12 +663,18 @@ public class TraderCheck {
         var interaction = new PlayerInteractEntityEvent(player, npc, EquipmentSlot.HAND);
         traders.interact(interaction);
         check(interaction.isCancelled() && top.getHolder() instanceof GuildInventory, "chest opens from trader");
-        click(0); click(11);
+        click(11); click(0); click(11);
         verify(world).playSound(npc, Sound.ENTITY_WANDERING_TRADER_NO, SoundCategory.NEUTRAL, .9f, 1f);
         click(0);
         when(player.getLocation()).thenReturn(near.clone().add(20, 0, 0));
         click(15);
         check(top.getHolder() == null, "walking away expires purchase");
+        when(player.getLocation()).thenReturn(near);
+        traders.interact(new PlayerInteractEntityEvent(player, npc, EquipmentSlot.HAND));
+        click(11); click(0);
+        editor(traders, npc);
+        traders.install(shop);
+        player.closeInventory();
         var natural = mock(WanderingTrader.class);
         when(natural.getPersistentDataContainer()).thenReturn(new CraftPersistentDataContainer(new CraftPersistentDataTypeRegistry()));
         var naturalClick = new PlayerInteractEntityEvent(player, natural);
@@ -516,7 +766,8 @@ public class TraderCheck {
         traders.refresh();
         check(spawns.get() == 1 && residents.size() == 3, "one spawn even with a re-entrant refresh");
         var keeper = residents.getLast();
-        when(player.getLocation()).thenReturn(keeper.getLocation());
+        var keeperLocation = keeper.getLocation();
+        when(player.getLocation()).thenReturn(keeperLocation);
         player.closeInventory();
         traders.interact(new PlayerInteractEntityEvent(player, keeper, EquipmentSlot.HAND));
         check(top.getHolder(false) instanceof GuildInventory, "open the tracked trader's shop");
@@ -566,11 +817,15 @@ public class TraderCheck {
             BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup())
                     .forEach(DataComponentInitializers.PendingComponents::apply);
             var test = new TraderCheck();
+            test.permissions(); out.println("PASS permission names, defaults and delegated editor access");
             test.payments(); out.println("PASS 3,276 tender combinations, full inventories, change, equipment and 21,312 emerald ceiling");
             test.shop(); out.println("PASS native chest prices, cancel, confirm, repeat clicks, pagination, YAML validation and stale quotes");
             out.println("PASS trader approval, purchase jingle and particles, cancellation voice, duplicate clicks and failed payments");
             test.priceLayouts(); out.println("PASS top-center bundle, 96-block and mixed stack displays, row and page boundaries and full-price purchase");
-            test.halls(); out.println("PASS hall traders, remodeled posts, chunk unload, restart, Red Mesa duplicate reconciliation and invalid spawns");
+            test.currencies(); out.println("PASS all 15 price combinations, mixed change, full wallets, exchanges and arbitrage checks");
+            test.halls();
+            out.println("PASS trader imports, live sessions, approval ownership, backup, stale edits, validation, shop reload and quote invalidation");
+            out.println("PASS hall traders, remodeled posts, chunk unload, restart, Red Mesa duplicate reconciliation and invalid spawns");
         } catch (Throwable failure) {
             failure.printStackTrace(new PrintStream(new FileOutputStream(FileDescriptor.err), true));
             System.exit(1);

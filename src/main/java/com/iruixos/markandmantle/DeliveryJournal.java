@@ -165,29 +165,38 @@ final class DeliveryJournal {
 
     Entry stage(Player recipient, String kind, UUID hunt, UUID owner, List<ItemStack> items, int xp,
                 Set<Material> papers, Map<Material, ItemStack> souvenirs, boolean paperworkBonus) throws IOException {
+        return publish(propose(recipient, kind, hunt, owner, items, xp, papers, souvenirs, paperworkBonus));
+    }
+
+    Entry propose(Player recipient, String kind, UUID hunt, UUID owner, List<ItemStack> items, int xp,
+                  Set<Material> papers, Map<Material, ItemStack> souvenirs, boolean paperworkBonus) throws IOException {
         UUID id = id(kind, hunt, owner);
         Entry previous = entries.get(id);
         if (previous != null) {
             if (!previous.recipient().equals(recipient.getUniqueId())) throw new IOException("Equipment reserved for another hunter");
             return previous;
         }
-        Entry entry = new Entry(id, sequence + 1, kind, hunt, owner, recipient.getUniqueId(), items.stream().map(ItemStack::clone).toList(),
+        return new Entry(id, ++sequence, kind, hunt, owner, recipient.getUniqueId(), items.stream().map(ItemStack::clone).toList(),
                 xp, Set.copyOf(papers), Map.copyOf(souvenirs), paperworkBonus);
-        return publish(entry);
     }
 
     Entry updatePayoutPapers(Entry previous, Player recipient, Set<Material> papers,
                             Map<Material, ItemStack> souvenirs, boolean bonus) throws IOException {
+        return publish(proposePapers(previous, recipient, papers, souvenirs, bonus));
+    }
+
+    Entry proposePapers(Entry previous, Player recipient, Set<Material> papers,
+                        Map<Material, ItemStack> souvenirs, boolean bonus) {
         if (!previous.kind().equals("payout") || entries.get(previous.id()) != previous
                 || !previous.recipient().equals(recipient.getUniqueId()) || previous.seen(recipient))
             throw new IllegalStateException("Only an unconsumed payout can change its paperwork");
         if (papers.equals(previous.papers()) && souvenirs.equals(previous.souvenirs()) && bonus == previous.paperworkBonus())
             return previous;
-        return publish(new Entry(previous.id(), previous.sequence(), previous.kind(), previous.hunt(), previous.owner(),
-                previous.recipient(), previous.items(), previous.xp(), Set.copyOf(papers), Map.copyOf(souvenirs), bonus));
+        return new Entry(previous.id(), previous.sequence(), previous.kind(), previous.hunt(), previous.owner(),
+                previous.recipient(), previous.items(), previous.xp(), Set.copyOf(papers), Map.copyOf(souvenirs), bonus);
     }
 
-    private Entry publish(Entry entry) throws IOException {
+    private YamlConfiguration configuration(Entry entry) {
         var yaml = new YamlConfiguration();
         yaml.set("sequence", entry.sequence());
         yaml.set("kind", entry.kind());
@@ -199,7 +208,27 @@ final class DeliveryJournal {
         if (entry.paperworkBonus()) yaml.set("paperwork-bonus", true);
         yaml.set("papers", entry.papers().stream().map(Material::name).sorted().toList());
         entry.souvenirs().forEach((type, item) -> yaml.set("souvenirs." + type.name(), item));
-        GuildData.saveYaml(yaml, directory.resolve(entry.id() + ".yml"));
+        return yaml;
+    }
+
+    void publishLater(Entry entry, GuildWrites writes, Runnable committed,
+                      java.util.function.Consumer<Exception> failed) throws IOException {
+        if (writes == null) {
+            publish(entry);
+            committed.run();
+            return;
+        }
+        String text = configuration(entry).saveToString();
+        Path file = directory.resolve(entry.id() + ".yml");
+        writes.submit(() -> DurableFiles.publish(file, temp -> Files.writeString(temp, text)), () -> {
+            index(entry);
+            committed.run();
+        }, failed);
+    }
+
+    Entry publish(Entry entry) throws IOException {
+        if (entries.get(entry.id()) == entry) return entry;
+        GuildData.saveYaml(configuration(entry), directory.resolve(entry.id() + ".yml"));
         index(entry);
         return entry;
     }
