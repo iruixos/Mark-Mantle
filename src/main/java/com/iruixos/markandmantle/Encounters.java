@@ -32,7 +32,6 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.block.Block;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -101,6 +100,9 @@ final class Encounters implements Listener {
   }
 
   void tick() {
+    // A party can continue with just a guest online. Include its leader once and skip
+    // abandoned sessions without looking up every offline player on every update.
+    Set<UUID> owners = new java.util.LinkedHashSet<>();
     for (Player player : Bukkit.getOnlinePlayers()) {
       Hunt hunt = data.huntFor(player.getUniqueId());
       if (hunt == null || hunt.complete() || player.isDead()) {
@@ -109,10 +111,11 @@ final class Encounters implements Listener {
             && !player.isDead()
             && System.nanoTime() < completionUntil.getOrDefault(player.getUniqueId(), 0L)) continue;
         hideBar(player);
+      } else {
+        owners.add(data.leaderOf(player.getUniqueId()));
       }
     }
-    // Exactly one driver per shared hunt, selected from online members in its world.
-    for (UUID owner : List.copyOf(data.hunts.keySet())) {
+    for (UUID owner : owners) {
       Hunt hunt = data.hunts.get(owner);
       if (hunt == null || hunt.complete() || settling(hunt)) continue;
       try {
@@ -127,11 +130,15 @@ final class Encounters implements Listener {
 
   private void driveHunt(UUID owner, Hunt hunt) {
     Hall hall = data.halls.get(hunt.hall());
-    var online =
-        data.roster(owner).stream()
-            .map(Bukkit::getPlayer)
-            .filter(java.util.Objects::nonNull)
-            .toList();
+    var roster = data.roster(owner);
+    if (roster.size() == 1) {
+      Player solo = Bukkit.getPlayer(owner);
+      if (solo == null) return;
+      if (canDrive(solo, hall)) tickHunt(solo, hunt);
+      else hideBar(solo);
+      return;
+    }
+    var online = roster.stream().map(Bukkit::getPlayer).filter(java.util.Objects::nonNull).toList();
     if (online.isEmpty()) return;
     var locations =
         hunt.entities().stream()
@@ -141,12 +148,7 @@ final class Encounters implements Listener {
             .toList();
     Player player =
         online.stream()
-            .filter(
-                p ->
-                    hall != null
-                        && !p.isDead()
-                        && p.hasPermission(MarkAndMantle.USE_PERMISSION)
-                        && p.getWorld().getUID().equals(hall.world()))
+            .filter(p -> canDrive(p, hall))
             .min(java.util.Comparator.comparingDouble(p -> driverDistance(p, hunt, locations)))
             .orElse(null);
     if (player == null) {
@@ -158,8 +160,7 @@ final class Encounters implements Listener {
       if (member.equals(player)) continue;
       BossBar source = bars.get(player.getUniqueId());
       if (source == null
-          || member.isDead()
-          || !member.getWorld().equals(player.getWorld())
+          || !eligible(member, player.getWorld())
           || driverDistance(member, hunt, locations) > 48 * 48) {
         hideBar(member);
         continue;
@@ -178,6 +179,13 @@ final class Encounters implements Listener {
       bar.progress(source.progress());
       bar.color(source.color());
     }
+  }
+
+  private static boolean canDrive(Player player, Hall hall) {
+    return hall != null
+        && !player.isDead()
+        && player.hasPermission(MarkAndMantle.USE_PERMISSION)
+        && player.getWorld().getUID().equals(hall.world());
   }
 
   private double driverDistance(Player player, Hunt hunt, List<Location> locations) {
@@ -506,20 +514,20 @@ final class Encounters implements Listener {
     if (y <= world.getMinHeight() || y + 2 >= world.getMaxHeight()) {
       return false;
     }
-    Block floor = world.getBlockAt(x, y - 1, z);
-    if (!floor.getType().isSolid()
-        || !floor.getType().isOccluding()
-        || floor.getType() == Material.MAGMA_BLOCK
-        || floor.getType() == Material.ICE
-        || org.bukkit.Tag.LOGS.isTagged(floor.getType())) {
+    Material floor = world.getBlockAt(x, y - 1, z).getType();
+    if (!floor.isSolid()
+        || !floor.isOccluding()
+        || floor == Material.MAGMA_BLOCK
+        || floor == Material.ICE
+        || org.bukkit.Tag.LOGS.isTagged(floor)) {
       return false;
     }
     for (int above = 0; above < 3; above++) {
-      Block space = world.getBlockAt(x, y + above, z);
-      if (!space.getType().isAir()
-          && space.getType() != Material.SHORT_GRASS
-          && space.getType() != Material.FERN
-          && space.getType() != Material.SNOW) {
+      Material space = world.getBlockAt(x, y + above, z).getType();
+      if (!space.isAir()
+          && space != Material.SHORT_GRASS
+          && space != Material.FERN
+          && space != Material.SNOW) {
         return false;
       }
     }
@@ -1604,8 +1612,7 @@ final class Encounters implements Listener {
   }
 
   private UUID owner(Entity mob) {
-    String id = mob.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING);
-    return id == null ? null : UUID.fromString(id);
+    return MarkAndMantle.readUuid(mob.getPersistentDataContainer(), ownerKey);
   }
 
   static boolean near(Location location, Point point, int area) {

@@ -92,6 +92,7 @@ public final class EncounterCheck {
         supplier.set(mat, (Supplier<?>) () -> type);
     }
 
+    private static int playerLookups;
     private static void bootstrap() throws ReflectiveOperationException {
         var chunk = stub(Chunk.class, (name,args) -> onDisk.values().toArray(Entity[]::new));
         var world = stub(World.class, (name,args) -> switch (name) {
@@ -119,7 +120,7 @@ public final class EncounterCheck {
             case "getWorld" -> world;
             case "getWorlds" -> List.of(world);
             case "getEntity" -> loaded.get(args[0]);
-            case "getPlayer" -> players.get(args[0]);
+            case "getPlayer" -> {playerLookups++; yield players.get(args[0]);}
             case "getOnlinePlayers" -> List.copyOf(players.values());
             case "getPluginManager" -> stub(org.bukkit.plugin.PluginManager.class,(m,a) -> null);
             case "getScheduler" -> stub(org.bukkit.scheduler.BukkitScheduler.class,(m,a) -> null);
@@ -417,14 +418,16 @@ public final class EncounterCheck {
         var pack = new Hunt(UUID.randomUUID(),"home",Rank.A,contract(true),0,0,100,24,anchor,null,null,false,false)
                 .withMember(0,new MemberState(null,null,true),anchor,Set.of(OWNER));
         data.setHunt(OWNER,pack);
+        players.remove(OWNER);
+        players.put(ALLY, player(ALLY, anchor));
         spawns = new SpawnFixture(data,pack);
         new Encounters(plugin,data,20,null,null).tick();
         require(data.hunts.get(OWNER).entities().size()==1 && data.hunts.get(OWNER).defeatedCount()==1,
-                "companion unable to reuse the only safe column");
+                "online guest unable to advance a shared pack without the leader on the only safe column");
         dry = null;
         spawns = null;
         players.clear();
-        System.out.println("PASS ordinary island rejection, saved single/pack recovery, mainland issuance anchors, cooldowns and narrow pack terrain");
+        System.out.println("PASS ordinary island rejection, saved single/pack recovery, mainland issuance anchors, cooldowns, leader offline and narrow pack terrain");
     }
 
     private static void batch(Path file) throws Exception {
@@ -527,5 +530,14 @@ public final class EncounterCheck {
         for (Hunt hunt : data.hunts.values()) require(spawns.mobs.containsKey(hunt.target()),"replacement in home world");
         players.clear();
         spawns = null;
+        playerLookups=0;
+        encounters.tick();
+        require(playerLookups==0,"offline hunts caused "+playerLookups+" player lookups during an idle tick");
+        var broken=entity(UUID.randomUUID(),Map.of(MarkAndMantle.guildKey("owner"),"invalid-owner"));
+        loaded.put(broken.getUniqueId(),broken);
+        encounters.reconcileLoaded();
+        require(loaded.containsKey(broken.getUniqueId()),"invalid marker caused removal of an unknown entity");
+        loaded.clear();
+        System.out.println("PASS offline hunts cause no roster lookups and malformed markers do not interrupt entity loading");
     }
 }

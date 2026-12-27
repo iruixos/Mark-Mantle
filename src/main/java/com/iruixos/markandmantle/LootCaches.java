@@ -915,29 +915,17 @@ final class LootCaches implements Listener {
     return tags.has(dropOwner) || tags.has(personalHunt);
   }
 
-  private static UUID readUuid(PersistentDataContainer tags, NamespacedKey key) {
-    if (!tags.has(key, PersistentDataType.STRING)) return null;
-    String value = tags.get(key, PersistentDataType.STRING);
-    if (value == null || value.length() != 36) return null;
-    try {
-      UUID id = UUID.fromString(value);
-      return id.toString().equalsIgnoreCase(value) ? id : null;
-    } catch (IllegalArgumentException malformed) {
-      return null;
-    }
-  }
-
   private GearClaim prepareSlip(Item item, PersistentDataContainer tags) {
     // Old slips could be immortal. Reset their age only on the transition to a finite lifetime.
     if (item.isUnlimitedLifetime()) {
       item.setUnlimitedLifetime(false);
       item.setTicksLived(1);
     }
-    UUID owner = readUuid(tags, dropOwner);
-    UUID hunt = readUuid(tags, personalHunt);
+    UUID owner = MarkAndMantle.readUuid(tags, dropOwner);
+    UUID hunt = MarkAndMantle.readUuid(tags, personalHunt);
     if (owner == null
         || hunt == null
-        || (tags.has(privateDrop) && !owner.equals(readUuid(tags, privateDrop)))) {
+        || (tags.has(privateDrop) && !owner.equals(MarkAndMantle.readUuid(tags, privateDrop)))) {
       loadedSlips.remove(item);
       return null;
     }
@@ -961,7 +949,7 @@ final class LootCaches implements Listener {
     if (!hasClaimTag(tags)) {
       // Older owner-bound physical gear has just the private pickup restriction.
       if (tags.has(privateDrop)
-          && !event.getEntity().getUniqueId().equals(readUuid(tags, privateDrop)))
+          && !event.getEntity().getUniqueId().equals(MarkAndMantle.readUuid(tags, privateDrop)))
         event.setCancelled(true);
       return;
     }

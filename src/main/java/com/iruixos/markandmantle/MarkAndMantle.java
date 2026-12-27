@@ -76,6 +76,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.MapMeta;
 import org.bukkit.map.MapView;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.BoundingBox;
@@ -384,6 +385,18 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   static NamespacedKey guildKey(String key) {
     // Keep the persisted keys used by existing entities, items, players, and chunks.
     return NamespacedKey.fromString("bountyguild:" + key);
+  }
+
+  static UUID readUuid(PersistentDataContainer tags, NamespacedKey key) {
+    if (!tags.has(key, PersistentDataType.STRING)) return null;
+    String value = tags.get(key, PersistentDataType.STRING);
+    if (value == null || value.length() != 36) return null;
+    try {
+      UUID id = UUID.fromString(value);
+      return id.toString().equalsIgnoreCase(value) ? id : null;
+    } catch (IllegalArgumentException malformed) {
+      return null;
+    }
   }
 
   private void printStartupBanner() {
