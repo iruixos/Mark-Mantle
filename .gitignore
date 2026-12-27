@@ -2,3 +2,4 @@
 /MarkAndMantle-*-source.zip
 __pycache__/
 *.pyc
+*.kate-swp
