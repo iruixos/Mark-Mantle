@@ -113,8 +113,7 @@ final class BountyRotation {
         new Random(avoidRepeats ? scopeSeed : scopeSeed ^ (version * 0x9E3779B97F4A7C15L)));
     int start =
         avoidRepeats
-            ? (int)
-                Math.floorMod(Math.floorMod(version, ordered.size()) * (long) count, ordered.size())
+            ? Math.floorMod(Math.floorMod(version, ordered.size()) * (long) count, ordered.size())
             : 0;
     List<Contract> choices = new ArrayList<>(count);
     for (int i = 0; i < count; i++) choices.add(ordered.get((start + i) % ordered.size()));

@@ -7,6 +7,7 @@
     <artifactId>markandmantle</artifactId>
     <version>1.1.0</version>
     <name>Mark &amp; Mantle</name>
+    <url>https://iruixos.com/#plugins/markandmantle</url>
     <description>Guild halls and ranked mob bounties for Minecraft Paper.</description>
     <licenses>
         <license>
@@ -78,7 +79,8 @@
                 <version>3.14.1</version>
                 <configuration>
                     <compilerArgs>
-                        <arg>-Xlint:deprecation</arg>
+                        <!-- The plugin persists YAML and terrain records. Internal exceptions never use object serialization. -->
+                        <arg>-Xlint:all,-classfile,-serial</arg>
                         <arg>-Werror</arg>
                     </compilerArgs>
                 </configuration>

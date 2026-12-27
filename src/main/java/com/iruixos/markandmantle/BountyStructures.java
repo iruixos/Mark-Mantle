@@ -1682,7 +1682,8 @@ final class BountyStructures implements org.bukkit.event.Listener {
 
   private static final class SiteRejected extends RuntimeException {
     SiteRejected(String reason) {
-      super(reason);
+      // Expected while trying alternative elevations. Only the rejection reason is reported.
+      super(reason, null, false, false);
     }
   }
 

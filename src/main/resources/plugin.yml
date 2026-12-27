@@ -2,6 +2,8 @@ name: MarkAndMantle
 version: '${project.version}'
 main: com.iruixos.markandmantle.MarkAndMantle
 api-version: '26.4.1'
+author: iruixos
+website: 'https://iruixos.com/#plugins/markandmantle'
 softdepend: [CoreProtect, WorldGuard, LWC, Nexora]
 description: "Mark & Mantle adds guild halls and ranked mob bounty contracts."
 commands:

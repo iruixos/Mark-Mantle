@@ -57,7 +57,7 @@ bounties:
     preferred-max-distance: 800
     allow-remote-search: false
     protection:
-      # Read recorded placements while surveying new wilderness bounty sites (CoreProtect 24.1/API 13).
+      # Read recorded placements while surveying new wilderness bounty sites (supported CoreProtect API 13 builds).
       # The terrain survey continues if history is unavailable. Hall upkeep, cleanup and rewards use current protections.
       coreprotect: true
       worldguard: true
@@ -164,7 +164,7 @@ profile-registry-version: 23
 # Each profile has its own catalogue.
 profiles:
   # Each profile has its own contracts-<profile>.yml. Add new lowercase IDs here.
-  # Missing catalogues are created on startup; existing catalogues are never overwritten.
+  # Missing catalogues are created on startup. Keep backups of custom catalogues before an upgrade.
   frontier: {}
   badlands: {}
   frost: {}
