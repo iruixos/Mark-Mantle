@@ -927,6 +927,14 @@ public final class RecyclingCheck {
                 new CombatLoadout(null,null,null,null,Map.of()),"frontier:test",List.of(),1,1);
         var rolled = catalogue.roll(GuildData.Rank.D,contract,new Random(42)).getFirst();
         check(issuer.identify(rolled).tier()==Tier.COMMON,"normal catalogue roll carries its original tier");
+        for (boolean duplicates : List.of(true, false)) {
+            var repeated = new GuildData.Contract("test","test",contract.mob(),List.of(),contract.combat(),
+                    "frontier:test",List.of(),1,1,new BountyLoot.Rolls(3,1,100,duplicates),2,false);
+            var results = catalogue.roll(GuildData.Rank.D,repeated,new Random(42));
+            check(results.size()==(duplicates?4:1) && results.stream().allMatch(i -> i.getType()==Material.IRON_SWORD)
+                    && results.stream().map(issuer::identify).distinct().count()==results.size(),
+                    "single-entry catalogue must respect duplicates, exhaustion and separate serials");
+        }
         var old = new Stack(Material.IRON_SWORD,1);
         var id = UUID.randomUUID();
         var saved = issuer.identify(deliveries.issuedGear(id,owner.id,List.of(old)).getFirst());

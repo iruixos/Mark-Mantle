@@ -7,9 +7,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -27,8 +29,9 @@ final class BountyLoot {
   private final Map<Rank, Table<Table<Gear>>> multiRanks;
   private final Map<Rank, Rolls> singleRolls, multiRolls;
 
-  private RecyclingGear issuer;
-  private final List<Gear> catalogue = new ArrayList<>();
+  private final RecyclingGear issuer;
+  // Plain names collapse old colours and punctuation. Preserve catalogue order and all collisions.
+  private final Map<String, List<Gear>> byName = new HashMap<>();
 
   record Rolls(int guaranteed, int bonus, double chance, boolean duplicates) {
     static Rolls read(ConfigurationSection s) {
@@ -119,7 +122,16 @@ final class BountyLoot {
       Map<Rank, Table<Table<Gear>>> ranks,
       Map<Rank, Table<Table<Gear>>> multiRanks,
       Map<Rank, Rolls> singleRolls,
-      Map<Rank, Rolls> multiRolls) {
+      Map<Rank, Rolls> multiRolls,
+      RecyclingGear issuer,
+      List<Gear> catalogue) {
+    this.issuer = issuer;
+    if (issuer != null) {
+      for (Gear gear : catalogue) {
+        String name = label(gear.template().getItemMeta().displayName());
+        byName.computeIfAbsent(name, ignored -> new ArrayList<>()).add(gear);
+      }
+    }
     this.ranks = Map.copyOf(ranks);
     this.multiRanks = Map.copyOf(multiRanks);
     this.singleRolls = Map.copyOf(singleRolls);
@@ -132,35 +144,40 @@ final class BountyLoot {
         contract.equipmentRolls() != null
             ? contract.equipmentRolls()
             : (contract.pack() ? multiRolls : singleRolls).get(rank);
-    var result = new ArrayList<ItemStack>();
-    var used = new java.util.HashSet<String>();
     int count = rules.count(random);
+    var result = new ArrayList<ItemStack>(count);
+    Set<String> used = count > 1 && !rules.duplicates() ? new HashSet<>() : null;
     for (int i = 0; i < count; i++) {
-      var eligible =
-          table.entries().stream()
-              .filter(
-                  e ->
-                      rules.duplicates()
-                          || e.value().entries().stream()
-                              .anyMatch(g -> !used.contains(g.value().cataloguePath())))
-              .toList();
-      // A custom catalogue may have fewer unique entries than the configured rolls.
-      // Stop rather than violate the no-duplicates setting.
-      if (eligible.isEmpty()) break;
-      var pool =
-          new Table<>(eligible, eligible.stream().mapToDouble(Weighted::chance).sum()).roll(random);
-      var items =
-          pool.entries().stream()
-              .filter(e -> rules.duplicates() || !used.contains(e.value().cataloguePath()))
-              .toList();
+      // No filtering or weight recomputation is needed until an entry has been excluded.
       Gear gear =
-          new Table<>(items, items.stream().mapToDouble(Weighted::chance).sum()).roll(random);
-      used.add(gear.cataloguePath());
+          used == null || used.isEmpty()
+              ? table.roll(random).roll(random)
+              : rollRemaining(table, used, random);
+      if (gear == null) break;
+      if (used != null) used.add(gear.cataloguePath());
       ItemStack item = gear.roll(random);
       if (issuer != null) issuer.issue(item, gear.tier(), java.util.UUID.randomUUID());
       result.add(item);
     }
     return List.copyOf(result);
+  }
+
+  // Retain the configured pool weights, then draw from the remaining items in that pool.
+  private static Gear rollRemaining(
+      Table<Table<Gear>> table, Set<String> used, RandomGenerator random) {
+    var eligible =
+        table.entries().stream()
+            .filter(
+                e ->
+                    e.value().entries().stream()
+                        .anyMatch(g -> !used.contains(g.value().cataloguePath())))
+            .toList();
+    if (eligible.isEmpty()) return null; // A small custom catalogue can run out of unique items.
+    var pool =
+        new Table<>(eligible, eligible.stream().mapToDouble(Weighted::chance).sum()).roll(random);
+    var items =
+        pool.entries().stream().filter(e -> !used.contains(e.value().cataloguePath())).toList();
+    return new Table<>(items, items.stream().mapToDouble(Weighted::chance).sum()).roll(random);
   }
 
   static void updateDefaultStyle(
@@ -238,15 +255,13 @@ final class BountyLoot {
 
     var ranks = readRanks(GuildData.child(config, "ranks"), pools);
     var multi = readRanks(GuildData.child(config, "multi-target-ranks"), pools);
-    var result =
-        new BountyLoot(
-            ranks,
-            multi,
-            readRolls(config, "equipment-rolls.single-target"),
-            readRolls(config, "equipment-rolls.multi-target"));
-    result.issuer = issuer;
-    result.catalogue.addAll(catalogue);
-    return result;
+    return new BountyLoot(
+        ranks,
+        multi,
+        readRolls(config, "equipment-rolls.single-target"),
+        readRolls(config, "equipment-rolls.multi-target"),
+        issuer,
+        catalogue);
   }
 
   private static Map<Rank, Rolls> readRolls(ConfigurationSection config, String path) {
@@ -310,7 +325,7 @@ final class BountyLoot {
                       .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)));
     }
     List<Component> lore = new ArrayList<>();
-    for (String line : entry.getStringList("lore")) {
+    for (String line : GuildData.savedList(entry, "lore", String.class)) {
       lore.add(
           mini.deserialize(line, rarityTag)
               .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
@@ -386,20 +401,16 @@ final class BountyLoot {
     var meta = item.getItemMeta();
     String name = label(meta.displayName());
     if (name.isEmpty()) return null;
-    var lore =
-        meta.lore() == null
-            ? List.<String>of()
-            : meta.lore().stream().map(BountyLoot::label).toList();
+    var lines = meta.lore();
+    var lore = lines == null ? List.<String>of() : lines.stream().map(BountyLoot::label).toList();
     RecyclingGear.Tier prefix = null;
     for (var tier : RecyclingGear.Tier.values()) {
       String rank = tier.name().toLowerCase(Locale.ROOT);
       if (name.startsWith("[" + rank + "] ") && name.length() > rank.length() + 3) prefix = tier;
     }
-    boolean knownName = false;
-    for (var gear : catalogue) {
+    var candidates = byName.getOrDefault(name, List.of());
+    for (var gear : candidates) {
       var template = gear.template();
-      if (!name.equals(label(template.getItemMeta().displayName()))) continue;
-      knownName = true;
       if (template.getType() != item.getType()) continue;
       var expected = template.lore();
       if (expected != null
@@ -411,7 +422,7 @@ final class BountyLoot {
               || lore.isEmpty() && styledTitle(meta.displayName()))) return gear.tier();
     }
     // Retired catalogue entries still carry the old rarity title and the corresponding guild lore.
-    if (!knownName
+    if (candidates.isEmpty()
         && prefix != null
         && lore.contains(prefix.name().toLowerCase(Locale.ROOT) + " bounty loot")
         && RecyclingGear.fixedEquipment(item.getType())) return prefix;
@@ -434,19 +445,21 @@ final class BountyLoot {
     if (issuer == null || issuer.stamped(item)) return item;
     ItemStack copy = item.clone();
     var tier = legacyTier(item);
-    if (tier == null)
+    if (tier == null) {
+      var title = item.getItemMeta().displayName();
+      var lore = item.lore();
       tier =
-          catalogue.stream()
+          byName.getOrDefault(label(title), List.of()).stream()
               .filter(
                   gear ->
                       gear.template().getType() == item.getType()
                           && java.util.Objects.equals(
-                              gear.template().getItemMeta().displayName(),
-                              item.getItemMeta().displayName())
-                          && java.util.Objects.equals(gear.template().lore(), item.lore()))
+                              gear.template().getItemMeta().displayName(), title)
+                          && java.util.Objects.equals(gear.template().lore(), lore))
               .map(Gear::tier)
               .min(java.util.Comparator.naturalOrder())
               .orElse(RecyclingGear.Tier.COMMON);
+    }
     var id =
         java.util.UUID.nameUUIDFromBytes(
             ("legacy-gear/" + hunt + "/" + owner + "/" + position)
