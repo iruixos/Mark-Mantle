@@ -182,10 +182,10 @@ public final class DeliveryCheck {
         var entry = journal.stage(account.player, "payout", UUID.randomUUID(), account.id, List.of(), 1);
         Path receipt = receipts.resolve(entry.id() + ".yml");
         String validReceipt = Files.readString(receipt);
-        for (String field : List.of("papers", "souvenirs")) {
+        for (String field : List.of("papers", "souvenirs", "sequence", "paperwork-bonus")) {
             var yaml = new YamlConfiguration();
             yaml.loadFromString(validReceipt);
-            yaml.set(field, false);
+            yaml.set(field, field.equals("paperwork-bonus") ? "invalid" : false);
             String malformed = yaml.saveToString();
             Files.writeString(receipt, malformed);
             try {

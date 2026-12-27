@@ -133,6 +133,10 @@ final class DeliveryJournal {
               || !yaml.isList("items")
               || !yaml.isInt("xp"))
             throw new IllegalArgumentException("Invalid identity or payout");
+          if (yaml.contains("sequence") && !yaml.isLong("sequence") && !yaml.isInt("sequence"))
+            throw new IllegalArgumentException("Invalid delivery sequence");
+          if (yaml.contains("paperwork-bonus") && !yaml.isBoolean("paperwork-bonus"))
+            throw new IllegalArgumentException("Invalid paperwork bonus");
           var items = new ArrayList<ItemStack>();
           for (Object raw : yaml.getList("items")) {
             if (!(raw instanceof ItemStack item) || item.isEmpty())
@@ -143,6 +147,8 @@ final class DeliveryJournal {
           var souvenirs = new HashMap<Material, ItemStack>();
           for (String type : GuildData.savedList(yaml, "papers", String.class)) {
             Material material = Material.valueOf(type);
+            if (material != Material.WRITTEN_BOOK && material != Material.FILLED_MAP)
+              throw new IllegalArgumentException("Invalid paperwork type " + type);
             papers.add(material);
           }
           if (!papers.isEmpty() && hunt == null)
@@ -152,7 +158,10 @@ final class DeliveryJournal {
             for (String type : returned.getKeys(false)) {
               Material material = Material.valueOf(type);
               ItemStack item = returned.getItemStack(type);
-              if (!papers.contains(material) || item == null || item.isEmpty())
+              if (!papers.contains(material)
+                  || item == null
+                  || item.isEmpty()
+                  || item.getType() != material)
                 throw new IllegalArgumentException("Invalid paperwork souvenir " + type);
               souvenirs.put(material, item);
             }

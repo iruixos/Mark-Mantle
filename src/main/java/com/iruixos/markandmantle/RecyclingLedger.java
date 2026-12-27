@@ -55,6 +55,8 @@ final class RecyclingLedger {
         var yaml = new YamlConfiguration();
         yaml.load(file.toFile());
         var id = UUID.fromString(file.getFileName().toString().replaceFirst("\\.yml$", ""));
+        if (!file.getFileName().toString().equals(id + ".yml"))
+          throw new IOException("Noncanonical recycling sale filename " + file);
         String hall = GuildData.required(yaml, "hall");
         var owner = UUID.fromString(GuildData.required(yaml, "owner"));
         List<UUID> gear =
@@ -70,8 +72,13 @@ final class RecyclingLedger {
             throw new IOException("Invalid payout '" + text + "' in " + file, invalid);
           }
         }
+        // Bukkit's numeric getters also narrow doubles and longs. An overflowing
+        // collection bitmask could otherwise make already paid slots look unclaimed.
+        if (!yaml.isInt("collected")
+            || !(yaml.isLong("private-until") || yaml.isInt("private-until")))
+          throw new IOException("Invalid collection mask or reservation time in " + file);
         long until = yaml.getLong("private-until");
-        int collected = yaml.getInt("collected", -1);
+        int collected = yaml.getInt("collected");
         int first = yaml.getInt("first-slot");
         if (yaml.contains("first-slot") && !yaml.isInt("first-slot")
             || first < 0
@@ -173,9 +180,8 @@ final class RecyclingLedger {
     }
   }
 
-  // A clicked stack already has a durable, personal delivery. After an interruption the claimant
-  // can
-  // receive it on login even if the station has since served another person.
+  // A clicked stack already has a personal delivery. The claimant can receive it
+  // on login even if the station has since served another person.
   void releaseOfflineReservations(
       DeliveryJournal deliveries, java.util.function.Predicate<UUID> offline) throws IOException {
     for (Sale sale : List.copyOf(open.values())) {

@@ -817,6 +817,31 @@ public final class RecyclingCheck {
         System.out.println("PASS disabled bonuses, zero cap, malformed YAML, invalid item types, quantities and impossible single-item payouts");
     }
 
+    private void malformedSales() throws Exception {
+        var dir = Files.createDirectory(Path.of("malformed-ledger"));
+        var test = new RecyclingLedger(dir);
+        var quote=issuer.quote(List.of(issue(Material.IRON_SWORD,Tier.COMMON,0)),test::spent,rates);
+        var sale=test.sell("isolated", UUID.randomUUID(), "Hunter", quote, System.currentTimeMillis());
+        var path=dir.resolve(sale.id()+".yml");
+        String original=Files.readString(path);
+        for (var row : List.of(Map.entry("collected",4294967296L),Map.entry("collected",0.5),Map.entry("private-until",1.5))) {
+            var yaml=new YamlConfiguration();
+            yaml.loadFromString(original);
+            yaml.set(row.getKey(),row.getValue());
+            String changed=yaml.saveToString();
+            Files.writeString(path,changed);
+            try {
+                new RecyclingLedger(dir);
+                throw new AssertionError("coerced saved sale " + row);
+            } catch (java.io.IOException expected) {
+                check(Files.readString(path).equals(changed), "rewrote a malformed sale");
+            }
+        }
+        Files.writeString(path,original);
+        check(new RecyclingLedger(dir).active("isolated")!=null, "valid sale blocked after repair");
+        System.out.println("PASS corrupt collection masks and fractional timestamps never reopen a sold stack");
+    }
+
     private void offlineClaim() throws Exception {
         User hunter = new User();
         var signed = issue(Material.IRON_SWORD,Tier.COMMON,0);
@@ -1073,6 +1098,6 @@ public final class RecyclingCheck {
         fixture.surpriseExchange(); fixture.singleExchangeAndMiss();
         fixture.disableSupplements(); fixture.pricing(); fixture.rateValidation(); fixture.configurableRates();
         fixture.feedback(); fixture.historicalDeposits();
-        fixture.workflow(); fixture.offlineClaim(); fixture.upgradeFloorStation(); fixture.upgradeTideglass();
+        fixture.workflow(); fixture.malformedSales(); fixture.offlineClaim(); fixture.upgradeFloorStation(); fixture.upgradeTideglass();
     }
 }
