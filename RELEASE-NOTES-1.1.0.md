@@ -19,6 +19,8 @@ Hunt solo or with friends across six guild halls and 348 contracts. This main-br
 
 ## Checks
 
-The release was exercised on isolated Paper servers with saved player data, interrupted hall operations and repeated reward claims. A seeded comparison against 1.0.4-dev.3 covered all 348 contracts and produced the same equipment, titles, lore and enchantments. Gameplay checks used server-side players. Review your own permissions, protection rules and shop prices on a staging copy before reopening your server.
+On isolated Paper servers, all 50 archived builds carried a paid bounty and a pending reward into 1.1.0. Each pending reward paid once. Inventory, XP and journal history matched after restarting again. The six hall designs restored their terrain in all four orientations. Separate recovery checks interrupted both creation and removal.
+
+A seeded comparison against 1.0.4-dev.3 covered all 348 contracts and produced the same equipment, titles, lore and enchantments. Gameplay checks used server-side players. Review your own permissions, protection rules and shop prices on a staging copy before reopening your server.
 
 [Installation and rollback](https://github.com/iruixos/Mark-Mantle/blob/main/INSTALL.md) · [Trader guide](https://github.com/iruixos/Mark-Mantle/blob/main/docs/TRADER_EDITOR.md)

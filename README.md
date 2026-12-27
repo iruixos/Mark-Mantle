@@ -187,7 +187,7 @@ On startup the plugin checks loaded golems for its Guild Guard tag. When another
 
 At Tideglass, one guard starts near the front steps and one at the rear wharf. Each walks back to its own entrance after drifting more than five blocks while idle. At other halls, both guards start near the front steps. If a guard strays beyond 32 blocks of the hall centre, its slot refills when there is clear footing at its entrance.
 
-Choose a separate hall ID, layout and profile to reuse a design with a different catalogue. For example, `/mam guildhall preview harbor east --layout tideglass --profile frontier` previews a Tideglass hall with frontier contracts. The six stock profiles supply 58 contracts each, 348 in total. Visitors can use the service desks, ordinary chests, barrels, blast furnaces and other public workstations. Hall beds follow the world’s sleep rules. [Guild hall floor plans (PDF)](docs/guild-hall-floor-plans.pdf)
+Choose a separate hall ID, layout and profile to reuse a design with a different catalogue. For example, `/mam guildhall preview harbor east --layout tideglass --profile frontier` previews a Tideglass hall with frontier contracts. The six stock profiles supply 58 contracts each, 348 in total. Visitors can use the service desks, ordinary chests, barrels, blast furnaces and other public workstations. Hall beds follow the world’s sleep rules. [Original guild hall floor plans (1.0.0 PDF)](docs/guild-hall-floor-plans.pdf)
 
 ## Commands and permissions
 
@@ -257,6 +257,8 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 | `equipment-loot.yml` | Set the equipment pools and drop probabilities for credited kills. |
 | `guild-trader.yml` | Set exchange rates, wares, bundle quantities and displayed prices for every Guild Trader. |
 | `recycling-rates.yml` | Set rarity and material payments, both enchantment payments and their caps, and reputation-based surprise drops. |
+
+In a contract, keep `rank` and `rewards` at the top level and put `abilities` under `combat`. For instance, `abilities: [CHARGE, SHIELD]` gives the target two abilities. The cooldown defaults to 12 seconds. If you set `combat.ability-cooldown-seconds`, use a whole number from 5 to 120.
 
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
 

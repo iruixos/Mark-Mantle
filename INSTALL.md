@@ -9,14 +9,14 @@ Use **Minecraft Java Edition 26.4.1**, **Paper 26.4.1 build 88 beta** and **Java
 3. Stand on dry, fairly level ground at the intended front steps. Run `/mam guildhall preview stonewatch south`. South faces **out** of the door. Check the outline, move clear and run `/mam guildhall create stonewatch` within two minutes.
 4. Use an ordinary account to open the receptionist’s menu and the white D-rank lectern. Keep two empty slots for a contract book and map. See [your first bounty](README.md#your-first-bounty) and [hall placement](README.md#place-a-guild-hall).
 
-[Getting started (PDF)](docs/Mark-and-Mantle-Getting-Started.pdf) · [Floor plans (PDF)](docs/guild-hall-floor-plans.pdf)
+[Getting started (PDF)](docs/Mark-and-Mantle-Getting-Started.pdf) · [Original 1.0.0 floor plans (PDF)](docs/guild-hall-floor-plans.pdf)
 
 ## Updating an existing server
 
 1. Stop Paper and take a matched backup of the server JAR, worlds, players, plugin JARs, plugin data and protection databases. Take a copy of the entire `plugins/MarkAndMantle/` folder, including hidden files. Keep the player journals, reward receipts, hall terrain records, wilderness journals, recycling ledger, `recycling/issuer.key` and `migrations/catalogues.yml` together.
 2. Rehearse the update on a copy. Upgrade Paper and install one compatible JAR per plugin. Replace the previous MarkAndMantle JAR with `MarkAndMantle-1.1.0.jar`. Keep your data, configurations and catalogues. Apply the permission changes below before reopening the server.
 3. Start the copy. Check the console for migration, protection and recovery notices. Visit existing halls and test one normal and one restricted account. Check active hunts, the journal, merchant prices and a reward turn-in. Use `/mam guildhall list` and `/mam bounty structures` to inspect any deferred work.
-4. If a journal is unreadable, keep it and restore the matching file from backup or repair the reported entry while Paper is stopped. An empty legacy progression file needs attention before import. A malformed list of contract ranks, abilities or rewards must be fixed before use. Deleting a payment receipt or replacing the issuer key can break recovery.
+4. If a journal is unreadable, keep it and restore the matching file from backup or repair the reported entry while Paper is stopped. An empty legacy progression file needs attention before import. A malformed list of contract ranks, combat abilities or rewards must be fixed before use. Deleting a payment receipt or replacing the issuer key can break recovery.
 5. Review your [trader configuration](docs/TRADER_EDITOR.md) before enabling the optional browser editor. Existing shops use the stock exchange rates if the exchange section is missing. Use `/mam trader reload` to apply validated trader settings. Other configuration changes need a restart.
 
 **BountyGuild installations.** Remove the old BountyGuild JAR before startup. With only `plugins/BountyGuild/` present, Mark & Mantle migrates the folder automatically. If both data folders exist, startup stops so you can reconcile them from a matched backup. See [older upgrade notes](docs/LEGACY_UPGRADES.md) for release candidates, including changed lecterns, equipment tables and recycling stations.
@@ -45,12 +45,13 @@ These versions were checked together on Paper 26.4.1. Each companion has its own
 | [Duskweaver 1.5.0](https://github.com/iruixos/Duskweaver/releases) | Time and sleep rules coexist with guild hunts. |
 | [Nexora 1.4.0](https://github.com/iruixos/Nexora/releases) | Registered gates reserve space in their own world. |
 | WorldGuard 7.0.22 with WorldEdit 7.4.7-beta-01 | Guild construction respects region boundaries and global construction restrictions. |
+| [LWC Paper 2.5.0](https://modrinth.com/plugin/lwc/version/6noAFWEl) on SQLite | Locks protect their coordinates even when the block is gone. Guild withdrawals check both halves of a double chest. |
 
 When replacing SimpleDeathChest, recover outstanding graves using that plugin and disable it before enabling the VanillaPlusSuite death chest module. The new module starts with new deaths.
 
 CoreProtect supplies **optional** historical evidence during new wilderness surveys. The API 13 adapter recognises 24.1 on SQLite, DuckDB and MySQL, and the tested local build `25.0+local.060d4da.mc26.4.1` on SQLite and DuckDB. The 26.4.1 server checks used the latter. MySQL was not exercised in this release. Other builds and database engines need separate validation. If the lookup is unavailable or still running when a survey finishes, current protections and terrain decide the site. Hall upkeep, chest recovery and cleanup use current conditions. Back up the full database separately before changing CoreProtect versions.
 
-LWC is optional. Check the integration log and a locked block on your own staging server if you use it. An installed protection plugin that reports an unavailable lock or region service can defer guild edits.
+If you use LWC, check a private lock and a donation chest on the staging server with a non-operator account. A hunter may be able to look inside without permission to withdraw. If the lock service is unavailable, guild edits and withdrawals can be deferred. Review the integration log before granting access.
 
 ## Equipment loot recovery
 
