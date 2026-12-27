@@ -975,10 +975,25 @@ public final class RecyclingCheck {
         owner.press();check(ledger.active(hall.blockRecordIdentity())==null,"expired button does not exchange gear");
         owner.open();check(owner.top.getItem(0).equals(epic),"expired quote preserves the deposit");
         var depositSnapshot=owner.tags.get(MarkAndMantle.guildKey("recycling-deposits"),PersistentDataType.BYTE_ARRAY);
+        var field = MarkAndMantle.class.getDeclaredField("activeHallWrites");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked") var writes = (Set<String>)field.get(plugin);
+        writes.add(hall.id());
+        owner.press();
+        check(ledger.active(hall.blockRecordIdentity())==null
+                && Arrays.equals(depositSnapshot,owner.tags.get(MarkAndMantle.guildKey("recycling-deposits"),PersistentDataType.BYTE_ARRAY)),
+                "sale committed while hall removal was queued");
+        writes.remove(hall.id());
         owner.press();var sale=ledger.active(hall.blockRecordIdentity());
         finishFeedback();
         check(sale!=null && spot.chest(world.world).getType()==RecyclingStations.OUTPUT,"confirmed payout turns chest waxed");
         sign("Claim Payout",owner.player.getName(),NamedTextColor.GOLD);
+        var intent = root.resolve(hall.id()+".pending");
+        new HallJournal(hall,HallJournal.Action.REMOVE).write(intent);
+        plugin.restoreHallIntent(intent);
+        check(Files.notExists(intent) && plugin.servingHall(hall) && recycler.hasPayout(hall),
+                "cold recovery must unlock the existing sale without destroying the hall");
+        System.out.println("PASS queued hall removal rejects new sales and legacy pending removal yields to an unpaid sale");
         check(sale.privateUntil()-System.currentTimeMillis()>599_000 && !sale.availableTo(other.id,sale.privateUntil()-1)
                 && sale.availableTo(other.id,sale.privateUntil()),"private boundary");
         other.top=other.empty;other.open();check(other.top==other.empty && other.messages.getLast().contains("reserved"),"private payout ACL");

@@ -628,6 +628,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         && !unreadableHallJournals.contains("*");
   }
 
+  // Hall removal reserves its ID before the writer publishes its intent. No new payout
+  // may be committed in that gap, or the pending removal would lock its own chest.
+  boolean servingHall(Hall hall) {
+    return !activeHallWrites.contains(hall.id()) && editableHall(hall);
+  }
+
   private void requireHallPlacementRegion(World world, BoundingBox bounds) {
     String reason = bountyStructures.protection().registeredRegion(world, bounds);
     if (reason != null) throw new IllegalStateException(reason);
@@ -1715,6 +1721,26 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     return blockRecord(hall).resolveSibling(hall.id() + ".pending");
   }
 
+  void restoreHallIntent(Path file) throws IOException {
+    HallJournal entry = HallJournal.read(file);
+    Hall hall = entry.hall();
+    // Older builds could record a sale while queuing removal. The station aborts before
+    // changing terrain when money is owed. Keep the registered hall available for collection.
+    if (entry.action() == HallJournal.Action.REMOVE
+        && hall.equals(data.halls.get(hall.id()))
+        && recycler != null
+        && recycler.hasPayout(hall)) {
+      DurableFiles.retire(file);
+      getLogger()
+          .warning(
+              "Cancelled removal of "
+                  + hall.id()
+                  + " because a recycling payout is waiting. Collect it before removing the hall.");
+      return;
+    }
+    pendingHalls.put(hall.id(), entry);
+  }
+
   private void startHalls() {
     Path directory = getDataFolder().toPath().resolve("hall-blocks");
     try {
@@ -1722,8 +1748,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       try (var files = Files.newDirectoryStream(directory, "*.pending")) {
         for (Path file : files) {
           try {
-            HallJournal entry = HallJournal.read(file);
-            pendingHalls.put(entry.hall().id(), entry);
+            restoreHallIntent(file);
           } catch (IOException | RuntimeException failure) {
             unreadableHallJournals.add(
                 file.getFileName().toString().replaceFirst("\\.pending$", ""));
@@ -3902,12 +3927,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private boolean atStation(Location location, Station station) {
-    if (data.halls.get(station.hall().id()) != station.hall()
-        || pendingHalls.containsKey(station.hall().id())
-        || unreadableHallJournals.contains("*")
-        || unreadableHallJournals.contains(station.hall().id())) {
+    if (data.halls.get(station.hall().id()) != station.hall() || !servingHall(station.hall()))
       return false;
-    }
     Hall hall = station.hall();
     Point point = hall.lectern(station.rank());
     World world = location.getWorld();

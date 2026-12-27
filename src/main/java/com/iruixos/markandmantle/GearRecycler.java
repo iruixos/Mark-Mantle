@@ -185,7 +185,7 @@ final class GearRecycler implements Listener {
   }
 
   private boolean access(Player p, Spot spot) {
-    if (!plugin.editableHall(spot.hall())
+    if (!plugin.servingHall(spot.hall())
         || !p.hasPermission(MarkAndMantle.USE_PERMISSION)
         || p.getGameMode() == GameMode.SPECTATOR
         || !p.getWorld().getUID().equals(spot.hall().world())
