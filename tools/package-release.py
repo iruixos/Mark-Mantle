@@ -18,10 +18,9 @@ def checksums(payload):
     return "".join(f"{sha256(payload[name]).hexdigest()}  {name}\n" for name in sorted(payload))
 
 
-def companions(path):
-    pins = ROOT / "tools/companion-checksums.txt"
+def companions(path, pins):
     with (nullcontext() if path.is_dir() else ZipFile(path)) as archive:
-        for line in pins.read_text(encoding="utf-8").splitlines():
+        for line in pins.decode("utf-8").splitlines():
             expected, name = line.split(maxsplit=1)
             relative = Path(name)
             if relative.parent != Path("companions") or relative.suffix != ".jar":
@@ -67,9 +66,12 @@ def main():
         "companions/licenses/Duskweaver-LICENSE.txt", "companions/licenses/Reapwright-LICENSE.txt",
         "companions/licenses/VanillaPlusSuite-LICENSE.txt", "companions/licenses/WayBridge-LICENSE.txt",
     ]
-    payload = {name: (ROOT / name).read_bytes() for name in files}
+    # Git can accept different working-tree line endings for the same committed licence.
+    # Package bytes from the verified export so every checkout produces the same bundle.
+    with ZipFile(target / f"{jar.stem}-source.zip") as source:
+        payload = {name: source.read(f"{jar.stem}/{name}") for name in files}
     payload[f"plugins/{jar.name}"] = jar_bytes
-    payload.update(companions(args.companions))
+    payload.update(companions(args.companions, payload["tools/companion-checksums.txt"]))
     payload["SHA256SUMS"] = checksums(payload).encode()
 
     with TemporaryDirectory(prefix="package-", dir=target) as tmp:
