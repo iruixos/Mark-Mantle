@@ -1,3 +1,7 @@
+# Mark & Mantle 1.1.0
+
+[Read the 1.1.0 release notes](RELEASE-NOTES-1.1.0.md) for Paper 26.4.1, the Guild Trader editor, reward and hall recovery changes, and [permission migration](INSTALL.md#permissions).
+
 # Mark & Mantle 1.0.2
 
 Fixed extra Guild Guard iron golems at guild halls. Mark & Mantle now reconciles its hall-tagged guards with the two guard posts as the area loads. Only golems carrying the plugin’s Guild Guard tag are eligible for cleanup. Golems in unloaded chunks are checked when those chunks load.

@@ -1,10 +1,31 @@
-![Mark & Mantle](assets/header.png)
+<p align="center">
+  <img src="assets/icon.png" alt="Mark &amp; Mantle guild crest with a sealed contract" width="180" height="180" />
+</p>
 
-# Mark & Mantle
+<h1 align="center">Mark &amp; Mantle</h1>
 
-Mark & Mantle adds a bounty hunters’ guild to Minecraft. Players pick a contract at a guild hall, follow a map into the wilderness and return with a story for the guild journal. They can hunt solo or invite friends, earn promotions from D to S and take on tougher marks for better rewards.
+<p align="center">
+  <strong>Choose a bounty, track your mark and earn your place in the guild.</strong>
+</p>
 
-The six stock guild halls offer 348 contracts across five ranks. A-rank hunts can lead to a wilderness camp, and S-rank hunts can lead to a watchtower. Back at the hall, hunters can recycle unwanted guild gear, trade with the Guild Trader and claim milestones from the receptionist.
+<p align="center">
+  <a href="https://iruixos.com/#plugins/markandmantle"><img src="https://flat.badgen.net/badge/website/iruixos.com/00a884" alt="Visit Mark &amp; Mantle on iruixos.com" /></a>
+  <a href="https://github.com/iruixos/Mark-Mantle/releases/latest"><img src="https://flat.badgen.net/github/release/iruixos/Mark-Mantle/latest?color=00a884&amp;label=release" alt="Latest published release" /></a>
+  <a href="LICENSE"><img src="https://flat.badgen.net/github/license/iruixos/Mark-Mantle?color=f07832" alt="MIT license" /></a>
+  <a href="https://github.com/iruixos/Mark-Mantle/releases"><img src="https://flat.badgen.net/github/assets-dl/iruixos/Mark-Mantle/total?color=00a884&amp;label=downloads" alt="GitHub release asset downloads" /></a>
+</p>
+
+<p align="center">
+  <img src="assets/header.png" alt="Four hunters approach a torchlit guild hall in the snowy mountains beneath the Mark &amp; Mantle crest." width="100%" />
+</p>
+
+Pick up a contract at one of six guild halls and follow your map to a lone mark or a pack. Hunt solo or invite friends, earn promotions from D to S and record your kills in the guild journal. The 348 contracts include A-rank camps and S-rank watchtowers. Back at the hall, trade with the Guild Trader, recycle spare gear and claim milestone rewards.
+
+**Mark & Mantle 1.1.0** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
+
+[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.0.md)
+
+**Upgrading from 1.0.2 or earlier?** Before restarting, move custom permission grants and denials from `bountyguild.*` to the [corresponding `markandmantle.*` nodes](INSTALL.md#permissions). An old denial alone now leaves guild access open by default.
 
 ## Your first bounty
 
@@ -37,11 +58,13 @@ Visit the receptionist to check **Rank progression**, claim **Milestones and rew
 
 ### Guild Trader
 
-Right-click the **Guild Trader** to browse the same wares in any guild hall. Left-click an item to see the bundle in the middle of the confirmation chest and its price underneath. Choose the red dye on the left to return to the wares, or the lime dye on the right to pay and collect the item.
+Right-click the **Guild Trader** and choose **Browse wares**, **Diamonds → Emeralds** or **Emeralds → Diamonds**. One diamond gives three emeralds. Four emeralds buy one diamond. The same trades are available in blocks, so a block trade is worth nine single trades.
+
+Choose **Browse wares** to see the same shop in every hall. A page holds up to 45 offers. Left-click an item to see the bundle in the middle of the confirmation chest and its price underneath. Choose the red dye on the left to return to the wares, or the lime dye on the right to pay and collect the item.
 
 When a purchase goes through, the trader says yes, a short jingle plays, and green particles appear around his head. Clicking the red Cancel dye makes him say no. Nearby players can hear the trader and see the particles.
 
-The trader accepts emeralds and emerald blocks from your inventory, hotbar and offhand. For a 27-emerald price, three emerald blocks pay in full. A single block pays for six emeralds’ worth of golden carrots and returns three loose emeralds. If you need more currency or space for the goods and change, the trader tells you before taking payment.
+The trader accepts ordinary emeralds, diamonds and their blocks from your inventory, hotbar and offhand. Mixed prices require both currencies. Each block counts as nine of its own currency. Named and modified currency stays in your inventory. For a 27-emerald price, three emerald blocks pay in full. A single block pays for six emeralds’ worth of golden carrots and returns three loose emeralds. If you need more currency or space for the goods and change, the trader tells you before taking payment.
 
 ### Guild milestones
 
@@ -122,17 +145,17 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 
 ## Requirements and installation
 
-Guild construction respects protected death chests from VanillaPlusSuite 1.5.7 and later. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
+The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
-- Paper **26.3 build 270** and **Java 25**. The project targets `26.3.build.270-stable` and uses Paper's mob persistence API and standard scheduler. Folia is unsupported.
+- Paper **26.4.1 build 88 beta** and **Java 25**. The project targets `26.4.1.build.88-beta` and uses Paper's mob persistence API and standard scheduler. Folia is unsupported.
 - Players can use a vanilla client. Set the hunt world to Easy, Normal or Hard.
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Put `MarkAndMantle-1.0.2.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.0.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
-**Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Existing permission assignments keep their `bountyguild.*` names. For the optional companion packages and rollback procedure, see the [installation guide](INSTALL.md).
+**Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
 
 ### Place a guild hall
 
@@ -191,6 +214,10 @@ Choose a separate hall ID, layout and profile to reuse a design with a different
 | Operator or builder command | What it does |
 | --- | --- |
 | `/mam guildhall preview <id> <facing> [x z] [--layout <id>] [--profile <id>] [--floor-y <y>]` | Preview in your current world, facing north, east, south or west. |
+| `/mam editor` | Open the configured Guild Shop Editor with the current trader file. |
+| `/mam trader import <code>` | Stage a share code or numbered command for review. |
+| `/mam trader review [page]`, `confirm <id>`, `cancel` | Inspect, save or discard the current proposal. |
+| `/mam trader reload` | Validate and apply only the trader file, including changes made on disk. |
 | `/mam guildhall create <id>` | Build from your matching, unexpired preview. Preview and creation require an in-game player. |
 | `/mam guildhall list`, `/mam guildhall remove <id>` | List registered halls, or remove one and restore matching recorded terrain where safe. |
 | `/mam guildhall maintenance <mode>` | Use `on`, `off` or `status` for your personal hall maintenance mode. It resets on logout or restart. |
@@ -201,19 +228,21 @@ Choose a separate hall ID, layout and profile to reuse a design with a different
 | `/mam bounty rewardchest <player>` | Locate or restore a copper chest for an online hunter’s completed bounty. A replacement opens only for that hunter and delivers their saved equipment. |
 | `/mam rank info <player>`, `/mam rank override <player> <access>` | Inspect earned rank or change access. Choose `D`, `C`, `B`, `A`, `S`, `all` or `reset`. Earned progress is recorded separately. |
 
-Player arguments in the operator commands accept a known username or a UUID.
+Use an exact online name or a UUID. Commands that support offline players also accept names in Paper’s profile cache. Use the UUID if the name has expired from that cache. Restoring a reward chest requires an online hunter.
 
 A `Deferred hall operation` warning names the world and each hall involved, with its ID, layout and anchor from `/mam guildhall list`. The two `checked blocks` positions are inclusive XYZ corners. For `fixtures/<chunk X>/<chunk Z>`, the next fixture has its own block coordinates. A WayBridge warning lists matching registered signs found in loaded chunks. Signs can be one block outside the checked bounds. Look at a sign and use `/waybridge inspect` to see its registration.
 
+**Upgrading permissions.** If you use LuckPerms or another permissions plugin, replace the `bountyguild` prefix on user and group rules with `markandmantle`. Preserve explicit denials, contexts and expiry times. The plugin checks only the new nodes. Servers using the defaults need no permission changes.
+
 | Permission | Default | Grants |
 | --- | --- | --- |
-| `bountyguild.use` | Everyone | Bounty boards and claims, gear recycling, guild services and party management. |
-| `bountyguild.admin` | Operators | Hall creation and removal, rotations, cooldowns, inspection, reward chest recovery and rank overrides. |
-| `bountyguild.hall.bypass` | Operators | Opt into personal maintenance for protected hall blocks. Lecterns and personal reward caches retain their interaction rules. |
+| `markandmantle.use` | Everyone | Bounty boards and claims, gear recycling, guild services and party management. |
+| `markandmantle.admin` | Operators | Guild Trader editing and reloads, hall creation and removal, rotations, cooldowns, inspection, reward chest recovery and rank overrides. |
+| `markandmantle.hall.bypass` | Operators | Opt into personal maintenance for protected hall blocks. Lecterns and personal reward caches retain their interaction rules. |
 
 ## Configuration
 
-On first startup, the plugin creates its editable files under `plugins/MarkAndMantle/`. Stop the server before editing them and restart to apply changes. The checked-in defaults describe individual settings. [Main configuration](src/main/resources/config.yml) · [Guild progression](src/main/resources/guild-progression.yml) · [Equipment loot](src/main/resources/equipment-loot.yml) · [Recycling rates](src/main/resources/recycling-rates.yml)
+On first startup, the plugin creates its editable files under `plugins/MarkAndMantle/`. Use `/mam trader reload` for trader wares and exchange rates. Stop and restart Paper to apply other configuration changes. The checked-in defaults describe individual settings. [Main configuration](src/main/resources/config.yml) · [Guild progression](src/main/resources/guild-progression.yml) · [Equipment loot](src/main/resources/equipment-loot.yml) · [Recycling rates](src/main/resources/recycling-rates.yml)
 
 | File or setting | What to change |
 | --- | --- |
@@ -226,7 +255,7 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 | `guild-progression.yml` | Adjust promotions, reputation, milestone items and enchantments, linked titles and the default paperwork choice. |
 | `contracts-<profile>.yml` | Edit names, targets, clues, combat settings and item payouts. Register new lowercase profile IDs under `profiles` in `config.yml`. Startup creates missing custom catalogues from a template. Keep IDs stable for saved hunts and collections. |
 | `equipment-loot.yml` | Set the equipment pools and drop probabilities for credited kills. |
-| `guild-trader.yml` | Set the wares, bundle quantities and displayed prices for every Guild Trader. |
+| `guild-trader.yml` | Set exchange rates, wares, bundle quantities and displayed prices for every Guild Trader. |
 | `recycling-rates.yml` | Set rarity and material payments, both enchantment payments and their caps, and reputation-based surprise drops. |
 
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
@@ -235,15 +264,21 @@ For a custom equipment rarity, set `rarities.<id>.recycling-tier` in `equipment-
 
 ### Configure trader wares
 
-Edit `plugins/MarkAndMantle/guild-trader.yml` and restart Paper. Each entry under `wares` defines one repeatable purchase. The order of the entries is the order shown in the chest. Prices are whole amounts from 1 to 21,312 emeralds per bundle. A plain number displays emeralds. Use `blocks`, `emeralds`, or both in a mapping to choose how the price appears. Payment always uses the combined value at nine emeralds per block.
+Edit `plugins/MarkAndMantle/guild-trader.yml` and run `/mam trader reload`. For browser submissions, setup and rollback, see the [operator guide](docs/TRADER_EDITOR.md). Each entry under `wares` defines one repeatable purchase. The order of the entries is the order shown in the chest. A plain number charges emeralds. A mapping can combine `blocks` (emerald blocks), `emeralds`, `diamond-blocks` and `diamonds`. Use nonnegative integers and require at least one unit. A price can fill up to 37 stacks of blocks, counting the two currencies separately. For one currency this allows up to 21,312 units.
+
+Every listed currency is required. The sponge below costs 19 emeralds **and** 12 diamonds. Paying with three emerald blocks and two diamond blocks returns eight emeralds and six diamonds. The trader checks the entire transaction before charging the player.
 
 The confirmation chest shows the purchase bundle at the top center. A price of 96 blocks and 5 emeralds appears below as 64 blocks, 32 blocks and 5 loose emeralds in adjacent slots. Larger prices use extra rows and, when needed, arrows to turn the price page.
 
 ```yaml
+currency-exchange:
+  enabled: true
+  diamond-to-emerald: {diamonds: 1, emeralds: 3}
+  emerald-to-diamond: {emeralds: 4, diamonds: 1}
 wares:
   dry-sponge:
     item: SPONGE 1
-    price: {blocks: 32}
+    price: {blocks: 2, emeralds: 1, diamond-blocks: 1, diamonds: 3}
   golden-carrots:
     item: GOLDEN_CARROT 8
     price: 6
@@ -252,7 +287,9 @@ wares:
     price: {blocks: 2, emeralds: 3}
 ```
 
-Each bundle can contain up to one stack. For enchanted stock use the same syntax as milestone items, for example `DIAMOND_AXE 1 efficiency=3`. An invalid offer is skipped and its ID is reported in the server log. [Default trader wares](src/main/resources/guild-trader.yml)
+An omitted `currency-exchange` section uses the enabled defaults above. Set `enabled: false` to go straight to wares. Use quantities from 1 to 64 per exchange. The selling rate must return fewer emeralds per diamond than the buying rate costs. A ware that pays out currency cannot bypass those limits. Invalid exchange settings disable conversions at startup. See [currency settings and examples](docs/TRADER_EDITOR.md#trader-prices-and-currency-exchange).
+
+Each bundle can contain up to one stack. For enchanted stock use the same syntax as milestone items, for example `DIAMOND_AXE 1 efficiency=3`. Startup skips invalid offers and logs their IDs. Import and trader reload reject the entire replacement if any offer fails. [Default trader wares](src/main/resources/guild-trader.yml)
 
 ### Set recycling payouts
 
@@ -301,7 +338,7 @@ Restart Paper to apply your edits. A fresh quote uses the new settings. Confirme
 
 A- and S-rank wilderness structures can use the six coloured, unglazed terracotta layers that form in badlands, even where a layer crosses into a different biome. Identical player-placed terracotta counts as terrain in the material check. Other dyes, glazed terracotta and constructed blocks still flag a possible build. Waterlogged sea pickles can occur in the surrounding safety buffer. [Structure settings](src/main/resources/config.yml)
 
-CoreProtect supplies optional block-placement history during searches for new wilderness bounty sites. A matching placement sends the survey to the next candidate and the rejection includes the recorded block coordinates. The query excludes seven recognised environmental actors with no UUID (water, lava, vine growth, amethyst growth, gravity, fire and endermen). Named players, other actors and missing actor records still count anywhere in the configured horizontal buffer, at any height. If the lookup is unavailable or still running when the survey finishes, the current terrain and protection checks decide the site. The tested CoreProtect build is `24.1-dev+af78ea0` (API 13) with DuckDB and SQLite. MySQL runtime compatibility is unverified.
+CoreProtect supplies optional block-placement history during searches for new wilderness bounty sites. A matching placement sends the survey to the next candidate and the rejection includes the recorded block coordinates. The query excludes seven recognised environmental actors with no UUID (water, lava, vine growth, amethyst growth, gravity, fire and endermen). Named players, other actors and missing actor records still count anywhere in the configured horizontal buffer, at any height. If the lookup is unavailable or still running when the survey finishes, the current terrain and protection checks decide the site. With the local CoreProtect 25.0 build (`25.0+local.060d4da.mc26.4.1`, API 13), placement history is supported on DuckDB and SQLite. The existing 24.1 adapter remains available. Other builds and database types require separate validation.
 
 Guild hall upkeep, terrain restoration and reward chest placement and cleanup use current blocks, ownership records and active protections. WorldGuard regions, LWC locks, Nexora gates and WayBridge infrastructure still apply. Use `/mam bounty structures` to inspect an active restoration blocker.
 
@@ -311,12 +348,13 @@ If a hunt stalls, check the world, difficulty and surface inside the map ring, t
 
 ## Build and project information
 
-Build with Maven and JDK 25 from the directory containing `pom.xml`. The plugin JAR is written to `target/MarkAndMantle-1.0.2.jar`.
+Use JDK 25 and Maven from the directory containing [pom.xml](pom.xml). The build targets Paper API `26.4.1.build.88-beta`.
 
 ```sh
-mvn clean package
+mvn clean verify
+python3 tools/verify-release.py
 ```
 
-Maintained by **iruixos**. [Release notes](RELEASE_NOTES.md) · [Installation and upgrade guide](INSTALL.md)
+Install `target/MarkAndMantle-1.1.0.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.0 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
 
-Mark & Mantle is distributed under the MIT License. Companion plugins retain their own terms and notices. [MIT license](LICENSE)
+Maintained by **iruixos** · [MIT licence](LICENSE) · [Release history](RELEASE_NOTES.md)
