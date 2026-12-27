@@ -16,6 +16,44 @@ class HallRemovalTest {
   private static final String DETECTOR = "minecraft:daylight_detector[inverted=false,power=0]";
 
   @Test
+  void aCompetingTerrainRecordSurvivesThePublicationWindow() throws Exception {
+    Path record = folder.resolve("forest.dat.gz");
+    assertThrows(
+        java.nio.file.FileAlreadyExistsException.class,
+        () ->
+            HallJournal.atomicCreate(
+                record,
+                out -> {
+                  out.write(1);
+                  Files.writeString(record, "restored backup");
+                }));
+    assertEquals("restored backup", Files.readString(record));
+  }
+
+  @Test
+  void intentCanOnlyBeReplacedByAnExplicitPhaseTransition() throws Exception {
+    var hall =
+        new GuildData.Hall(
+            "forest",
+            "Forest",
+            "frontier",
+            UUID.randomUUID(),
+            0,
+            64,
+            0,
+            HallBuilder.Facing.SOUTH,
+            HallLayout.STONEWATCH);
+    var initial = new HallJournal(hall, HallJournal.Action.DISCARD_UNREGISTERED);
+    var placement = new HallJournal(hall, HallJournal.Action.CREATE);
+    Path file = folder.resolve("hall-blocks/forest.pending");
+    initial.write(file);
+    assertThrows(IOException.class, () -> placement.write(file));
+    assertEquals(initial, HallJournal.read(file));
+    placement.publish(file);
+    assertEquals(placement, HallJournal.read(file));
+  }
+
+  @Test
   void undoIgnoresTheSunButKeepsPlayerChanges() {
     for (int power = 0; power <= 15; power++) {
       String lit = "minecraft:daylight_detector[inverted=false,power=" + power + "]";

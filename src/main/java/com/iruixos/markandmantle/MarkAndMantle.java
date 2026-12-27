@@ -1905,6 +1905,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                                   + hall.id());
                   });
               replaceIntent(hall, HallJournal.Action.DISCARD_UNREGISTERED, work);
+            } else if (!Files.notExists(
+                blockRecord(hall), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+              // Never retire unrelated terrain restored alongside a stale intent.
+              HallRemoval.verifyRecord(blockRecord(hall), hall);
             }
             DurableFiles.retire(blockRecord(hall));
             finishHall(hall, work);
@@ -2387,7 +2391,14 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   private void placeHall(Player player, World world, Plan current, HallWork work)
       throws IOException {
     Hall hall = current.hall();
-    HallRemoval.prepare(blockRecord(hall), current, work);
+    try {
+      HallRemoval.prepare(blockRecord(hall), current, work);
+    } catch (java.nio.file.FileAlreadyExistsException conflict) {
+      // Someone restored a record after the preview. No edits were started and we own only the
+      // intent.
+      finishHall(hall, work);
+      throw new IOException("Existing original terrain for " + hall.id(), conflict);
+    }
     var volume = HallSiteChecks.bounds(current);
     HallWork.Action guard =
         () -> {

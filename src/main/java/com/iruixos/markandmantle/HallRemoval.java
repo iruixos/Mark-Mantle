@@ -46,8 +46,9 @@ final class HallRemoval {
   }
 
   static void prepare(Path file, HallBuilder.Plan plan, HallWork work) throws IOException {
-    if (!Files.notExists(file))
-      throw new IOException("Existing original terrain for " + plan.hall().id());
+    if (!Files.notExists(file)) throw new java.nio.file.FileAlreadyExistsException(file.toString());
+    if (plan.edits().isEmpty())
+      throw new IOException("Cannot record a hall without terrain edits.");
     var labels = HallBuilder.signLabels(plan.hall());
     HallStyle style = plan.hall().layout().style;
     var standards = work.main(() -> style.standards(plan.hall()));
@@ -66,7 +67,7 @@ final class HallRemoval {
           if (standards.contains(p)) metadata = HallMetadata.fingerprint(style.crest(data));
           changes.add(new Change(p, plan.before().get(p), shape, metadata));
         });
-    HallJournal.atomicWrite(
+    HallJournal.atomicCreate(
         file,
         stream -> {
           try (var out = new DataOutputStream(new GZIPOutputStream(stream))) {

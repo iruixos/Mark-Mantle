@@ -51,46 +51,51 @@ record HallJournal(Hall hall, Action action) {
   }
 
   void write(Path file) throws IOException {
-    if (!Files.notExists(file))
-      throw new IOException("An unfinished hall operation already exists for " + hall.id());
-    publish(file);
+    try {
+      atomicCreate(file, this::writeTo);
+    } catch (FileAlreadyExistsException conflict) {
+      throw new IOException(
+          "An unfinished hall operation already exists for " + hall.id(), conflict);
+    }
   }
 
   /** Replace a durable intent after the previous phase is safe to finish or discard. */
   void publish(Path file) throws IOException {
-    atomicWrite(
-        file,
-        output -> {
-          DataOutputStream out = new DataOutputStream(output);
-          out.writeInt(VERSION);
-          out.writeUTF(action.name());
-          out.writeUTF(hall.id());
-          out.writeUTF(hall.name());
-          out.writeUTF(hall.profile());
-          out.writeUTF(hall.world().toString());
-          out.writeInt(hall.x());
-          out.writeInt(hall.floor());
-          out.writeInt(hall.z());
-          out.writeUTF(hall.facing().name());
-          out.writeUTF(hall.layout().name());
-          out.writeInt(hall.boardVersion());
-          out.writeBoolean(hall.requiresOriginalTerrain());
-        });
+    DurableFiles.publish(file, buffered(this::writeTo));
+  }
+
+  private void writeTo(OutputStream output) throws IOException {
+    DataOutputStream out = new DataOutputStream(output);
+    out.writeInt(VERSION);
+    out.writeUTF(action.name());
+    out.writeUTF(hall.id());
+    out.writeUTF(hall.name());
+    out.writeUTF(hall.profile());
+    out.writeUTF(hall.world().toString());
+    out.writeInt(hall.x());
+    out.writeInt(hall.floor());
+    out.writeInt(hall.z());
+    out.writeUTF(hall.facing().name());
+    out.writeUTF(hall.layout().name());
+    out.writeInt(hall.boardVersion());
+    out.writeBoolean(hall.requiresOriginalTerrain());
   }
 
   interface Writer {
     void write(OutputStream out) throws IOException;
   }
 
-  static void atomicWrite(Path file, Writer writer) throws IOException {
+  static void atomicCreate(Path file, Writer writer) throws IOException {
     if (Files.notExists(file.toAbsolutePath().getParent()))
       DurableFiles.directory(file.toAbsolutePath().getParent());
-    DurableFiles.publish(
-        file,
-        temp -> {
-          try (var out = new BufferedOutputStream(Files.newOutputStream(temp))) {
-            writer.write(out);
-          }
-        });
+    DurableFiles.create(file, buffered(writer));
+  }
+
+  private static DurableFiles.Writer buffered(Writer writer) {
+    return temp -> {
+      try (var out = new BufferedOutputStream(Files.newOutputStream(temp))) {
+        writer.write(out);
+      }
+    };
   }
 }
