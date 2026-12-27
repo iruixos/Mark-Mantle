@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Material;
@@ -287,15 +286,15 @@ final class HallBuilder {
             throw new IllegalArgumentException(
                 "Water or lava occupies " + coordinates(point) + ".");
           }
-          if (!block.getType().isAir()
-              && !vegetation(block.getType())
-              && !NATURAL_GROUND.contains(block.getType())
-              && !(layout == HallLayout.FROSTLINE && FROST_EXCAVATION.contains(block.getType()))) {
+          Material material = actual.getMaterial();
+          if (!material.isAir()
+              && !vegetation(material)
+              && !NATURAL_GROUND.contains(material)
+              && !(layout == HallLayout.FROSTLINE && FROST_EXCAVATION.contains(material))) {
             throw new IllegalArgumentException(
-                "The plan would replace " + block.getType() + " at " + coordinates(point) + ".");
+                "The plan would replace " + material + " at " + coordinates(point) + ".");
           }
-          if (!actual.equals(desired)
-              && !(block.getType().isAir() && desired.getMaterial().isAir())) {
+          if (!actual.equals(desired) && !(material.isAir() && desired.getMaterial().isAir())) {
             edits.put(point, desired);
             before.put(point, actual.getAsString());
           }
@@ -531,20 +530,13 @@ final class HallBuilder {
     Block old = destination.getRelative(BlockFace.UP);
     if (!destination.getType().isAir()
         || old.getType() != Material.SPRUCE_WALL_SIGN
-        || !(old.getState() instanceof Sign existing)
-        || !existing.isWaxed()) {
-      return;
-    }
+        || !(old.getState() instanceof Sign existing)) return;
 
     Directional shape = (Directional) existing.getBlockData();
-    var front = existing.getSide(Side.FRONT);
-    var plain = PlainTextComponentSerializer.plainText();
+    var lines = List.of("", rank + "-Rank", "Bounties");
     if (shape.getFacing() != facing
         || !shape.isSupported(destination)
-        || !plain.serialize(front.line(1)).equals(rank + "-Rank")
-        || !plain.serialize(front.line(2)).equals("Bounties")) {
-      return;
-    }
+        || !HallMetadata.generatedSign(existing, lines)) return;
 
     if (!allowed.test(
         new org.bukkit.util.BoundingBox(
@@ -554,23 +546,22 @@ final class HallBuilder {
             position.x() + 1,
             position.y() + 2,
             position.z() + 1))) return;
+
+    // Protection providers can run callbacks. Only move a complete stock sign into unchanged air.
+    if (!destination.getType().isAir()
+        || !shape.isSupported(destination)
+        || !(old.getState() instanceof Sign source)
+        || !shape.equals(source.getBlockData())
+        || !HallMetadata.generatedSign(source, lines)) return;
     BlockState previous = destination.getState();
     destination.setBlockData(shape, false);
     Sign moved = (Sign) destination.getState();
-    for (Side side : Side.values()) {
-      var from = existing.getSide(side);
-      var to = moved.getSide(side);
-      for (int row = 0; row < 4; row++) {
-        to.line(row, from.line(row));
-      }
-      to.setColor(from.getColor());
-      to.setGlowingText(from.isGlowingText());
-    }
-    existing.getPersistentDataContainer().copyTo(moved.getPersistentDataContainer(), true);
-    moved.setWaxed(true);
-    if (moved.update(false, false)) {
+    label(moved, lines);
+    if (moved.update(false, false)
+        && destination.getState() instanceof Sign installed
+        && HallMetadata.generatedSign(installed, lines)) {
       old.setType(Material.AIR, false);
-    } else {
+    } else if (shape.equals(destination.getBlockData())) {
       previous.update(true, false);
     }
   }

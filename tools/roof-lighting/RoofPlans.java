@@ -3,6 +3,13 @@ package com.iruixos.markandmantle;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import com.iruixos.markandmantle.GuildData.Rank;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
+import org.bukkit.persistence.PersistentDataType;
 
 import static com.iruixos.markandmantle.HallBuilder.Facing;
 
@@ -31,6 +38,7 @@ public final class RoofPlans {
                         0, 0, facing, FLOOR, layout);
                 var plan = HallBuilder.plan(site, 3);
                 checkDecor(plan);
+                if (layout == HallLayout.STONEWATCH) legacyRankSigns(new BoardWorld(),plan);
                 if (args.length > 1) try (var mounts = Files.newBufferedWriter(Path.of(args[1],layout.id+"_"+facing+".tsv"))) {
                     for (int i=0;i<3;i++) {
                         var s=RecyclingStations.Spot.at(plan.hall(),i);
@@ -48,6 +56,9 @@ public final class RoofPlans {
                         int u = point.x() * across.x() + point.z() * across.z();
                         int v = point.x() * inward.x() + point.z() * inward.z();
                         int y = point.y() - FLOOR;
+                        if (Math.abs(u)>layout.halfWidth || v<0 || v>layout.back || y<layout.bottom || y>layout.top) {
+                            throw new AssertionError("Block outside declared hall dimensions " + layout + " " + facing + " " + point);
+                        }
                         String shape = data.getAsString().toLowerCase(Locale.ROOT);
                         if (data instanceof org.bukkit.block.data.type.Door) {
                             shape = shape.replace("half=bottom", "half=lower").replace("half=top", "half=upper");
@@ -58,6 +69,43 @@ public final class RoofPlans {
                 }
             }
         }
+    }
+
+    private static void legacyRankSigns(BoardWorld fixture, HallBuilder.Plan plan) {
+        var hall = plan.hall();
+        var rank = Rank.D;
+        var point = hall.rankSign(rank);
+        var destination = fixture.block(point);
+        var old = destination.getRelative(BlockFace.UP);
+        old.setBlockData(plan.edits().get(point), false);
+        Sign sign = (Sign) old.getState();
+        HallBuilder.label(sign, java.util.List.of("", rank + "-Rank", "Bounties"));
+        sign.getSide(Side.BACK).line(1,Component.text("Owner note"));
+        sign.update(false,false);
+        HallBuilder.lowerRankSign(fixture.world, hall, rank, box -> {
+            throw new AssertionError("considered a player-edited rank sign for migration");
+        });
+        sign.getSide(Side.BACK).line(1,Component.empty());
+        var key=MarkAndMantle.guildKey("other-plugin");
+        sign.getPersistentDataContainer().set(key,PersistentDataType.STRING,"preserve");
+        sign.update(false,false);
+        HallBuilder.lowerRankSign(fixture.world, hall, rank, box -> {
+            throw new AssertionError("considered a metadata-bearing sign for migration");
+        });
+        sign.getPersistentDataContainer().remove(key);
+        sign.update(false,false);
+        HallBuilder.lowerRankSign(fixture.world, hall, rank, box -> false);
+        if (!destination.getType().isAir()) throw new AssertionError("ignored protected rank sign");
+        HallBuilder.lowerRankSign(fixture.world, hall, rank, box -> {
+            destination.setType(Material.DIAMOND_BLOCK,false);
+            return true;
+        });
+        if (destination.getType()!=Material.DIAMOND_BLOCK || old.getType()!=Material.SPRUCE_WALL_SIGN)
+            throw new AssertionError("sign overwrote a changed destination");
+        destination.setType(Material.AIR,false);
+        HallBuilder.lowerRankSign(fixture.world, hall, rank, box -> true);
+        if (!old.getType().isAir() || !HallBoardUpdate.isBoardSign((Sign)destination.getState(),rank))
+            throw new AssertionError("unchanged original sign did not move");
     }
 
     private static void checkDecor(HallBuilder.Plan plan) {
