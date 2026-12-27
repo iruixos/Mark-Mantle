@@ -25,7 +25,38 @@ final class PlacementSearchCheck {
         config.set("bounties.structures.barrel-loot.enabled", false);
         config.set("bounties.structures.show-progress-bar", false);
         config.set("bounties.structures.search-expansion-blocks", 0);
+        var path = java.nio.file.Path.of("validated-structure-sites.yml");
+        var rows = new java.util.ArrayList<Object>();
+        String prefix = UUID.randomUUID() + "|15|";
+        for (int i = 0; i < 100; i++) rows.add(prefix + i + "|1");
+        rows.add(prefix + "70|1");
+        rows.add(prefix + "2|1|ignored");
+        rows.add("damaged");
+        rows.add(java.util.Map.of("bad", "mapping"));
+        var sites = new org.bukkit.configuration.file.YamlConfiguration();
+        sites.set("sites", rows);
+        sites.save(path.toFile());
         var structures = new BountyStructures(plugin, null);
+        var loadPool = BountyStructures.class.getDeclaredMethod("loadPool");
+        loadPool.setAccessible(true);
+        loadPool.invoke(structures);
+        var pool = BountyStructures.class.getDeclaredField("pool");
+        pool.setAccessible(true);
+        var cached = (java.util.SequencedCollection<?>) pool.get(structures);
+        check(cached.size() == 64, "respect the 64-site limit on disk reload, got " + cached.size());
+        var accessor = cached.getFirst().getClass().getDeclaredMethod("point");
+        accessor.setAccessible(true);
+        check(accessor.invoke(cached.getFirst()).equals(new Point(36, 0, 1))
+                && accessor.invoke(cached.getLast()).equals(new Point(70, 0, 1)), "keep the most recent distinct valid sites");
+        java.nio.file.Files.delete(path);
+        config.set("bounties.structures.barrel-loot.items", List.of(java.util.Map.of("not", "an item")));
+        try {
+            new BountyStructures(plugin, null);
+            throw new AssertionError("barrel loot silently dropped an invalid list entry");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("barrel-loot.items"), "barrel loot validation identifies the setting");
+        }
+        config.set("bounties.structures.barrel-loot.items", null);
         var contract = new GuildData.Contract("Test", "Clue", EntityType.HUSK,
                 List.of(), null, "test", List.of(), 1, 1);
         var rejected = new java.util.ArrayList<UUID>();
@@ -94,6 +125,6 @@ final class PlacementSearchCheck {
             check(area.band(edge) == area.band(boundary), "shift stays inside original distance band");
         }
         queuedEdits();
-        System.out.println("PASS search coverage, cached priority, collapsed bands, bounded A/S pad selection, queued edits");
+        System.out.println("PASS search coverage, cached priority, collapsed bands, bounded A/S pad selection, bounded site reload, barrel loot validation, queued edits");
     }
 }

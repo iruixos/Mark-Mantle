@@ -178,6 +178,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
   private final boolean canopyCleanup, barrelLoot;
   private final int barrelMin, barrelMax;
   private final List<Supply> supplies;
+  private final int supplyWeight;
 
   private record Supply(Material material, int min, int max, int weight) {}
 
@@ -192,7 +193,8 @@ final class BountyStructures implements org.bukkit.event.Listener {
   private final StructureProtection protection;
   private final boolean poolEnabled, backgroundEnabled;
   private final int poolInterval;
-  private final List<PoolSite> pool = new ArrayList<>();
+  private static final int POOL_LIMIT = 64;
+  private final LinkedHashSet<PoolSite> pool = new LinkedHashSet<>();
   private final Map<Rank, Map<Point, BlockData>> blueprints = new java.util.EnumMap<>(Rank.class);
 
   private record PoolSite(UUID world, long seed, Point point) {}
@@ -277,7 +279,9 @@ final class BountyStructures implements org.bukkit.event.Listener {
     if (barrelMin < 0 || barrelMax < barrelMin || barrelMax > 27)
       throw new IllegalArgumentException("Barrel loot stack range must be 0–27");
     List<Supply> configured = new ArrayList<>();
-    for (String line : plugin.getConfig().getStringList("bounties.structures.barrel-loot.items")) {
+    for (String line :
+        GuildData.savedList(
+            plugin.getConfig(), "bounties.structures.barrel-loot.items", String.class)) {
       String[] parts = line.trim().split("\\s+");
       if (parts.length != 4)
         throw new IllegalArgumentException(
@@ -299,6 +303,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
     if (configured.size() > 256 || barrelLoot && barrelMax > 0 && configured.isEmpty())
       throw new IllegalArgumentException("Barrel loot needs 1–256 valid items when enabled");
     supplies = List.copyOf(configured);
+    supplyWeight = supplies.stream().mapToInt(Supply::weight).sum();
     if (searchExpansion < 0 || searchExpansion > 4000)
       throw new IllegalArgumentException("Structure search expansion must be 0–4000");
     protection = new StructureProtection(plugin);
@@ -568,26 +573,42 @@ final class BountyStructures implements org.bukkit.event.Listener {
 
   private void loadPool() {
     if (!poolEnabled || Files.notExists(poolFile())) return;
-    var yaml = YamlConfiguration.loadConfiguration(poolFile().toFile());
-    for (String line : yaml.getStringList("sites"))
+    var yaml = new YamlConfiguration();
+    try {
+      yaml.load(poolFile().toFile());
+    } catch (IOException | org.bukkit.configuration.InvalidConfigurationException failure) {
+      plugin
+          .getLogger()
+          .warning("Ignoring unreadable wilderness site cache: " + failure.getMessage());
+      return;
+    }
+    var rows = yaml.getList("sites");
+    if (rows == null) return;
+    // The cache is only a hint. Recover the newest distinct valid sites, never skipping a survey.
+    for (Object row : rows.reversed()) {
+      if (pool.size() == POOL_LIMIT) break;
+      if (!(row instanceof String line)) continue;
+      String[] fields = line.split("\\|", 5);
+      if (fields.length != 4) continue;
       try {
-        String[] p = line.split("\\|");
-        pool.add(
+        var site =
             new PoolSite(
-                UUID.fromString(p[0]),
-                Long.parseLong(p[1]),
-                new Point(Integer.parseInt(p[2]), 0, Integer.parseInt(p[3]))));
-      } catch (RuntimeException ignored) {
+                StructureRecord.uuid(fields[0], "world"),
+                Long.parseLong(fields[1]),
+                new Point(Integer.parseInt(fields[2]), 0, Integer.parseInt(fields[3])));
+        if (!pool.contains(site)) pool.addFirst(site);
+      } catch (IllegalArgumentException ignored) {
+        // A malformed hint cannot invalidate the remaining sites.
       }
+    }
   }
 
   private void remember(World world, Point point) {
     if (!poolEnabled) return;
     PoolSite site =
         new PoolSite(world.getUID(), world.getSeed(), new Point(point.x(), 0, point.z()));
-    pool.remove(site);
-    pool.add(site);
-    while (pool.size() > 64) pool.removeFirst();
+    pool.addLast(site);
+    if (pool.size() > POOL_LIMIT) pool.removeFirst();
     var rows =
         pool.stream()
             .map(p -> p.world() + "|" + p.seed() + "|" + p.point().x() + "|" + p.point().z())
@@ -609,8 +630,10 @@ final class BountyStructures implements org.bukkit.event.Listener {
   }
 
   private void background() {
-    if (!eligible(Rank.S) || !surveys.isEmpty() || data.halls.isEmpty() || pool.size() >= 64)
-      return;
+    if (!eligible(Rank.S)
+        || !surveys.isEmpty()
+        || data.halls.isEmpty()
+        || pool.size() >= POOL_LIMIT) return;
     List<GuildData.Hall> halls = new ArrayList<>(data.halls.values());
     java.util.Collections.shuffle(halls);
     for (var hall : halls) {
@@ -1179,7 +1202,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
                 setCenter(pad);
                 boundsChecked = false;
                 return; // Recheck claims and acquire any additional footprint chunks at the new
-                        // centre.
+                // centre.
               }
             }
           }
@@ -1217,7 +1240,8 @@ final class BountyStructures implements org.bukkit.event.Listener {
       }
       int allowance = scanBudget();
       for (int scanned = 0; scanned < allowance; scanned++) {
-        if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+        // All Y levels in this column share a ticket. Recheck on each new column and tick.
+        if ((scanned == 0 || !columnReady) && !world.isChunkLoaded(x >> 4, z >> 4)) {
           retry("buffer chunk unloaded at " + x + "," + z);
           return;
         }
@@ -1227,11 +1251,12 @@ final class BountyStructures implements org.bukkit.event.Listener {
           // Follow the ground beneath tall tree canopies rather than anchoring the lower scan edge
           // to the trunk top.
           Block highest = world.getBlockAt(x, top, z);
-          if (trunk(highest.getType()) || mushroom(highest.getType()) || vegetation(highest)) {
+          Material topType = highest.getType();
+          if (trunk(topType) || mushroom(topType) || vegetation(highest)) {
             while (ground > Math.max(world.getMinHeight(), top - 40)) {
               Block block = world.getBlockAt(x, ground, z);
-              if (!trunk(block.getType()) && !mushroom(block.getType()) && !vegetation(block))
-                break;
+              Material type = block.getType();
+              if (!trunk(type) && !mushroom(type) && !vegetation(block)) break;
               ground--;
             }
           }
@@ -2356,9 +2381,8 @@ final class BountyStructures implements org.bukkit.event.Listener {
     for (int i = 0; i < 27; i++) slots.add(i);
     java.util.Collections.shuffle(slots, rng);
     int count = rng.nextInt(barrelMin, barrelMax + 1);
-    int total = supplies.stream().mapToInt(Supply::weight).sum();
     for (int i = 0; i < count; i++) {
-      int roll = rng.nextInt(total);
+      int roll = rng.nextInt(supplyWeight);
       for (Supply supply : supplies) {
         roll -= supply.weight();
         if (roll < 0) {
