@@ -1,8 +1,11 @@
 """Build the operator distribution from the Maven JAR and pinned companion files."""
 import argparse
+from contextlib import nullcontext
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -15,12 +18,29 @@ def checksums(payload):
     return "".join(f"{sha256(payload[name]).hexdigest()}  {name}\n" for name in sorted(payload))
 
 
+def companions(path):
+    pins = ROOT / "tools/companion-checksums.txt"
+    with (nullcontext() if path.is_dir() else ZipFile(path)) as archive:
+        for line in pins.read_text(encoding="utf-8").splitlines():
+            expected, name = line.split(maxsplit=1)
+            relative = Path(name)
+            if relative.parent != Path("companions") or relative.suffix != ".jar":
+                raise ValueError(f"Unexpected companion name {name}")
+            if archive is None:
+                contents = (path / relative.name).read_bytes()
+            else:
+                if archive.namelist().count(name) != 1:
+                    raise ValueError(f"Expected exactly one copy of {name}")
+                contents = archive.read(name)
+            if sha256(contents).hexdigest() != expected:
+                raise ValueError(f"Companion checksum mismatch for {name}")
+            yield name, contents
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("companion_distribution", type=Path,
-                        help="Existing distribution ZIP containing the pinned optional companions")
-    parser.add_argument("--suite-jar", type=Path,
-                        help="VanillaPlusSuite 1.5.8 JAR when upgrading an older companion distribution")
+    parser.add_argument("companions", type=Path,
+                        help="Folder of pinned JARs or an operator ZIP with a companions/ directory")
     args = parser.parse_args()
 
     project = ElementTree.parse(ROOT / "pom.xml").getroot()
@@ -30,31 +50,26 @@ def main():
     target = ROOT / "target"
     jar = target / f"MarkAndMantle-{version}.jar"
     distribution = target / f"MarkAndMantle-{version}-distribution.zip"
+    subprocess.run([sys.executable, ROOT / "tools/verify-release.py", "--tag", f"release-{version}"],
+                   check=True)
     jar_bytes = jar.read_bytes()
+    manifest = target / "SHA256SUMS"
+    if not manifest.is_file():
+        parser.error("Run tools/verify-release.py with --build and --tag before packaging")
     files = [
-        "README.md", "INSTALL.md", "LICENSE", "RELEASE_NOTES.md", "assets/header.png",
+        "README.md", "INSTALL.md", "LICENSE", "RELEASE_NOTES.md", f"RELEASE-NOTES-{version}.md",
+        "assets/icon.png", "assets/header.png", "pom.xml", "tools/README.md", "tools/companion-checksums.txt",
         "docs/Mark-and-Mantle-Getting-Started.pdf", "docs/guild-hall-floor-plans.pdf",
-        "src/main/resources/config.yml",
-        "src/main/resources/equipment-loot.yml", "src/main/resources/guild-progression.yml",
-        "src/main/resources/recycling-rates.yml", "src/main/resources/guild-trader.yml",
+        "docs/LEGACY_UPGRADES.md", "docs/TRADER_EDITOR.md",
+        "src/main/resources/config.yml", "src/main/resources/equipment-loot.yml",
+        "src/main/resources/guild-progression.yml", "src/main/resources/recycling-rates.yml",
+        "src/main/resources/guild-trader.yml",
         "companions/licenses/Duskweaver-LICENSE.txt", "companions/licenses/Reapwright-LICENSE.txt",
         "companions/licenses/VanillaPlusSuite-LICENSE.txt", "companions/licenses/WayBridge-LICENSE.txt",
     ]
     payload = {name: (ROOT / name).read_bytes() for name in files}
     payload[f"plugins/{jar.name}"] = jar_bytes
-
-    with ZipFile(args.companion_distribution) as source:
-        for line in (ROOT / "tools/companion-checksums.txt").read_text().splitlines():
-            expected, name = line.split(maxsplit=1)
-            if name == "companions/VanillaPlusSuite-1.5.8.jar" and name not in source.namelist():
-                if args.suite_jar is None:
-                    parser.error("Supply --suite-jar with the VanillaPlusSuite 1.5.8 build")
-                contents = args.suite_jar.read_bytes()
-            else:
-                contents = source.read(name)
-            if sha256(contents).hexdigest() != expected:
-                raise ValueError(f"Companion checksum mismatch for {name}")
-            payload[name] = contents
+    payload.update(companions(args.companions))
     payload["SHA256SUMS"] = checksums(payload).encode()
 
     with TemporaryDirectory(prefix="package-", dir=target) as tmp:
@@ -68,12 +83,11 @@ def main():
         with ZipFile(bundle) as archive:
             if archive.testzip() is not None or any(archive.read(name) != data for name, data in payload.items()):
                 raise ValueError("Distribution failed read-back verification")
-        manifest = Path(tmp) / "SHA256SUMS"
-        manifest.write_text(checksums({jar.name: jar_bytes, distribution.name: bundle.read_bytes()}),
-                            encoding="utf-8")
+        checksum = Path(tmp) / (distribution.name + ".sha256")
+        checksum.write_bytes(checksums({distribution.name: bundle.read_bytes()}).encode())
         bundle.replace(distribution)
-        manifest.replace(target / manifest.name)
-    print(f"Packaged {distribution.name} and SHA256SUMS in {target}")
+        checksum.replace(target / checksum.name)
+    print(f"Packaged {distribution.name} and {checksum.name} in {target}")
 
 
 if __name__ == "__main__":
