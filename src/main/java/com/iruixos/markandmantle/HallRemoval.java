@@ -230,19 +230,17 @@ final class HallRemoval {
         ordered,
         () -> {},
         change -> {
-          BlockData original =
-              restorable(
-                  world,
-                  hall,
-                  partialCreate,
-                  record,
-                  mixed,
-                  boards,
-                  formerBeds,
-                  labels,
-                  change,
-                  skipped);
-          if (original != null) restore.put(change.point(), original);
+          if (restorable(
+              world,
+              hall,
+              partialCreate,
+              record,
+              mixed,
+              boards,
+              formerBeds,
+              labels,
+              change,
+              skipped)) restore.put(change.point(), Bukkit.createBlockData(change.before()));
         });
     // Chunk loads and tile reads above can run listeners. Take the live checks after those
     // reads and before the first write, including on a retry of an interrupted restore.
@@ -260,18 +258,17 @@ final class HallRemoval {
         edit -> {
           var point = edit.getKey();
           if (work != HallWork.INLINE
-              && restorable(
-                      world,
-                      hall,
-                      partialCreate,
-                      record,
-                      mixed,
-                      boards,
-                      formerBeds,
-                      labels,
-                      changes.get(point),
-                      skipped)
-                  == null) return;
+              && !restorable(
+                  world,
+                  hall,
+                  partialCreate,
+                  record,
+                  mixed,
+                  boards,
+                  formerBeds,
+                  labels,
+                  changes.get(point),
+                  skipped)) return;
           var block = HallBuilder.block(world, point);
           block.setBlockData(edit.getValue(), false);
           if (!block.getBlockData().getAsString().equals(edit.getValue().getAsString()))
@@ -293,7 +290,7 @@ final class HallRemoval {
     }
   }
 
-  private static BlockData restorable(
+  private static boolean restorable(
       World world,
       Hall hall,
       boolean partialCreate,
@@ -307,17 +304,18 @@ final class HallRemoval {
       throws Occupied {
     var block = HallBuilder.block(world, change.point());
     BlockState state = block.getState();
-    String actual = state.getBlockData().getAsString();
+    var shape = state.getBlockData();
+    String actual = shape.getAsString();
     if (actual.equals(change.before())
-        || change.before().equals("minecraft:air") && state.getType().isAir()) return null;
+        || change.before().equals("minecraft:air") && state.getType().isAir()) return false;
     // A held light temporarily masks the air that excavation produced. Wait for its owner
     // to restore that cell, so the final undo still restores the buried terrain.
     if (state.getType() == org.bukkit.Material.LIGHT && change.generated().equals("minecraft:air"))
       throw new Occupied(change.point(), "Temporary light");
-    if (state.getBlockData() instanceof org.bukkit.block.data.type.Bed bed && bed.isOccupied())
+    if (shape instanceof org.bukkit.block.data.type.Bed bed && bed.isOccupied())
       throw new Occupied(change.point(), "Occupied bed");
     boolean matches =
-        normalized(actual).equals(normalized(change.generated()))
+        sameShape(actual, change.generated())
             && matchesMetadata(
                 state, hall, change, labels.get(change.point()), record.version(), partialCreate);
     var board = boards == null ? null : boards.edits.get(change.point());
@@ -331,9 +329,9 @@ final class HallRemoval {
     if (!matches
         || formerBeds.contains(change.point()) && state.getType() == org.bukkit.Material.BLUE_BED) {
       skipped[0]++;
-      return null;
+      return false;
     }
-    return Bukkit.createBlockData(change.before());
+    return true;
   }
 
   static final class Occupied extends IOException {
@@ -390,16 +388,15 @@ final class HallRemoval {
       if (boardVersion < 1 || boardVersion > hall.layout().boardVersion())
         throw new IOException("Unknown original board layout version");
       int size = in.readInt();
-      if (size < 0 || size > 100_000)
+      if (size <= 0 || size > 100_000)
         throw new IOException("The original block record is invalid.");
       List<Change> changes = new ArrayList<>(size);
+      var seen = java.util.HashSet.<Point>newHashSet(size);
       for (int i = 0; i < size; i++) {
-        changes.add(
-            new Change(
-                new Point(in.readInt(), in.readInt(), in.readInt()),
-                in.readUTF(),
-                in.readUTF(),
-                in.readUTF()));
+        var point = new Point(in.readInt(), in.readInt(), in.readInt());
+        if (!seen.add(point))
+          throw new IOException("Duplicate point in hall block record: " + point);
+        changes.add(new Change(point, in.readUTF(), in.readUTF(), in.readUTF()));
       }
       if (in.read() != -1) throw new IOException("Trailing data in hall block record");
       return new Record(version, boardVersion, changes);
@@ -415,7 +412,15 @@ final class HallRemoval {
         .toList();
   }
 
+  static boolean sameShape(String actual, String generated) {
+    return actual.equals(generated) || normalized(actual).equals(normalized(generated));
+  }
+
   private static String normalized(String data) {
+    // Sunspire's detector updates with daylight. Its inversion and tile metadata still matter.
+    if (data.startsWith("minecraft:daylight_detector[")) {
+      return data.replaceFirst("power=[0-9]+", "power=0");
+    }
     return TRANSIENT_PROPERTIES.matcher(data).replaceAll("").replace(",]", "]").replace("[]", "");
   }
 
