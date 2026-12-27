@@ -500,7 +500,24 @@ public final class DeliveryCheck {
                 "unexpected file/directory force order: "+forced);
     }
 
+    private static void inventoryPlanning() {
+        Stack held = new Stack(Material.EMERALD, 60);
+        Stack fixed = new Stack(Material.STONE, 64);
+        Stack reward = new Stack(Material.EMERALD, 3);
+        var full = new ItemStack[]{held, fixed};
+        require(MarkAndMantle.withRewards(full, List.of(reward, reward)) == null, "partial transfer accepted");
+        require(held.count == 60 && reward.count == 3, "full inventory mutated inputs");
+        var room = new ItemStack[]{held, fixed, null};
+        var result = MarkAndMantle.withRewards(room, List.of(reward, reward));
+        require(result != null && result[0].getAmount() == 64 && result[1] == fixed && result[2].getAmount() == 2,
+                "partial stacks or unchanged slot incorrect");
+        require(held.count == 60 && room[2] == null && reward.count == 3 && result[2] != reward,
+                "reward plan leaked into original inventory or prize");
+        System.out.println("PASS inventory planning copies changed stacks only and leaves rejected transfers intact");
+    }
+
     public static void main(String[] args) throws Exception {
+        inventoryPlanning();
         ConfigurationSerialization.registerClass(Stack.class);
         Path dir = Path.of(args[0]).toAbsolutePath().normalize();
         completion(dir);

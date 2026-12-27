@@ -1146,7 +1146,7 @@ final class Encounters implements Listener {
       plugin.bountyStructures().defeated(hunt);
       participants.addAll(updated.participants());
       if (!group && player != null && player.getWorld().equals(spot.getWorld())) {
-        if (!data.pendingGear(owner).isEmpty() && !lootCaches.place(player, hunt, participants)) {
+        if (data.hasPendingGear(owner) && !lootCaches.place(player, hunt, participants)) {
           lootCaches.fallback(player, updated, spot);
         }
       }

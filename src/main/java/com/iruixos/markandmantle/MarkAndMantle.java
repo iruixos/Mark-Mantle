@@ -1083,7 +1083,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       Hunt hunt = data.hunts.get(owner);
       if (hunt == null || !hunt.complete()) {
         error(sender, target.getName() + " has no completed bounty awaiting turn-in.");
-      } else if (data.pendingGear(owner).isEmpty()) {
+      } else if (!data.hasPendingGear(owner)) {
         error(sender, "This bounty has no saved equipment for " + target.getName() + ".");
       } else if (!gearAvailable(target, hunt.id().toString())) {
         error(
@@ -2724,7 +2724,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
               "Reward\n\n"
                   + hunt.contract().payout()
                   + xpPayout(hunt.rank(), hunt.contract(), "\n")
-                  + (!data.pendingGear(id).isEmpty()
+                  + (data.hasPendingGear(id)
                           && deliveries.get("gear", hunt.id(), id) == null
                           && !hunt.id()
                               .toString()
@@ -3463,32 +3463,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       rewards = reserved.items();
     }
     ItemStack[] storage = player.getInventory().getStorageContents();
-    ItemStack[] original = Arrays.copyOf(storage, storage.length + 1);
-    original[storage.length] = player.getInventory().getItemInOffHand();
-    ItemStack[] prepared =
-        Arrays.stream(original)
-            .map(item -> item == null ? null : item.clone())
-            .toArray(ItemStack[]::new);
-    boolean returned = progression.preparePaper(player, hunt, prepared, paperworkKey);
+    ItemStack[] prepared = Arrays.copyOf(storage, storage.length + 1, ItemStack[].class);
+    prepared[storage.length] = player.getInventory().getItemInOffHand();
+    var paperwork = progression.preparePaper(player, hunt, prepared, paperworkKey);
     if (withRewards(Arrays.copyOf(prepared, storage.length), rewards) == null) return null;
-
-    var papers = new HashSet<Material>();
-    var souvenirs = new EnumMap<Material, ItemStack>(Material.class);
-    for (int i = 0; i < original.length; i++) {
-      ItemStack paper = original[i];
-      if (paper == null
-          || (paper.getType() != Material.WRITTEN_BOOK && paper.getType() != Material.FILLED_MAP)
-          || !paper.hasItemMeta()
-          || !hunt.id()
-              .toString()
-              .equals(
-                  paper
-                      .getItemMeta()
-                      .getPersistentDataContainer()
-                      .get(paperworkKey, PersistentDataType.STRING))) continue;
-      papers.add(paper.getType());
-      if (prepared[i] != null) souvenirs.put(paper.getType(), prepared[i]);
-    }
     var entry =
         reserved == null
             ? deliveries.propose(
@@ -3498,10 +3476,11 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 owner,
                 rewards,
                 xpAmount(hunt.rank(), hunt.contract()),
-                papers,
-                souvenirs,
-                returned)
-            : deliveries.proposePapers(reserved, player, papers, souvenirs, returned);
+                paperwork.papers(),
+                paperwork.souvenirs(),
+                paperwork.bonus())
+            : deliveries.proposePapers(
+                reserved, player, paperwork.papers(), paperwork.souvenirs(), paperwork.bonus());
     return guildWrites == null ? deliveries.publish(entry) : entry;
   }
 
@@ -3609,7 +3588,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         && hunt != null
         && hunt.complete()
         && hunt.id().toString().equals(huntId)
-        && !data.pendingGear(owner).isEmpty()
+        && data.hasPendingGear(owner)
         && deliveries.get("gear", hunt.id(), owner) == null
         && deliveries.get("payout", hunt.id(), owner) == null;
   }
@@ -3674,22 +3653,19 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     return xp > 0 ? separator + "+" + xp + " XP" : "";
   }
 
+  /** Simulate the entire transfer. Unchanged slots are shared read-only with the input. */
   static ItemStack[] withRewards(ItemStack[] original, List<ItemStack> rewards) {
-    ItemStack[] inventory =
-        Arrays.stream(original)
-            .map(item -> item == null ? null : item.clone())
-            .toArray(ItemStack[]::new);
+    ItemStack[] inventory = Arrays.copyOf(original, original.length, ItemStack[].class);
     for (ItemStack reward : rewards) {
       int remaining = reward.getAmount();
       for (int slot = 0; slot < inventory.length && remaining > 0; slot++) {
         ItemStack current = inventory[slot];
-        if (current != null && current.isSimilar(reward)) {
-          int moved = Math.min(current.getMaxStackSize() - current.getAmount(), remaining);
-          if (moved > 0) {
-            current.setAmount(current.getAmount() + moved);
-            remaining -= moved;
-          }
-        }
+        if (current == null || current.getType() != reward.getType()) continue;
+        int moved = Math.min(current.getMaxStackSize() - current.getAmount(), remaining);
+        if (moved <= 0 || !current.isSimilar(reward)) continue;
+        if (current == original[slot]) inventory[slot] = current.clone();
+        inventory[slot].setAmount(current.getAmount() + moved);
+        remaining -= moved;
       }
       for (int slot = 0; slot < inventory.length && remaining > 0; slot++) {
         if (inventory[slot] == null || inventory[slot].isEmpty()) {

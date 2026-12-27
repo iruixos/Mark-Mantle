@@ -89,7 +89,10 @@ final class GuildProgression implements Listener {
   private final Map<String, GuildTitle> titleById = new HashMap<>();
   private final LinkedHashMap<UUID, Player> pendingTitles = new LinkedHashMap<>();
   private final Map<UUID, Player> titleWearers = new HashMap<>();
-  private final Map<UUID, TextDisplay> displays = new HashMap<>();
+
+  private record TitleDisplay(TextDisplay entity, GuildTitle title) {}
+
+  private final Map<UUID, TitleDisplay> displays = new HashMap<>();
   private final NamespacedKey titleKey = MarkAndMantle.guildKey("guild-title-display");
   private final NamespacedKey bonusKey = MarkAndMantle.guildKey("last-paperwork-bonus");
 
@@ -526,28 +529,28 @@ final class GuildProgression implements Listener {
         || catalogues.keySet().stream().allMatch(p -> full(summary, p));
   }
 
-  boolean preparePaper(Player player, Hunt hunt, ItemStack[] contents, NamespacedKey paperKey) {
+  record Paperwork(Set<Material> papers, Map<Material, ItemStack> souvenirs, boolean bonus) {}
+
+  /** Prepare the simulated inventory and receipt together. Never edit a live stack. */
+  Paperwork preparePaper(Player player, Hunt hunt, ItemStack[] contents, NamespacedKey paperKey) {
     Paper paper = preference(player.getUniqueId());
-    boolean book = false, map = false;
+    String expected = hunt.id().toString();
+    var papers = EnumSet.noneOf(Material.class);
+    var souvenirs = new EnumMap<Material, ItemStack>(Material.class);
     for (int i = 0; i < contents.length; i++) {
       ItemStack item = contents[i];
-      if (item == null
-          || !item.hasItemMeta()
-          || !hunt.id()
-              .toString()
-              .equals(
-                  item.getItemMeta()
-                      .getPersistentDataContainer()
-                      .get(paperKey, PersistentDataType.STRING))) continue;
-      if (item.getType() != Material.WRITTEN_BOOK && item.getType() != Material.FILLED_MAP)
+      if (item == null) continue;
+      Material type = item.getType();
+      if ((type != Material.WRITTEN_BOOK && type != Material.FILLED_MAP) || !item.hasItemMeta())
         continue;
-      book |= item.getType() == Material.WRITTEN_BOOK;
-      map |= item.getType() == Material.FILLED_MAP;
+      var meta = item.getItemMeta();
+      if (!expected.equals(
+          meta.getPersistentDataContainer().get(paperKey, PersistentDataType.STRING))) continue;
+      papers.add(type);
       if (paper != Paper.KEEP) {
         contents[i] = null;
         continue;
       }
-      var meta = item.getItemMeta();
       meta.getPersistentDataContainer().remove(paperKey);
       meta.displayName(
           Component.text(
@@ -568,9 +571,17 @@ final class GuildProgression implements Listener {
                     + "\nReputation: +"
                     + award(hunt, false)));
       }
-      item.setItemMeta(meta);
+      var souvenir = item.clone();
+      souvenir.setItemMeta(meta);
+      contents[i] = souvenir;
+      souvenirs.put(type, souvenir);
     }
-    return paper == Paper.RETURN && book && map;
+    return new Paperwork(
+        papers,
+        souvenirs,
+        paper == Paper.RETURN
+            && papers.contains(Material.WRITTEN_BOOK)
+            && papers.contains(Material.FILLED_MAP));
   }
 
   NamespacedKey bonusKey() {
@@ -1159,8 +1170,8 @@ final class GuildProgression implements Listener {
   }
 
   private void removeDisplay(UUID id) {
-    TextDisplay display = displays.remove(id);
-    if (display != null) display.remove();
+    var display = displays.remove(id);
+    if (display != null) display.entity().remove();
   }
 
   private void queueTitle(Player player) {
@@ -1189,7 +1200,7 @@ final class GuildProgression implements Listener {
     if (event.getEntity() instanceof Player owner) {
       var display = displays.get(owner.getUniqueId());
       if (display != null && event.getPlayer() != owner && event.getPlayer().canSee(owner)) {
-        event.getPlayer().showEntity(plugin, display);
+        event.getPlayer().showEntity(plugin, display.entity());
       }
     }
   }
@@ -1197,7 +1208,7 @@ final class GuildProgression implements Listener {
   private void hideTitle(Player viewer, org.bukkit.entity.Entity entity) {
     if (entity instanceof Player owner) {
       var display = displays.get(owner.getUniqueId());
-      if (display != null) viewer.hideEntity(plugin, display);
+      if (display != null) viewer.hideEntity(plugin, display.entity());
     }
   }
 
@@ -1254,7 +1265,8 @@ final class GuildProgression implements Listener {
         removeDisplay(id);
         continue;
       }
-      TextDisplay d = displays.get(id);
+      TitleDisplay current = displays.get(id);
+      TextDisplay d = current == null ? null : current.entity();
       Location loc = p.getLocation().add(0, p.getHeight() + 0.05, 0);
       if (d == null || !d.isValid() || !d.getWorld().equals(p.getWorld())) {
         if (d != null) d.remove();
@@ -1264,6 +1276,7 @@ final class GuildProgression implements Listener {
                     loc,
                     TextDisplay.class,
                     e -> {
+                      e.text(Component.text(title.name, title.color));
                       e.setVisibleByDefault(false);
                       e.setPersistent(false);
                       e.setGravity(false);
@@ -1278,13 +1291,15 @@ final class GuildProgression implements Listener {
                       e.getPersistentDataContainer()
                           .set(titleKey, PersistentDataType.BYTE, (byte) 1);
                     });
-        displays.put(id, d);
+        displays.put(id, new TitleDisplay(d, title));
         for (Player viewer : p.getTrackedBy()) {
           if (viewer != p && viewer.canSee(p)) viewer.showEntity(plugin, d);
         }
+      } else if (current.title() != title) {
+        // Avoid decoding a TextDisplay component every two ticks for a stationary title.
+        d.text(Component.text(title.name, title.color));
+        displays.put(id, new TitleDisplay(d, title));
       }
-      Component label = Component.text(title.name, title.color);
-      if (!label.equals(d.text())) d.text(label);
       if (d.getLocation().distanceSquared(loc) > 0.0004) d.teleport(loc);
     }
   }
@@ -1295,7 +1310,7 @@ final class GuildProgression implements Listener {
         player.closeInventory();
     journals.close();
     pendingTitles.clear();
-    displays.values().forEach(TextDisplay::remove);
+    displays.values().forEach(display -> display.entity().remove());
     displays.clear();
     titleWearers.clear();
     summaries.clear();

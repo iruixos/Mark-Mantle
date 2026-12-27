@@ -1320,10 +1320,16 @@ final class GuildData {
     }
   }
 
+  private List<org.bukkit.inventory.ItemStack> savedGear(UUID member) {
+    return partyGear.getOrDefault(member, soloGear.getOrDefault(member, List.of()));
+  }
+
+  boolean hasPendingGear(UUID member) {
+    return !savedGear(member).isEmpty();
+  }
+
   List<org.bukkit.inventory.ItemStack> pendingGear(UUID member) {
-    return partyGear.getOrDefault(member, soloGear.getOrDefault(member, List.of())).stream()
-        .map(org.bukkit.inventory.ItemStack::clone)
-        .toList();
+    return savedGear(member).stream().map(org.bukkit.inventory.ItemStack::clone).toList();
   }
 
   boolean hasPartyPayout(UUID member) {
