@@ -3090,7 +3090,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       }
       case "reissue" -> {
         if (matches(hunt, offer.station()) && !hunt.complete()) {
-          reissue(player, offer.station().hall(), hunt);
+          reissue(player, offer.station(), hunt);
         } else {
           error(player, "There is no active bounty to reissue at this lectern.");
         }
@@ -3336,7 +3336,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       error(player, unavailable);
       return false;
     }
-    int size = data.roster(player.getUniqueId()).size();
+    var roster = data.roster(player.getUniqueId());
+    int size = roster.size();
     if (size < offer.contract().minPartySize()) {
       error(
           player,
@@ -3344,9 +3345,24 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       return false;
     }
     MapView map = BountyMap.create(player.getWorld(), x, z);
-    // Map initialization dispatches a Bukkit event before the hunt is committed.
-    if (!atStation(player, offer.station()) || !player.hasPermission(USE_PERMISSION)) {
-      error(player, "Board access changed. Reopen the issuing lectern.");
+    // MapInitializeEvent and queued write callbacks can change inventory, party or access.
+    // Finish those callbacks before the last eligibility check and the first cooldown.
+    try {
+      data.flushWrites();
+    } catch (IOException failure) {
+      reportSaveFailure(player, failure);
+      return false;
+    }
+    var round = currentRound(offer.station().hall(), rank);
+    if (!player.isOnline()
+        || !atStation(player, offer.station())
+        || !player.hasPermission(USE_PERMISSION)
+        || !roster.equals(data.roster(player.getUniqueId()))
+        || player.getWorld().getDifficulty() == Difficulty.PEACEFUL
+        || freeSlots(player) < 2
+        || contractEligibility(player, offer, round) != null) {
+      error(
+          player, "Bounty conditions changed. Keep two slots free and reopen the issuing lectern.");
       return false;
     }
     Hunt hunt =
@@ -3366,10 +3382,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             false);
     try {
       data.acceptHunt(
-          player.getUniqueId(),
-          hunt,
-          System.currentTimeMillis() + cooldownMillis.get(rank),
-          currentRound(offer.station().hall(), rank));
+          player.getUniqueId(), hunt, System.currentTimeMillis() + cooldownMillis.get(rank), round);
     } catch (IllegalArgumentException changed) {
       error(player, changed.getMessage());
       return false;
@@ -3411,7 +3424,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     return true;
   }
 
-  private void reissue(Player player, Hall hall, Hunt hunt) {
+  private void reissue(Player player, Station station, Hunt hunt) {
+    Hall hall = station.hall();
     boolean needsBook = !holdingPaper(player, hunt, Material.WRITTEN_BOOK);
     MapView map = BountyMap.restore(hunt);
     if (map != null) mapUpdated(hunt.mapId());
@@ -3425,8 +3439,17 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       error(player, "Free " + slots + " inventory slot(s) for the replacement paperwork.");
       return;
     }
-    if (map == null) {
-      map = BountyMap.create(player.getWorld(), hunt.x(), hunt.z());
+    boolean replacing = map == null;
+    if (replacing) map = BountyMap.create(player.getWorld(), hunt.x(), hunt.z());
+    if (!player.isOnline()
+        || !player.hasPermission(USE_PERMISSION)
+        || !atStation(player, station)
+        || data.huntFor(player.getUniqueId()) != hunt
+        || freeSlots(player) < slots) {
+      error(player, "Paperwork conditions changed. Reopen the issuing lectern.");
+      return;
+    }
+    if (replacing) {
       UUID owner = data.leaderOf(player.getUniqueId());
       Hunt replacement = hunt.withMap(map.getId());
       try {

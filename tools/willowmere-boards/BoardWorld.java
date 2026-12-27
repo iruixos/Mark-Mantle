@@ -52,6 +52,7 @@ final class BoardWorld {
     final List<PlayedSound> sounds = new ArrayList<>();
     final Map<String,org.bukkit.plugin.Plugin> plugins = new HashMap<>();
     Runnable afterSave = () -> {};
+    Runnable mapInitialized = () -> {};
     final org.bukkit.command.ConsoleCommandSender console = stub(org.bukkit.command.ConsoleCommandSender.class,
             (m,a) -> m.equals("sendMessage") ? null : unexpected(m));
     final World world = stub(World.class, (m,a) -> switch (m) {
@@ -146,6 +147,14 @@ final class BoardWorld {
             case "getPlayer" -> players.stream().filter(p -> p.getUniqueId().equals(a[0])).findFirst().orElse(null);
             case "getOnlinePlayers" -> List.copyOf(players);
             case "getOfflinePlayerIfCached" -> null;
+            case "createMap" -> {
+                mapInitialized.run();
+                yield stub(org.bukkit.map.MapView.class,(method,args)->switch(method){
+                    case "getId" -> 22;
+                    case "setScale","setCenterX","setCenterZ","setTrackingPosition","setUnlimitedTracking" -> null;
+                    default -> unexpected(method);
+                });
+            }
             case "getPlayerExact" -> players.stream().filter(p -> p.getName().equals(a[0])).findFirst().orElse(null);
             case "getTag" -> {
                 boolean banners = NamespacedKey.minecraft("banners").equals(a[1]);

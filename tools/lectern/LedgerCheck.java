@@ -504,6 +504,28 @@ public final class LedgerCheck {
         System.out.println("PASS book protection at placed and virtual lecterns, and fire spread into and outside a hall");
     }
 
+    private void changedMapConditions() throws Exception {
+        leader.open(Rank.D);
+        var choices = this.<UUID,List<?>>map("offers").get(leader.id);
+        var contract = choices.getFirst().getClass().getDeclaredMethod("contract");
+        contract.setAccessible(true);
+        Object choice = null;
+        for (var offer : choices) if (((Contract)contract.invoke(offer)).minPartySize()==1) { choice=offer; break; }
+        check(choice!=null,"missing solo offer");
+        var issue = MarkAndMantle.class.getDeclaredMethod("issue",Player.class,choice.getClass(),int.class,int.class,UUID.class);
+        issue.setAccessible(true);
+        this.<Rank,Long>map("cooldownMillis").put(Rank.D,60000L);
+        world.mapInitialized = () -> leader.slots=1;
+        check(Boolean.FALSE.equals(issue.invoke(plugin,leader.player,choice,120,120,UUID.randomUUID())),
+                "issued paperwork into a full inventory after map event");
+        check(leader.slots==1,"map event never fired "+leader.messages);
+        leader.slots=36;
+        world.mapInitialized = () -> {};
+        check(data.hunts.isEmpty() && data.cooldownRemaining(leader.id,Rank.D,System.currentTimeMillis())==0,
+                "cancelled map issue committed a bounty or cooldown");
+        System.out.println("PASS a map listener filling the player's inventory leaves no hunt or rank cooldown");
+    }
+
     private void adminLookup() {
         var admin = stub(Player.class, (m, args) -> switch(m) {
             case "hasPermission" -> args[0].equals("markandmantle.admin");
@@ -529,6 +551,7 @@ public final class LedgerCheck {
     public static void main(String[] args) throws Exception {
         var check = new LedgerCheck();
         check.adminLookup();
+        check.changedMapConditions();
         check.hallEvents();
         check.browse();
         check.returnVisits();
