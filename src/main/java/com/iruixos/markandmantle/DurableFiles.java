@@ -2,7 +2,9 @@ package com.iruixos.markandmantle;
 
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -122,6 +124,28 @@ final class DurableFiles {
       throw uncertainPublish;
     } finally {
       if (!published) Files.deleteIfExists(temp);
+    }
+  }
+
+  /** Keep the exact input to each migration, reusing an identical backup after a retry. */
+  static Path backup(Path source, Path stem) throws IOException {
+    if (!Files.isRegularFile(source))
+      throw new IOException("Expected a settings file at " + source);
+    for (int suffix = 0; ; suffix++) {
+      Path copy =
+          stem.resolveSibling(stem.getFileName() + (suffix == 0 ? "" : "." + suffix) + ".bak");
+      if (Files.notExists(copy, LinkOption.NOFOLLOW_LINKS)) {
+        try {
+          create(copy, temp -> Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING));
+          return copy;
+        } catch (FileAlreadyExistsException createdConcurrently) {
+          // Reuse an identical backup or preserve the other version as well.
+        }
+      }
+      if (Files.isRegularFile(copy, LinkOption.NOFOLLOW_LINKS)
+          && Files.mismatch(source, copy) == -1) return copy;
+      if (!Files.exists(copy, LinkOption.NOFOLLOW_LINKS))
+        throw new IOException("Cannot access backup " + copy);
     }
   }
 

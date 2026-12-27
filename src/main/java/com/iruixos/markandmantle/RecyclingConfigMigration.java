@@ -3,10 +3,8 @@ package com.iruixos.markandmantle;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -111,22 +109,7 @@ final class RecyclingConfigMigration {
   }
 
   private static void archive(Path source) throws IOException {
-    if (!Files.isRegularFile(source))
-      throw new IOException("Expected a settings file at " + source);
     Path folder = DurableFiles.directory(source.resolveSibling("migrations").resolve("recycling"));
-    for (int suffix = 0; ; suffix++) {
-      String name = source.getFileName() + (suffix == 0 ? "" : "." + suffix) + ".bak";
-      Path backup = folder.resolve(name);
-      if (Files.notExists(backup)) {
-        try {
-          DurableFiles.create(
-              backup, temp -> Files.copy(source, temp, StandardCopyOption.REPLACE_EXISTING));
-          return;
-        } catch (FileAlreadyExistsException createdConcurrently) {
-          // Reuse an identical backup or preserve the other version as well.
-        }
-      }
-      if (Files.mismatch(source, backup) == -1) return;
-    }
+    DurableFiles.backup(source, folder.resolve(source.getFileName()));
   }
 }

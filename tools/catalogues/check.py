@@ -199,8 +199,11 @@ def check_release(work, rc1, rc2, rc21):
     del edited[missing]
     write(path, edited)
     original = path.read_bytes()
+    first = Path(str(path) + ".pre-dev9.bak")
+    first.write_bytes(b"an earlier operator backup")
     start(partial)
-    assert missing in read(path) and Path(str(path) + ".pre-dev9.bak").read_bytes() == original
+    assert missing in read(path) and first.read_bytes() == b"an earlier operator backup"
+    assert Path(str(path) + ".pre-dev9.1.bak").read_bytes() == original
     before = files(partial)
     start(partial)
     assert before == files(partial)
@@ -211,6 +214,21 @@ def check_release(work, rc1, rc2, rc21):
     before = files(invalid)
     start(invalid, failure="contracts-coast.yml")
     assert files(invalid) == before
+    for field in ("rank", "abilities"):
+        mixed = work / ("mixed-" + field)
+        copytree(old, mixed)
+        path = mixed / "contracts-coast.yml"
+        contents = read(path)
+        entry = next(iter(contents.values()))
+        if field == "rank":
+            entry["rank"] = [entry["rank"], {"unexpected": "key"}]
+        else:
+            entry.setdefault("combat", {})["abilities"] = ["charge", {"unexpected": "key"}]
+        write(path, contents)
+        before = files(mixed)
+        start(mixed, failure=field + " must be a list")
+        assert files(mixed) == before
+    print("PASS backup collision preserved both originals and invalid rank or ability lists left every file untouched")
     blocked = work / "blocked"
     copytree(old, blocked)
     (blocked / "migrations").write_text("operator file")

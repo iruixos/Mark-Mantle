@@ -226,9 +226,7 @@ record CombatLoadout(
       }
     }
     var abilities = new java.util.ArrayList<Ability>();
-    if (section.contains("abilities") && !section.isList("abilities"))
-      throw invalid(section, "abilities must be a list");
-    for (String value : section.getStringList("abilities")) {
+    for (String value : GuildData.savedList(section, "abilities", String.class)) {
       Ability ability = Ability.valueOf(value.toUpperCase(Locale.ROOT).replace('-', '_'));
       if (!abilities.contains(ability)) abilities.add(ability);
     }

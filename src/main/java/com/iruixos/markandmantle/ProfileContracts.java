@@ -145,10 +145,10 @@ final class ProfileContracts {
       if (!pending.containsKey(path)
           && (packsChanged || advancedChanged || captainChanged || gearChanged || balanceChanged)) {
         encounterUpdates.put(path, catalogue);
-        if (captainChanged) backupSuffixes.put(path, ".pre-dev18.1.bak");
-        else if (gearChanged) backupSuffixes.put(path, ".pre-dev18.bak");
-        else if (advancedChanged) backupSuffixes.put(path, ".pre-dev9.bak");
-        else if (!packsChanged && balanceChanged) backupSuffixes.put(path, ".pre-rc22.bak");
+        if (captainChanged) backupSuffixes.put(path, ".pre-dev18.1");
+        else if (gearChanged) backupSuffixes.put(path, ".pre-dev18");
+        else if (advancedChanged) backupSuffixes.put(path, ".pre-dev9");
+        else if (!packsChanged && balanceChanged) backupSuffixes.put(path, ".pre-rc22");
       }
       try {
         result.put(profile, parse(profile, catalogue));
@@ -160,23 +160,23 @@ final class ProfileContracts {
     // destination.
     for (var entry : renames.entrySet()) {
       Files.move(entry.getKey(), entry.getValue());
+      DurableFiles.syncDirectory(folder);
       plugin
           .getLogger()
           .info(
               "Renamed " + entry.getKey().getFileName() + " to " + entry.getValue().getFileName());
     }
     for (var entry : pending.entrySet()) {
-      if (Files.notExists(entry.getKey())) {
-        GuildData.saveYaml(entry.getValue(), entry.getKey());
-        plugin.getLogger().info("Created " + entry.getKey().getFileName());
-      }
+      DurableFiles.create(entry.getKey(), temp -> entry.getValue().save(temp.toFile()));
+      plugin.getLogger().info("Created " + entry.getKey().getFileName());
     }
     for (var entry : encounterUpdates.entrySet()) {
       Path path = entry.getKey();
       Path backup =
-          path.resolveSibling(
-              path.getFileName() + backupSuffixes.getOrDefault(path, ".pre-dev5.bak"));
-      if (Files.notExists(backup)) Files.copy(path, backup);
+          DurableFiles.backup(
+              path,
+              path.resolveSibling(
+                  path.getFileName() + backupSuffixes.getOrDefault(path, ".pre-dev5")));
       GuildData.saveYaml(entry.getValue(), path);
       plugin
           .getLogger()
@@ -193,8 +193,7 @@ final class ProfileContracts {
       }
     }
     if (migrated) {
-      Path backup = folder.resolve("config.yml.pre-dev46.bak");
-      if (Files.notExists(backup)) Files.copy(folder.resolve("config.yml"), backup);
+      DurableFiles.backup(folder.resolve("config.yml"), folder.resolve("config.yml.pre-dev46"));
       installedConfig.setComments(
           "profiles",
           List.of(
@@ -397,7 +396,12 @@ final class ProfileContracts {
     for (Rank rank : Rank.values()) {
       if (!settings.isList(rank.name()))
         throw new IllegalArgumentException("Missing legacy rank list " + profile + "." + rank);
-      for (String id : settings.getStringList(rank.name())) {
+      // Preserve numeric legacy YAML keys. Bukkit silently drops non-scalar list entries.
+      var ids = settings.getStringList(rank.name());
+      if (ids.size() != settings.getList(rank.name()).size()) {
+        throw new IllegalArgumentException("Invalid legacy contract ID in " + profile + "." + rank);
+      }
+      for (String id : ids) {
         validateContractId(id);
         assigned.computeIfAbsent(id, unused -> EnumSet.noneOf(Rank.class)).add(rank);
       }
@@ -436,7 +440,7 @@ final class ProfileContracts {
       try {
         List<String> labels =
             section.isList("rank")
-                ? section.getStringList("rank")
+                ? GuildData.savedList(section, "rank", String.class)
                 : List.of(GuildData.required(section, "rank"));
         if (labels.isEmpty()) throw new IllegalArgumentException("rank list is empty");
         EnumSet<Rank> ranks = EnumSet.noneOf(Rank.class);
