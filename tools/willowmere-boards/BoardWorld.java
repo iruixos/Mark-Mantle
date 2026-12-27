@@ -73,7 +73,7 @@ final class BoardWorld {
             yield null;
         }
         case "spawn" -> a[1] == org.bukkit.entity.BlockDisplay.class
-                ? stub(org.bukkit.entity.BlockDisplay.class, (method,args) -> method.equals("remove") ? null : unexpected(method))
+                ? stub(org.bukkit.entity.BlockDisplay.class, (method,args) -> switch (method) { case "remove" -> null; case "isValid" -> true; default -> unexpected(method); })
                 : spawnVillager(a);
         case "getChunkAt" -> chunk((int)a[0], (int)a[1]);
         case "getPlayers" -> List.copyOf(players);

@@ -99,6 +99,14 @@ final class LootCaches implements Listener {
 
   private final Access access;
   private final Map<Block, Cache> caches = new HashMap<>();
+
+  private record ChunkKey(World world, int x, int z) {
+    static ChunkKey of(Block block) {
+      return new ChunkKey(block.getWorld(), block.getX() >> 4, block.getZ() >> 4);
+    }
+  }
+
+  private final Map<ChunkKey, Set<Block>> chestsByChunk = new HashMap<>();
   private final Map<Block, Cache> protectedBlocks = new HashMap<>();
 
   boolean intersects(World world, BoundingBox box) {
@@ -507,14 +515,14 @@ final class LootCaches implements Listener {
         double dz = z + 0.5 - player.getZ();
         double distanceSquared = dx * dx + dz * dz;
         if (distanceSquared >= MIN_DISTANCE * MIN_DISTANCE
-            && distanceSquared <= MAX_DISTANCE * MAX_DISTANCE
-            && world.isChunkLoaded(x >> 4, z >> 4)) {
+            && distanceSquared <= MAX_DISTANCE * MAX_DISTANCE) {
           columns.add(new Column(x, z, distanceSquared));
         }
       }
     }
     columns.sort(Comparator.comparingDouble(Column::distanceSquared));
     for (Column column : columns) {
+      if (!world.isChunkLoaded(column.x() >> 4, column.z() >> 4)) continue;
       for (int dy : HEIGHT_OFFSETS) {
         int y = player.getBlockY() + dy;
         if (y - 2 < world.getMinHeight() || y + 1 >= world.getMaxHeight()) {
@@ -531,17 +539,19 @@ final class LootCaches implements Listener {
 
   private Cache siteAt(Block chest, Location player) {
     Block light = chest.getRelative(BlockFace.DOWN);
-    if (!free(chest)
-        || !free(light)
+    if (!chest.getType().isAir()
+        || !light.getType().isAir()
         || !chest.getRelative(BlockFace.UP).getType().isAir()
-        || !safeFloor(light.getRelative(BlockFace.DOWN))) {
+        || !safeFloor(light.getRelative(BlockFace.DOWN))
+        || !free(chest)
+        || !free(light)) {
       return null;
     }
 
     for (BlockFace face : FACES) {
       Block neighbor = chest.getRelative(face);
-      if (neighbor.getWorld().isChunkLoaded(neighbor.getX() >> 4, neighbor.getZ() >> 4)
-          && neighbor.getType() == CHEST) {
+      if (!neighbor.getWorld().isChunkLoaded(neighbor.getX() >> 4, neighbor.getZ() >> 4)
+          || neighbor.getType() == CHEST) {
         return null;
       }
     }
@@ -597,7 +607,12 @@ final class LootCaches implements Listener {
   }
 
   private void track(Cache cache) {
+    Cache previous = caches.get(cache.chest());
+    if (previous != null) untrack(previous);
     caches.put(cache.chest(), cache);
+    chestsByChunk
+        .computeIfAbsent(ChunkKey.of(cache.chest()), ignored -> new HashSet<>())
+        .add(cache.chest());
     for (Block block : cache.blocks()) {
       protectedBlocks.put(block, cache);
     }
@@ -628,26 +643,51 @@ final class LootCaches implements Listener {
                   entity.setBlock(LIGHT.createBlockData());
                   entity.setBrightness(new Display.Brightness(15, 15));
                 });
-    pedestals.put(cache.chest(), display);
+    if (display.isValid() && caches.get(cache.chest()) == cache)
+      pedestals.put(cache.chest(), display);
+    else display.remove();
   }
 
   void stop() {
-    pedestals.values().forEach(BlockDisplay::remove);
+    var displays = List.copyOf(pedestals.values());
     pedestals.clear();
-  }
-
-  private void untrack(Cache cache) {
-    var display = pedestals.remove(cache.chest());
-    if (display != null) display.remove();
-    nextCleanup.remove(cache.chest());
-    caches.remove(cache.chest(), cache);
-    for (Block block : cache.blocks()) {
-      protectedBlocks.remove(block, cache);
+    caches.clear();
+    protectedBlocks.clear();
+    chestsByChunk.clear();
+    nextCleanup.clear();
+    loadedSlips.clear();
+    pendingPlacements.clear();
+    for (BlockDisplay display : displays) {
+      try {
+        display.remove();
+      } catch (RuntimeException failure) {
+        plugin
+            .getLogger()
+            .log(
+                java.util.logging.Level.WARNING,
+                "Could not remove a reward display during shutdown",
+                failure);
+      }
     }
   }
 
+  private void untrack(Cache cache) {
+    Block chest = cache.chest();
+    if (caches.get(chest) != cache) return;
+    caches.remove(chest);
+    ChunkKey key = ChunkKey.of(chest);
+    var chests = chestsByChunk.get(key);
+    chests.remove(chest);
+    if (chests.isEmpty()) chestsByChunk.remove(key);
+    nextCleanup.remove(chest);
+    for (Block block : cache.blocks()) protectedBlocks.remove(block, cache);
+    var display = pedestals.remove(chest);
+    if (display != null) display.remove();
+  }
+
   private void recover(Chunk chunk) {
-    for (BlockState state : chunk.getTileEntities()) {
+    // Filter before fetching tile state. Recovery only reads its marker on this thread.
+    for (BlockState state : chunk.getTileEntities(block -> block.getType() == CHEST, false)) {
       if (state.getType() != CHEST || !(state instanceof Container container)) {
         continue;
       }
@@ -689,6 +729,7 @@ final class LootCaches implements Listener {
   }
 
   private void remove(Cache cache, boolean expired) {
+    if (caches.get(cache.chest()) != cache) return;
     if (!cache
         .chest()
         .getWorld()
@@ -796,14 +837,13 @@ final class LootCaches implements Listener {
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void unload(ChunkUnloadEvent event) {
+    if (chestsByChunk.isEmpty()) return;
     Chunk chunk = event.getChunk();
-    for (Cache cache : new ArrayList<>(caches.values())) {
-      Block chest = cache.chest();
-      if (chest.getWorld().equals(chunk.getWorld())
-          && (chest.getX() >> 4) == chunk.getX()
-          && (chest.getZ() >> 4) == chunk.getZ()) {
-        untrack(cache);
-      }
+    var chests = chestsByChunk.get(new ChunkKey(chunk.getWorld(), chunk.getX(), chunk.getZ()));
+    if (chests == null) return;
+    for (Block chest : List.copyOf(chests)) {
+      Cache cache = caches.get(chest);
+      if (cache != null) untrack(cache);
     }
   }
 
@@ -842,7 +882,17 @@ final class LootCaches implements Listener {
                       || !player.getWorld().equals(cache.chest().getWorld())
                       || player.getLocation().distanceSquared(cache.chest().getLocation()) > 100)
                     return;
-                  if (caches.get(cache.chest()) != cache) return;
+                  // The block can change between the inventory event and this task.
+                  if (caches.get(cache.chest()) != cache
+                      || !cache
+                          .chest()
+                          .getWorld()
+                          .isChunkLoaded(cache.chest().getX() >> 4, cache.chest().getZ() >> 4)
+                      || cache.chest().getType() != CHEST
+                      || !(cache.chest().getState(false) instanceof Container current)) return;
+                  var tags = current.getPersistentDataContainer();
+                  if (!cache.markerValue().equals(tags.get(marker, PersistentDataType.STRING))
+                      || !hunt.equals(tags.get(personalHunt, PersistentDataType.STRING))) return;
                   String denied = LwcProtection.access(player, cache.chest(), true);
                   if (denied == null) denied = protection.boardAccess(player, cache.chest());
                   if (denied != null) {

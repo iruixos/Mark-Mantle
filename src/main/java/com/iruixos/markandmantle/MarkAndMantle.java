@@ -3604,6 +3604,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   boolean redeemGear(Player player, UUID owner, String huntId) {
+    // Public chests and claim slips bypass the command dispatcher. Respect explicit denials there
+    // too.
+    if (!player.hasPermission(USE_PERMISSION)) {
+      error(player, "You do not have permission to claim guild equipment.");
+      return false;
+    }
     Hunt hunt = data.hunts.get(owner);
     if (claiming.contains(owner)
         || hunt == null

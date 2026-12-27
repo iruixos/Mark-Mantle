@@ -176,7 +176,13 @@ public final class CacheCheck {
         final Inventory untracked = stub(Inventory.class,(m,a) -> m.equals("getLocation") ? spot.clone().add(1,0,0) : unexpected(m));
 
         final Chunk chunk = stub(Chunk.class,(m,a) -> switch(m) {
-            case "getTileEntities" -> chestType == Material.AIR ? new BlockState[0] : new BlockState[]{tile};
+            case "getTileEntities" -> {
+                check(a != null && a.length == 2 && Boolean.FALSE.equals(a[1]),"recovery requested snapshots");
+                @SuppressWarnings("unchecked")
+                var filter=(java.util.function.Predicate<Block>)a[0];
+                check(!filter.test(signBlock), "recovery included a non-chest tile");
+                yield filter.test(tracked) ? List.of(tile) : List.of();
+            }
             case "getWorld" -> world;
             case "getX","getZ" -> 0;
             default -> unexpected(m);
@@ -200,6 +206,7 @@ public final class CacheCheck {
         ItemStack[] slots = new ItemStack[4];
         Location location;
         boolean interruptFeedback;
+        boolean permitted = true;
         String name = "Hunter-" + id.toString().substring(0, 6);
         final List<String> chat = new ArrayList<>();
         final PersistentDataContainer receipts = tags(new HashMap<>());
@@ -212,6 +219,7 @@ public final class CacheCheck {
         final Player player = stub(Player.class,(m,a) -> switch(m) {
             case "getUniqueId" -> id;
             case "getName" -> name;
+            case "hasPermission" -> permitted;
             case "getPersistentDataContainer" -> receipts;
             case "getInventory" -> inventory;
             case "getLocation" -> {
@@ -284,6 +292,33 @@ public final class CacheCheck {
                 check(entry == null && plugin.gearAvailable(owner.id,hunt.id().toString()),context+" denied open consumed gear");
             }
         }
+    }
+
+    private void delayedAccess() throws Exception {
+        var hunter = new Hunter();
+        Hunt hunt = complete(hunter);
+        var chest = new Chest(hunt,hunter.id,UUID.randomUUID(),LootCaches.Access.PUBLIC);
+        hunter.location = chest.spot;
+        check(open(hunter,chest.inventory), "queued public cache open");
+        hunter.permitted=false;
+        server.tick();
+        check(hunter.amount(Material.IRON_INGOT)==0 && plugin.gearAvailable(hunter.id,hunt.id().toString()), "permission lost before payout");
+        hunter.permitted=true;
+        check(open(hunter,chest.inventory), "queued second cache open");
+        var key=MarkAndMantle.guildKey("personal-cache-hunt");
+        chest.marker.set(key, org.bukkit.persistence.PersistentDataType.STRING,UUID.randomUUID().toString());
+        server.tick();
+        check(hunter.amount(Material.IRON_INGOT)==0 && plugin.gearAvailable(hunter.id,hunt.id().toString()), "replacement chest issued stale reward");
+        chest.marker.set(key, org.bukkit.persistence.PersistentDataType.STRING,hunt.id().toString());
+        check(open(hunter,chest.inventory), "queued open before unload");
+        caches.unload(new ChunkUnloadEvent(chest.chunk));
+        caches.load(new ChunkLoadEvent(chest.chunk,false));
+        server.tick();
+        check(hunter.amount(Material.IRON_INGOT)==0 && caches.isRewardInventory(chest.inventory), "stale task touched a new generation");
+        check(open(hunter,chest.inventory), "reopen after reload");
+        server.tick();
+        check(hunter.amount(Material.IRON_INGOT)==3, "fresh claim did not pay");
+        System.out.println("PASS deferred cache claim rechecks permission, loaded generation, chest marker and hunt");
     }
 
     private void reservation(boolean chestFirst) throws Exception {
@@ -739,6 +774,7 @@ public final class CacheCheck {
         test.policies(LootCaches.Access.OWNER_ONLY,new boolean[]{true,false,false});
         test.policies(LootCaches.Access.PARTICIPANTS,new boolean[]{true,true,false});
         test.policies(LootCaches.Access.PUBLIC,new boolean[]{true,true,true});
+        test.delayedAccess();
         test.reservation(true);
         test.reservation(false);
         test.decorations();
