@@ -3,7 +3,9 @@ package com.iruixos.markandmantle;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -181,7 +183,7 @@ final class GuildData {
         throw new IllegalArgumentException("Unsupported bounty mob " + mob);
       }
       List<Prize> prizes = new ArrayList<>();
-      for (String reward : section.getStringList("rewards")) {
+      for (String reward : savedList(section, "rewards", String.class)) {
         String[] fields = reward.split(" +", 2);
         Material material = Material.valueOf(fields[0]);
         int amount = fields.length == 2 ? Integer.parseInt(fields[1]) : 1;
@@ -697,6 +699,9 @@ final class GuildData {
   private final Map<UUID, List<org.bukkit.inventory.ItemStack>> partyGear = new HashMap<>();
   private final Map<UUID, List<org.bukkit.inventory.ItemStack>> soloGear = new HashMap<>();
   private final Map<UUID, java.util.Set<UUID>> parties = new LinkedHashMap<>();
+  // Snapshots share this immutable reverse index until a roster actually changes.
+  // Looking up an online hunter must not scan the server's offline parties.
+  private Map<UUID, UUID> partyLeaders = Map.of();
   final Map<String, Map<Rank, List<Contract>>> profiles = new HashMap<>();
   private final Path file;
   private final boolean draft;
@@ -709,7 +714,7 @@ final class GuildData {
 
   private record Change(Mutation mutation, Runnable committed, Consumer<Exception> failed) {}
 
-  private final List<Change> waiting = new ArrayList<>();
+  private final ArrayDeque<Change> waiting = new ArrayDeque<>();
   private final Map<UUID, EnumMap<Rank, Long>> cooldowns = new HashMap<>();
   private final java.util.Set<Integer> retiredMaps = new java.util.TreeSet<>();
   private final java.util.Set<UUID> forfeitedDeliveries = new java.util.HashSet<>();
@@ -762,6 +767,7 @@ final class GuildData {
     hunts.putAll(source.hunts);
     parties.clear();
     parties.putAll(source.parties);
+    partyLeaders = source.partyLeaders;
     partyGear.clear();
     partyGear.putAll(source.partyGear);
     soloGear.clear();
@@ -798,23 +804,28 @@ final class GuildData {
 
   void pumpWrites() {
     if (publishing != null || waiting.isEmpty()) return;
-    var batch = waiting.subList(0, Math.min(16, waiting.size()));
-    var changes = List.copyOf(batch);
-    batch.clear();
-    var accepted = new ArrayList<Change>();
+    int count = Math.min(16, waiting.size());
+    var accepted = new ArrayList<Change>(count);
+    var rejected = new ArrayList<Runnable>();
     GuildData staged = this;
-    for (Change change : changes) {
+    for (int i = 0; i < count; i++) {
+      Change change = waiting.removeFirst();
       GuildData trial = new GuildData(staged);
       try {
         change.mutation().apply(trial);
         staged = trial;
         accepted.add(change);
       } catch (IOException | RuntimeException error) {
-        writes.notifySafely(() -> change.failed().accept(error));
+        rejected.add(() -> change.failed().accept(error));
       }
     }
-    if (accepted.isEmpty()) return;
-    GuildData snapshot = staged;
+    // A failure handler may synchronously edit the registry. Install the publication
+    // barrier first so that a later callback cannot be undone by this older snapshot.
+    if (!accepted.isEmpty()) publishBatch(staged, accepted);
+    rejected.forEach(writes::notifySafely);
+  }
+
+  private void publishBatch(GuildData snapshot, List<Change> accepted) {
     // ItemStack serializers belong to Paper. Encode only those sections on the main
     // thread. The worker owns the private snapshot and writes the ordinary YAML file.
     final String gear;
@@ -881,18 +892,21 @@ final class GuildData {
     loadGear(stored, "solo-gear", soloGear);
     var savedParties = optionalSection(stored, "parties");
     if (savedParties != null) {
-      var seen = new java.util.HashSet<UUID>();
+      var leaders = new HashMap<UUID, UUID>();
       for (String key : savedParties.getKeys(false)) {
         UUID leader = UUID.fromString(key);
         var roster = new java.util.LinkedHashSet<UUID>();
         roster.add(leader);
         for (String id : savedList(savedParties, key, String.class))
           roster.add(UUID.fromString(id));
-        if (roster.size() < 2 || roster.size() > 8 || roster.stream().anyMatch(seen::contains))
+        if (roster.size() < 2
+            || roster.size() > 8
+            || roster.stream().anyMatch(leaders::containsKey))
           throw new IllegalArgumentException("Invalid or overlapping party roster");
-        seen.addAll(roster);
+        roster.forEach(member -> leaders.put(member, leader));
         parties.put(leader, java.util.Set.copyOf(roster));
       }
+      partyLeaders = Collections.unmodifiableMap(leaders);
     }
     ConfigurationSection savedCooldowns = optionalSection(stored, "cooldowns");
     ConfigurationSection savedLockouts = optionalSection(stored, "forfeit-lockouts");
@@ -1220,13 +1234,12 @@ final class GuildData {
   }
 
   UUID leaderOf(UUID player) {
-    for (var entry : parties.entrySet())
-      if (entry.getValue().contains(player)) return entry.getKey();
-    return player;
+    return partyLeaders.getOrDefault(player, player);
   }
 
-  java.util.Set<UUID> roster(UUID player) {
-    return parties.getOrDefault(leaderOf(player), java.util.Set.of(player));
+  Set<UUID> roster(UUID player) {
+    UUID leader = partyLeaders.get(player);
+    return leader == null ? Set.of(player) : parties.get(leader);
   }
 
   Hunt huntFor(UUID player) {
@@ -1240,22 +1253,35 @@ final class GuildData {
     flushWrites();
     var old = parties.get(leader);
     var affected = new java.util.HashSet<>(roster);
-    affected.addAll(old == null ? java.util.Set.of(leader) : old);
-    if (affected.stream()
-        .anyMatch(member -> huntFor(member) != null && !huntFor(member).complete()))
-      throw new IllegalArgumentException("Active bounty locks the party roster");
-    if (roster.size() >= 2) {
-      if (!roster.contains(leader) || roster.size() > 8)
+    affected.addAll(old == null ? Set.of(leader) : old);
+    for (UUID member : affected) {
+      Hunt hunt = huntFor(member);
+      if (hunt != null && !hunt.complete())
+        throw new IllegalArgumentException("Active bounty locks the party roster");
+    }
+    Set<UUID> next = Set.copyOf(roster);
+    if (next.size() >= 2) {
+      if (!next.contains(leader) || next.size() > 8)
         throw new IllegalArgumentException("Invalid party");
-      for (UUID member : roster)
-        if (!leaderOf(member).equals(member) && !leaderOf(member).equals(leader)
-            || parties.containsKey(member) && !member.equals(leader))
+      for (UUID member : next) {
+        UUID current = partyLeaders.get(member);
+        if (current != null && !leader.equals(current))
           throw new IllegalArgumentException("Already in a party");
-      parties.put(leader, java.util.Set.copyOf(roster));
-    } else parties.remove(leader);
+      }
+    }
+    Map<UUID, UUID> previous = partyLeaders;
+    var leaders = new HashMap<>(previous);
+    if (old != null) old.forEach(leaders::remove);
+    if (next.size() < 2) parties.remove(leader);
+    else {
+      parties.put(leader, next);
+      next.forEach(member -> leaders.put(member, leader));
+    }
+    partyLeaders = Collections.unmodifiableMap(leaders);
     try {
       save();
     } catch (IOException | RuntimeException failure) {
+      partyLeaders = previous;
       if (old == null) parties.remove(leader);
       else parties.put(leader, old);
       throw failure;
@@ -1381,7 +1407,8 @@ final class GuildData {
 
   void addHall(Hall hall) throws IOException {
     flushWrites();
-    halls.put(hall.id, hall);
+    if (halls.putIfAbsent(hall.id(), hall) != null)
+      throw new IllegalArgumentException("Guild hall already exists: " + hall.id());
     try {
       save();
     } catch (IOException | RuntimeException error) {
@@ -1393,6 +1420,7 @@ final class GuildData {
   void updateHall(Hall hall) throws IOException {
     flushWrites();
     Hall previous = halls.replace(hall.id(), hall);
+    if (previous == null) throw new IllegalArgumentException("Missing guild hall: " + hall.id());
     try {
       save();
     } catch (IOException | RuntimeException failure) {
@@ -1403,6 +1431,8 @@ final class GuildData {
 
   Map<UUID, Hunt> unregisterHall(Hall hall) throws IOException {
     flushWrites();
+    if (!hall.equals(halls.get(hall.id())))
+      throw new IllegalArgumentException("Missing or changed guild hall: " + hall.id());
     Map<UUID, Hunt> affected = new HashMap<>();
     hunts.forEach(
         (player, hunt) -> {
