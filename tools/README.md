@@ -7,18 +7,18 @@ mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.0.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.1.jar`.
 
 ## Prepare a main release
 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.1.0 --build
+python3 tools/verify-release.py --tag release-1.1.1 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 
-This requires a clean checkout. If a local release tag already exists it must point at HEAD. The script exports the commit with Git, builds it from the ZIP in a temporary directory, verifies the resulting JAR and writes the JAR, source ZIP and checksums under `target/`. It never tags, pushes or publishes. Run the server checks against that JAR. For normal installation, place only the plugin JAR in `plugins/`. See the [upgrade checklist](../INSTALL.md).
+This requires a clean checkout. If a local release tag already exists it must point at HEAD. The script exports the commit with Git, builds it from the ZIP in a temporary directory, verifies the resulting JAR and writes the JAR, source ZIP and checksums under `target/`. It never tags, pushes or publishes. Run the server checks against that JAR. Sign and verify the final JAR before distribution. Keep the matching `.jar.sig` alongside the JAR and include both in the release checksums. See the [upgrade checklist](../INSTALL.md).
 
 ## Packaged regression checks
 

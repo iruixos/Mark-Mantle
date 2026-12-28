@@ -1,3 +1,7 @@
+# Mark & Mantle 1.1.1
+
+[Signed release](RELEASE-NOTES-1.1.1.md) with the same gameplay and settings as 1.1.0.
+
 # Mark & Mantle 1.1.0
 
 [Read the 1.1.0 release notes](RELEASE-NOTES-1.1.0.md) for Paper 26.4.1, the Guild Trader editor, reward and hall recovery changes, and [permission migration](INSTALL.md#permissions).

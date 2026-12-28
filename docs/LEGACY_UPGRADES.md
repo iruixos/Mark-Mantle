@@ -1,6 +1,6 @@
 # Upgrading older Mark & Mantle installations
 
-Start with the [1.1.0 installation and permission changes](../INSTALL.md). These notes cover earlier release candidates and the settings and layouts they introduced. Use the current server requirements and JAR from the installation guide.
+Start with the [current installation and permission changes](../INSTALL.md). These notes cover earlier release candidates and the settings and layouts they introduced. Use the current server requirements and JAR from the installation guide.
 
 ## Upgrading from RC27
 
