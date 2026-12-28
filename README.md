@@ -27,6 +27,8 @@ Pick up a contract at one of six guild halls and follow your map to a lone mark 
 
 **Upgrading from 1.0.2 or earlier?** Before restarting, move custom permission grants and denials from `bountyguild.*` to the [corresponding `markandmantle.*` nodes](INSTALL.md#permissions). An old denial alone now leaves guild access open by default.
 
+<img src="assets/section-divider.svg" alt="" width="100%" />
+
 ## Your first bounty
 
 1. **Find a guild hall.** Right-click the **Guild Receptionist** to see your rank and reputation. New hunters start at D. Find the white banner above the D-rank lectern and right-click the lectern. Choose a contract name to open its brief. A board with one offer opens the brief directly.
@@ -42,6 +44,8 @@ You can hold one bounty at a time. **Cancel search** is free while the guild pre
 
 When you finish a contract solo, the ledger marks it **Completed this rotation**. You can take another listed contract once your rank cooldown clears. To play the completed contract again before the refresh, join a friend who can lead it. You get one such party replay.
 
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
+
 ### Rank, reputation and the receptionist
 
 Turn in bounties to earn reputation and promotion credit. By default, a promotion requires both the contracts and the marked targets shown below, earned at the preceding rank. Cooldowns start when the guild issues a contract. The table gives base XP in experience points. Individual contracts can apply a multiplier.
@@ -56,6 +60,8 @@ Turn in bounties to earn reputation and promotion credit. By default, a promotio
 
 Visit the receptionist to check **Rank progression**, claim **Milestones and rewards**, equip **Titles** or browse your **Journal** of hunts and contract collections. The default *First Steps* milestone pays three emeralds and 50 XP at 25 reputation. Under **Paperwork**, keep your book and map as souvenirs, return both at turn-in for two extra reputation, or archive the papers you are carrying. All three choices keep the journal entry.
 
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
+
 ### Guild Trader
 
 Right-click the **Guild Trader** and choose **Browse wares**, **Diamonds → Emeralds** or **Emeralds → Diamonds**. One diamond gives three emeralds. Four emeralds buy one diamond. The same trades are available in blocks, so a block trade is worth nine single trades.
@@ -65,6 +71,8 @@ Choose **Browse wares** to see the same shop in every hall. A page holds up to 4
 When a purchase goes through, the trader says yes, a short jingle plays, and green particles appear around his head. Clicking the red Cancel dye makes him say no. Nearby players can hear the trader and see the particles.
 
 The trader accepts ordinary emeralds, diamonds and their blocks from your inventory, hotbar and offhand. Mixed prices require both currencies. Each block counts as nine of its own currency. Named and modified currency stays in your inventory. For a 27-emerald price, three emerald blocks pay in full. A single block pays for six emeralds’ worth of golden carrots and returns three loose emeralds. If you need more currency or space for the goods and change, the trader tells you before taking payment.
+
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
 
 ### Guild milestones
 
@@ -109,6 +117,8 @@ The default track has **25 milestones**. **Forgekeeper** grants one vanilla Neth
 
 The guild offers **31 titles** with the stock catalogue. Adventurer is available when you join, 25 titles follow the milestones, and five recognize specialist achievements such as completing a regional collection. The receptionist shows your progress toward each title.
 
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
+
 ### Hunt with friends
 
 Open **Guild party** at the receptionist or a bounty lectern, find your friend and choose **Invite**. They can click **Accept** or **Decline** in chat or answer at the desk. A party holds four hunters including the leader, and an invitation lasts two minutes by default.
@@ -118,6 +128,8 @@ The leader accepts the contract. Everyone needs the rank unlocked, their previou
 Damage the marked targets and have a party member land the finishing blow. Each credited hunter receives a personal gear roll and claims their **full** payout at the issuing lectern. A bystander has no share in a party bounty. Completed personal claims survive leaving the party.
 
 Finishing a party contract locks it for everyone on that hunt’s roster, including members who earned no payout. Switching leaders, leaving the party or visiting another hall with the same profile keeps that lock. The rank’s next scheduled or manual refresh clears it, even if the same contract appears again immediately. A hunt that spans a refresh counts in the rotation when the last required target falls.
+
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
 
 ### Recycle guild gear
 
@@ -143,6 +155,8 @@ New catalogue gear, fixed equipment rewards and equipment issued in new guild su
 
 You can leave a deposit, disconnect or use another hall while a station holds someone else's payout. Use an idle station to retrieve individual items, or use `/mam guild recycling return` to return your whole deposit when it fits in your inventory.
 
+<img src="assets/section-divider.svg" alt="" width="100%" />
+
 ## Requirements and installation
 
 The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
@@ -156,6 +170,8 @@ The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
 **Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
+
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
 
 ### Place a guild hall
 
@@ -188,6 +204,8 @@ On startup the plugin checks loaded golems for its Guild Guard tag. When another
 At Tideglass, one guard starts near the front steps and one at the rear wharf. Each walks back to its own entrance after drifting more than five blocks while idle. At other halls, both guards start near the front steps. If a guard strays beyond 32 blocks of the hall centre, its slot refills when there is clear footing at its entrance.
 
 Choose a separate hall ID, layout and profile to reuse a design with a different catalogue. For example, `/mam guildhall preview harbor east --layout tideglass --profile frontier` previews a Tideglass hall with frontier contracts. The six stock profiles supply 58 contracts each, 348 in total. Visitors can use the service desks, ordinary chests, barrels, blast furnaces and other public workstations. Hall beds follow the world’s sleep rules. [Original guild hall floor plans (1.0.0 PDF)](docs/guild-hall-floor-plans.pdf)
+
+<img src="assets/section-divider.svg" alt="" width="100%" />
 
 ## Commands and permissions
 
@@ -240,6 +258,8 @@ A `Deferred hall operation` warning names the world and each hall involved, with
 | `markandmantle.admin` | Operators | Guild Trader editing and reloads, hall creation and removal, rotations, cooldowns, inspection, reward chest recovery and rank overrides. |
 | `markandmantle.hall.bypass` | Operators | Opt into personal maintenance for protected hall blocks. Lecterns and personal reward caches retain their interaction rules. |
 
+<img src="assets/section-divider.svg" alt="" width="100%" />
+
 ## Configuration
 
 On first startup, the plugin creates its editable files under `plugins/MarkAndMantle/`. Use `/mam trader reload` for trader wares and exchange rates. Stop and restart Paper to apply other configuration changes. The checked-in defaults describe individual settings. [Main configuration](src/main/resources/config.yml) · [Guild progression](src/main/resources/guild-progression.yml) · [Equipment loot](src/main/resources/equipment-loot.yml) · [Recycling rates](src/main/resources/recycling-rates.yml)
@@ -263,6 +283,8 @@ In a contract, keep `rank` and `rewards` at the top level and put `abilities` un
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
 
 For a custom equipment rarity, set `rarities.<id>.recycling-tier` in `equipment-loot.yml` to `common`, `uncommon`, `rare` or `epic`. A custom ID with no tier uses common. For fixed equipment supplied outside those pools, diamond gear uses rare, netherite uses epic, iron, golden and chainmail gear use uncommon, and other equipment uses common.
+
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
 
 ### Configure trader wares
 
@@ -293,6 +315,8 @@ An omitted `currency-exchange` section uses the enabled defaults above. Set `ena
 
 Each bundle can contain up to one stack. For enchanted stock use the same syntax as milestone items, for example `DIAMOND_AXE 1 efficiency=3`. Startup skips invalid offers and logs their IDs. Import and trader reload reject the entire replacement if any offer fails. [Default trader wares](src/main/resources/guild-trader.yml)
 
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
+
 ### Set recycling payouts
 
 Edit `plugins/MarkAndMantle/recycling-rates.yml`. Each tier lists the Minecraft item materials and positive whole quantities paid for one piece. For example, to pay four iron ingots and two emeralds per rare piece, edit just the `rare` entry under `tiers`. Keep the other three tiers in the file.
@@ -313,6 +337,8 @@ The two guaranteed enchantment payments are calculated independently for **each 
 | `total-levels` | The sum of the original enchantment levels | 2 gold nuggets per level | 10 nuggets for 3 + 2 levels |
 
 Both payments add to the quote, so those enchantments contribute **12 gold nuggets**. Each rule has a `payout` item mapping and its own `cap` from 0 to 12. With only `total-levels.cap` lowered to 3, the same axe earns **8 nuggets** from its enchantments. Setting a rule’s cap to 0 or its payout to `{}` turns off that payment. These caps control recycling prices. A piece signed through RC12 recorded only its total levels, so a positive total earns one distinct-enchantment payment.
+
+<img src="assets/subsection-divider.svg" alt="" width="100%" />
 
 ### Configure surprise recycling drops
 
@@ -336,6 +362,8 @@ Use ordinary Minecraft item names. Percentages range from 0 to 100 and quantitie
 
 Restart Paper to apply your edits. A fresh quote uses the new settings. Confirmed exchanges keep their saved guaranteed and bonus items, original claim deadline and collected stacks through restarts and rate changes. [Annotated recycling settings](src/main/resources/recycling-rates.yml)
 
+<img src="assets/section-divider.svg" alt="" width="100%" />
+
 ## Protection and recovery
 
 A- and S-rank wilderness structures can use the six coloured, unglazed terracotta layers that form in badlands, even where a layer crosses into a different biome. Identical player-placed terracotta counts as terrain in the material check. Other dyes, glazed terracotta and constructed blocks still flag a possible build. Waterlogged sea pickles can occur in the surrounding safety buffer. [Structure settings](src/main/resources/config.yml)
@@ -347,6 +375,8 @@ Guild hall upkeep, terrain restoration and reward chest placement and cleanup us
 If a reward chest goes missing, the hunter can still claim their gear at the issuing lectern. To give them a chest, an administrator or the console can run `/mam bounty rewardchest <player>` using their online name or UUID. The command reports the location of an existing loaded chest or places a personal one on clear ground near them. The player’s completed bounty determines the rank and contents. A claimed reward, a reserved delivery or an empty equipment roll cannot generate a second payout.
 
 If a hunt stalls, check the world, difficulty and surface inside the map ring, then use `/mam bounty inspect <player>` before considering recovery. For a full inventory, free space and retry the original claim. For rollback, restore the matching worlds, player data and plugin data together.
+
+<img src="assets/section-divider.svg" alt="" width="100%" />
 
 ## Build and project information
 

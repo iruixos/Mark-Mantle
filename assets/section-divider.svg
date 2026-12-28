@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="72" viewBox="0 0 1600 72">
+  <title>Mark &amp; Mantle — guild crest and laurel branches</title>
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#975725" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#bd802a" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#e5a532"/>
+    </linearGradient>
+    <linearGradient id="gilt" x2=".4" y2="1">
+      <stop stop-color="#f5bd46"/>
+      <stop offset=".32" stop-color="#ffdf82"/>
+      <stop offset=".6" stop-color="#cb7216"/>
+      <stop offset="1" stop-color="#fec65c"/>
+    </linearGradient>
+    <g id="laurels">
+      <path fill="url(#gold)" d="M0 36 546 33H640V39H546Z"/>
+      <path fill="#b57a23" d="M448 25H585L594 33H587L581 27H448ZM448 47H585L594 39H587L581 45H448Z" opacity=".74"/>
+      <path fill="#c38a36" d="M625 36 646 21 667 36 646 51Z"/>
+      <path fill="#921e35" d="M631 36 646 26 661 36 646 46Z"/>
+      <path fill="#ffcf62" d="M643 33H649V39H643Z"/>
+      <path fill="#b17b29" d="M660 34H684L716 49H744L758 42V47L745 54H714L682 38H660Z"/>
+      <path fill="url(#gilt)" d="M683 31 674 22V13L684 18 690 28V36ZM706 44 695 27V20L705 25 711 36V45ZM727 51 717 36V27L727 33 733 45V51ZM741 52V38L750 27V41Z"/>
+      <path fill="#ce8c2c" d="M694 42H680L668 47 679 50H690L699 45ZM714 51H700L687 58H701L716 55ZM740 53H726L717 62H728L742 55Z"/>
+      <path fill="#ffdd77" d="M657 12H662V17H657ZM751 13H757V19H751ZM698 45H680L689 42H695Z"/>
+    </g>
+  </defs>
+  <use xlink:href="#laurels"/>
+  <use xlink:href="#laurels" transform="translate(1600) scale(-1 1)"/>
+  <g transform="translate(768 4) scale(4)">
+    <path fill="#753c1a" d="M0 3 8 0 16 3V10L14 13 8 16 2 13 0 10Z"/>
+    <path fill="url(#gilt)" d="M.5 3.25 8 .5 15.5 3.25V10L13.5 12.5 8 15.5 2.5 12.5 .5 10Z"/>
+    <path fill="#162344" d="M2 4 8 2 14 4V10L13 11.5 8 14 3 11.5 2 10Z"/>
+    <path fill="#ffcf64" d="M8 2 8.55 4.45 11 5 8.55 5.55 8 8 7.45 5.55 5 5 7.45 4.45Z"/>
+    <path fill="#e99423" d="M2 11 6 7 8 9 10 7 14 11H12L10 9 7 12H5L7 10 6 9 4 11Z"/>
+    <path fill="#ffe9a1" d="M4 9 6 7 8 9 6 8ZM8 9 10 7 12 9 10 8Z"/>
+    <path fill="#981a30" d="M-1 12H6L8 14H1L0 13H-1L0 12.5ZM17 12H10L8 14H15L16 13H17L16 12.5Z"/>
+    <path fill="#edb84d" d="M6 13 8 11 10 13 8 15Z"/>
+    <path fill="#b61924" d="M7 13 8 12 9 13 8 14Z"/>
+  </g>
+</svg>

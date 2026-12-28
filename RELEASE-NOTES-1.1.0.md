@@ -1,5 +1,7 @@
 # Mark & Mantle 1.1.0
 
+![Mark & Mantle 1.1.0 Release](https://raw.githubusercontent.com/iruixos/Mark-Mantle/04f0aaf3590bedf1dad1b067adb5a56799097bbc/assets/releases/mark-mantle-1.1.0.png)
+
 Hunt solo or with friends across six guild halls and 348 contracts. This main-branch update brings the guild to **Minecraft Java Edition 26.4.1**, tested on **Paper 26.4.1 build 88 beta** with **Java 25**. Vanilla clients can join.
 
 ## Before upgrading from 1.0.2

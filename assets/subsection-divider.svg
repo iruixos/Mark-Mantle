@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="24" viewBox="0 0 1600 24">
+  <title>Mark &amp; Mantle — guild star</title>
+  <defs>
+    <linearGradient id="gilt">
+      <stop stop-color="#bd7125" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#c68b2a"/>
+      <stop offset="1" stop-color="#bd7125" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#gilt)" d="M0 12 731 10H782V14H731ZM1600 12 869 10H818V14H869Z"/>
+  <path fill="#b78238" d="M760 12 770 5 780 12 770 19ZM820 12 830 5 840 12 830 19ZM800 0 804 8 815 12 804 16 800 24 796 16 785 12 796 8Z"/>
+  <path fill="#93243a" d="M764 12 770 8 776 12 770 16ZM824 12 830 8 836 12 830 16Z"/>
+  <path fill="#ffdf86" d="M800 5 802 10 809 12 802 14 800 19 798 14 791 12 798 10Z"/>
+</svg>
