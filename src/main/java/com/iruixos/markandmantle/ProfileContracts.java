@@ -57,6 +57,7 @@ final class ProfileContracts {
     YamlConfiguration advanced = bundled(plugin, "encounter-dev9.yml");
     YamlConfiguration previousBalance = null;
     YamlConfiguration previousRoster = null;
+    YamlConfiguration previousRewards = null;
     Map<Path, String> backupSuffixes = new LinkedHashMap<>();
     YamlConfiguration legacy = null;
     YamlConfiguration legacyDefaults = null;
@@ -126,7 +127,9 @@ final class ProfileContracts {
       boolean updateGear = migrations.schedule(Update.GEAR, profile, freshTemplate);
       boolean updateBalance = migrations.schedule(Update.A_COMBAT, profile, freshTemplate);
       boolean updateRoster = migrations.schedule(Update.BOUNTY_BALANCE, profile, freshTemplate);
+      boolean updateRewards = migrations.schedule(Update.BOUNTY_REWARDS, profile, freshTemplate);
       boolean rosterChanged = false;
+      boolean rewardsChanged = false;
       ConfigurationSection prior = null;
       if (!freshTemplate && (updateBalance || updateRoster)) {
         if (previousRoster == null)
@@ -143,23 +146,29 @@ final class ProfileContracts {
           balanceChanged = upgradeARank(catalogue, previous, previousKits, prior);
         }
       }
-      if (!freshTemplate && updateRoster) {
+      if (!freshTemplate && (updateRoster || updateRewards)) {
         if (template == null) template = bundled(plugin, templateName);
         if (ORIGINAL_PROFILES.contains(profile)) {
           addMissing(template, GuildData.child(encounters, profile));
           addMissing(template, GuildData.child(advanced, profile));
         }
-        rosterChanged = CatalogueBalance.upgrade(catalogue, prior, template);
+        if (updateRoster) rosterChanged = CatalogueBalance.upgrade(catalogue, prior, template);
+        if (updateRewards) {
+          if (previousRewards == null)
+            previousRewards = bundled(plugin, "migrations/1.1.2-rewards.yml");
+          rewardsChanged = CatalogueBalance.upgradeRewards(catalogue, previousRewards, template);
+        }
       }
       if (!pending.containsKey(path)
           && (packsChanged || advancedChanged || captainChanged || gearChanged || balanceChanged
-              || rosterChanged)) {
+              || rosterChanged || rewardsChanged)) {
         encounterUpdates.put(path, catalogue);
         if (captainChanged) backupSuffixes.put(path, ".pre-dev18.1");
         else if (gearChanged) backupSuffixes.put(path, ".pre-dev18");
         else if (advancedChanged) backupSuffixes.put(path, ".pre-dev9");
         else if (!packsChanged && balanceChanged) backupSuffixes.put(path, ".pre-rc22");
         else if (!packsChanged && rosterChanged) backupSuffixes.put(path, ".pre-1.1.2");
+        else if (!packsChanged && rewardsChanged) backupSuffixes.put(path, ".pre-1.1.3");
       }
       try {
         result.put(profile, parse(profile, catalogue));
@@ -177,17 +186,21 @@ final class ProfileContracts {
           .info(
               "Renamed " + entry.getKey().getFileName() + " to " + entry.getValue().getFileName());
     }
+    // Secure every original before replacing the first catalogue. If a backup cannot be
+    // written, all reward lists are still intact. An interrupted update can reuse matching copies.
+    migrations.backupLedger(plugin.getLogger());
+    Map<Path, Path> backups = new LinkedHashMap<>();
+    for (Path path : encounterUpdates.keySet()) {
+      String suffix = backupSuffixes.getOrDefault(path, ".pre-dev5");
+      backups.put(path, DurableFiles.backup(path, path.resolveSibling(path.getFileName() + suffix)));
+    }
     for (var entry : pending.entrySet()) {
       DurableFiles.create(entry.getKey(), temp -> entry.getValue().save(temp.toFile()));
       plugin.getLogger().info("Created " + entry.getKey().getFileName());
     }
     for (var entry : encounterUpdates.entrySet()) {
       Path path = entry.getKey();
-      Path backup =
-          DurableFiles.backup(
-              path,
-              path.resolveSibling(
-                  path.getFileName() + backupSuffixes.getOrDefault(path, ".pre-dev5")));
+      Path backup = backups.get(path);
       GuildData.saveYaml(entry.getValue(), path);
       plugin
           .getLogger()
@@ -214,8 +227,11 @@ final class ProfileContracts {
     boolean updatedComments = updateComments(installedConfig, "profiles");
     for (String profile : profiles.getKeys(false))
       updatedComments |= updateComments(profiles, profile);
-    if (upgradeRegistry || migrated || updatedComments || removeHud)
-      GuildData.saveYaml(installedConfig, folder.resolve("config.yml"));
+    if (upgradeRegistry || migrated || updatedComments || removeHud) {
+      Path config = folder.resolve("config.yml");
+      if (!migrated) DurableFiles.backup(config, folder.resolve("config.yml.pre-1.1.3"));
+      GuildData.saveYaml(installedConfig, config);
+    }
     migrations.commit(plugin.getLogger());
     if (migrated)
       plugin

@@ -833,8 +833,8 @@ lost-company-captain:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 wandering-commander:
   rank: A
@@ -865,8 +865,8 @@ wandering-commander:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 rogue-huntmaster:
   rank: A
@@ -898,8 +898,8 @@ rogue-huntmaster:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 broken-standard:
   rank: A
@@ -930,8 +930,8 @@ broken-standard:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 forsaken-lieutenant:
   rank: A
@@ -963,8 +963,8 @@ forsaken-lieutenant:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 tarnished-castellan:
   rank: A
@@ -995,8 +995,8 @@ tarnished-castellan:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 greycloak-warden:
   rank: A
@@ -1028,8 +1028,8 @@ greycloak-warden:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 fallen-executioner:
   rank: A
@@ -1060,8 +1060,8 @@ fallen-executioner:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 last-patrol-chief:
   rank: A
@@ -1091,8 +1091,8 @@ last-patrol-chief:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 exiled-sentinel:
   rank: A
@@ -1123,8 +1123,8 @@ exiled-sentinel:
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 forsaken-regent:
   rank: S
@@ -1153,9 +1153,10 @@ forsaken-regent:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 wandering-sovereign:
   rank: S
@@ -1183,9 +1184,10 @@ wandering-sovereign:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 fallen-monarch:
   rank: S
@@ -1208,9 +1210,10 @@ fallen-monarch:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 nameless-warden:
   rank: S
@@ -1238,9 +1241,10 @@ nameless-warden:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 oathless-marshal:
   rank: S
@@ -1267,9 +1271,10 @@ oathless-marshal:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 broken-crown-champion:
   rank: S
@@ -1296,9 +1301,10 @@ broken-crown-champion:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 exiled-tyrant:
   rank: S
@@ -1327,9 +1333,10 @@ exiled-tyrant:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 twilight-revenant:
   rank: S
@@ -1357,9 +1364,10 @@ twilight-revenant:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 last-banner-lord:
   rank: S
@@ -1389,9 +1397,10 @@ last-banner-lord:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 forgotten-conqueror:
   rank: S
@@ -1418,6 +1427,7 @@ forgotten-conqueror:
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1

@@ -39,7 +39,9 @@ public final class PartyCombatCheck {
     private final Map<UUID,Integer> warnings = new HashMap<>(), strikes = new HashMap<>(), messages = new HashMap<>();
     private final List<Runnable> tasks = new ArrayList<>();
     private final Map<UUID, Double> impactDamage = new HashMap<>();
-    private boolean sight = true;
+    private boolean sight = true, cancelTarget;
+    private UUID invisible;
+    private GameMode ownerMode = GameMode.SURVIVAL;
     private final List<Long> delays = new ArrayList<>();
     private final World world = stub(World.class, (m,a) -> switch (m) {
         case "getUID" -> worldId;
@@ -74,7 +76,11 @@ public final class PartyCombatCheck {
             else unexpected(m);
             return null;
         });
-        var manager = stub(PluginManager.class,(m,a) -> null);
+        var manager = stub(PluginManager.class,(m,a) -> {
+            if (m.equals("callEvent") && cancelTarget && a[0] instanceof EntityTargetLivingEntityEvent event)
+                event.setCancelled(true);
+            return null;
+        });
         var server = stub(Server.class,(m,a) -> switch (m) {
             case "getPlayer" -> online.get(a[0]);
             case "getPluginManager" -> manager;
@@ -125,8 +131,9 @@ public final class PartyCombatCheck {
             case "getWorld" -> world;
             case "isOnline" -> true;
             case "hasPermission" -> !id.equals(permissionRemoved);
-            case "isDead" -> false;
-            case "getGameMode" -> GameMode.SURVIVAL;
+            case "isInvisible" -> id.equals(invisible);
+            case "isDead", "isMarkedInvulnerable" -> false;
+            case "getGameMode" -> id.equals(owner) ? ownerMode : GameMode.SURVIVAL;
             case "sendActionBar" -> warnings.merge(id,1,Integer::sum);
             case "damage" -> {
                 impactDamage.put(id, (double)a[0]);
@@ -192,7 +199,7 @@ public final class PartyCombatCheck {
             case "getWorld" -> world;
             case "getLocation" -> Encounters.pointLocation(world,home);
             case "getPersistentDataContainer" -> pdc;
-            case "isValid" -> true;
+            case "isValid", "hasAI", "isAware" -> true;
             case "hasLineOfSight" -> sight;
             case "setVelocity" -> null;
             case "isDead" -> slain.contains(id);
@@ -325,6 +332,91 @@ public final class PartyCombatCheck {
         }
     }
 
+
+    private IceBall ice(Mob shooter) {
+        var values = tags(new HashMap<>());
+        var ball = stub(IceBall.class,(m,a) -> switch (m) {
+            case "getShooter" -> shooter;
+            case "getPersistentDataContainer" -> values;
+            default -> unexpected(m);
+        });
+        encounters.rememberShooterHunt(new ProjectileLaunchEvent(ball));
+        return ball;
+    }
+
+    private void iceAndAwareness() throws Exception {
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.S,contract(false),0,0,100,16,home,null,null,false,false);
+        var frost = marked(Frostbite.class,hunt.id(),false);
+        hunt = hunt.withTarget(home,frost.getUniqueId());
+        data.setHunt(owner,hunt);
+        var player = online.get(owner);
+        var team = online.get(ally);
+        var shot = ice(frost);
+        var hit = hit(shot,team,true);
+        check(encounters.freezingVictim(hit) == team,"active Frostbite ice ball missed party member");
+        hit.setCancelled(true);
+        check(encounters.freezingVictim(hit) == null,"cancelled hit froze player");
+        hit.setCancelled(false);
+        hit.setDamage(0);
+        check(encounters.freezingVictim(hit) == null,"zero damage froze player");
+        var stranger = hit(shot,online.get(visitor),false);
+        stranger.setCancelled(false);
+        check(encounters.freezingVictim(stranger) == null,"bystander frozen");
+        for (var shooter : List.of(marked(Frostbite.class,null,false),
+                marked(Frostbite.class,hunt.id(),false), marked(false))) {
+            check(encounters.freezingVictim(hit(ice(shooter),player,true)) == null,"untracked shooter froze player");
+        }
+        var stale = hit(shot,player,true);
+        shot.getPersistentDataContainer().set(MarkAndMantle.guildKey("hunt"),
+                org.bukkit.persistence.PersistentDataType.STRING, UUID.randomUUID().toString());
+        check(encounters.freezingVictim(stale) == null,"wrong hunt projectile froze player");
+
+        var old = positions.get(owner);
+        var allyPos = positions.get(ally);
+        var origin = frost.getLocation();
+        positions.put(owner,origin.clone().add(20.01,0,0));
+        positions.put(ally,origin.clone().add(22,0,0));
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null,"ignored 20 block server setting");
+        positions.put(owner,origin.clone().add(20,0,0));
+        for (var mode : List.of(GameMode.SPECTATOR, GameMode.CREATIVE)) {
+            ownerMode = mode;
+            encounters.alertDefender(frost,hunt);
+            check(frost.getTarget() == null,"acquired " + mode);
+        }
+        ownerMode = GameMode.SURVIVAL;
+        invisible = owner;
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null,"acquired invisible hunter");
+        invisible = null;
+        permissionRemoved = owner;
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null,"acquired ineligible hunter");
+        permissionRemoved = null;
+        sight = false;
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null,"acquired through cover");
+        sight = true;
+        cancelTarget = true;
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null,"ignored target event veto");
+        cancelTarget = false;
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == player,"missed player at exact range");
+        positions.put(ally,allyPos);
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == player,"interrupted active pursuit");
+        frost.setTarget(null);
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == team,"missed closer party member");
+        positions.put(owner,old);
+        frost.setTarget(null);
+        var expired = hit(ice(frost),player,true);
+        data.setHunt(owner,null);
+        encounters.alertDefender(frost,hunt);
+        check(frost.getTarget() == null && encounters.freezingVictim(expired) == null,"stale bounty active");
+        System.out.println("PASS Ice Ball ownership, hit gating, custom aggro boundary, eligibility, target veto and pursuit");
+    }
 
     private void nativeEffects() throws Exception {
         var party = online.get(ally);
@@ -514,6 +606,7 @@ public final class PartyCombatCheck {
 
     private void run() throws Exception {
         capEvokers();
+        iceAndAwareness();
         nativeEffects();
         specialAttacks();
         var parties = new Parties(plugin,data,ignored -> false);

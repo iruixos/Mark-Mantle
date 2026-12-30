@@ -44,6 +44,69 @@ public final class LedgerCheck {
         }
     }
 
+    // Preserve the packaged rank, item, rarity and roll weights. Fake only Bukkit's item factories
+    // and omit enchantments/cosmetics, which are not needed until a hunter earns an item.
+    private static BountyLoot gear() throws Exception {
+        var source = bundled("equipment-loot.yml");
+        var itemType = Material.class.getDeclaredField("itemType");
+        itemType.setAccessible(true);
+        var pools = source.getConfigurationSection("pools");
+        for (String pool : pools.getKeys(false)) {
+            var items = pools.getConfigurationSection(pool + ".items");
+            for (String id : items.getKeys(false)) {
+                var entry = items.getConfigurationSection(id);
+                for (var key : List.of("title", "lore", "enchantments", "enchantment-count")) entry.set(key, null);
+                var type = Material.valueOf(entry.getString("material"));
+                itemType.set(type, (java.util.function.Supplier<?>) () -> stub(ItemType.class, (method, args) ->
+                        method.equals("createItemStack") ? new ItemStack() {
+                            public Material getType() { return type; }
+                            public ItemStack clone() { throw new AssertionError("Browsing rolled a reward"); }
+                        } : unexpected(method)));
+            }
+        }
+        var loot = BountyLoot.load(source);
+        String[][] rarities = {
+            {"90% Common · 10% Uncommon", "70% Common · 30% Uncommon"},
+            {"65% Common · 35% Uncommon", "35% Common · 60% Uncommon · 5% Rare"},
+            {"20% Common · 60% Uncommon · 20% Rare", "55% Uncommon · 45% Rare"},
+            {"15% Uncommon · 70% Rare · 15% Epic", "65% Rare · 35% Epic"},
+            {"65% Rare · 35% Epic", "100% Epic"}
+        };
+        String[] packs = {"1 guaranteed · 10% chance of a second", "1 guaranteed · 25% chance of a second",
+                "1 guaranteed · 50% chance of a second", "2 guaranteed · No bonus drops",
+                "2 guaranteed · 50% chance of a third"};
+        for (Rank rank : Rank.values()) {
+            for (boolean pack : List.of(false, true)) {
+                Contract c = contract("Test", 1, pack, 1);
+                String preview = plain(loot.preview(rank, c));
+                String count = pack ? packs[rank.ordinal()] : "1 guaranteed · No bonus drops";
+                check(preview.startsWith("\n\nGear drops\n" + count + "\nRarity per drop   "
+                        + rarities[rank.ordinal()][pack ? 1 : 0] + "\n"), preview);
+                if (rank == Rank.S) check(preview.endsWith("Material per drop   " + (pack
+                        ? "75% Diamond · 25% Netherite" : "94.75% Diamond · 5.25% Netherite")), preview);
+                if (rank == Rank.A && pack) check(preview.endsWith("Material per drop   100% Diamond"), preview);
+                if (rank == Rank.D && pack) check(preview.contains("Material on first drop"), preview);
+                check(preview.lines().allMatch(line -> line.length() <= 56), preview);
+            }
+        }
+        var c = contract("Custom", 1, true, 1);
+        var custom = new Contract(c.name(), c.clue(), c.mob(), c.prizes(), c.combat(), c.id(), c.companions(),
+                2, 1, new BountyLoot.Rolls(3, 2, 12.5, true), 2, false);
+        String override = plain(loot.preview(Rank.S, custom));
+        check(override.contains("3 guaranteed · 2 bonus rolls at 12.5% each"), override);
+        // The rare pool has zero weight here. A custom item is 10% of the 75% pool.
+        source.set("multi-target-ranks.S.rare", 0);
+        source.set("rarities.relic.label", "<red>Relic");
+        source.set("rarities.relic.recycling-tier", "common");
+        source.set("pools.epic.items.diamond-helmet.rarity", "relic");
+        String mixed = plain(BountyLoot.load(source).preview(Rank.S, c));
+        check(mixed.contains("Rarity on first drop   7.5% Relic · 92.5% Epic")
+                && mixed.contains("Material per drop   75% Diamond · 25% Netherite"), mixed);
+        System.out.println("PASS all ten single and pack gear previews, pool and item weights, contract override and no draws");
+        System.out.println("PASS custom rarity independent of recycling tier, zero weights and changing odds without replacement");
+        return loot;
+    }
+
     LedgerCheck() throws Exception {
         var config = bundled("config.yml");
         plugin.getConfig().setDefaults(config);
@@ -63,6 +126,7 @@ public final class LedgerCheck {
         settings.set("titles.entries", null);
         progression = new GuildProgression(plugin, data, Path.of("progress"), settings);
         field("data").set(plugin, data);
+        field("equipmentLoot").set(plugin, gear());
         field("parties").set(plugin, new Parties(plugin, data, map("accepting")::containsKey));
         field("progression").set(plugin, progression);
         field("bountyStructures").set(plugin, new BountyStructures(plugin, data));
@@ -177,6 +241,8 @@ public final class LedgerCheck {
             leader.run(command(button));
             check(leader.title().equals(c.name()) && leader.body().contains(c.clue()), "incorrect brief for " + label);
             check(leader.body().contains(c.payout()) && leader.body().contains(c.pack() ? "+70 XP" : "+35 XP"), leader.body());
+            check(leader.body().contains((c.pack() ? "+70 XP" : "+35 XP") + "\n\nGear drops\n1 guaranteed · "
+                    + (c.pack() ? "10% chance of a second" : "No bonus drops")), leader.body());
             check(leader.body().contains("entity.minecraft.zombie") && (!c.pack() || leader.body().contains("2 × entity.minecraft.skeleton")), leader.body());
             check(leader.labels().contains("Accept bounty") == (c.minPartySize() == 1), "party minimum");
             check(leader.body().contains(c.minPartySize() == 1 ? "Solo or party" : "Party of at least 2"), leader.body());
@@ -256,7 +322,8 @@ public final class LedgerCheck {
         Hunt hunt = hunt(old, false);
         data.hunts.put(leader.id, hunt);
         leader.run(inspect);
-        check(leader.body().contains(old.name()) && leader.body().contains("Defeated 0/3"), leader.body());
+        check(leader.body().contains(old.name()) && leader.body().contains("Defeated 0/3")
+                && leader.body().contains("1 guaranteed · 10% chance of a second"), leader.body());
         check(leader.labels().containsAll(List.of("Replace book or map", "Forfeit bounty"))
                 && !leader.labels().contains("Accept bounty"), "active actions");
         progression.override(leader.id, Rank.S);
@@ -276,6 +343,7 @@ public final class LedgerCheck {
         data.hunts.put(leader.id, hunt(old, true));
         leader.open(Rank.D);
         check(leader.body().contains(old.name()) && leader.body().contains(old.payout()) && leader.body().contains("+70 XP")
+                && !leader.body().contains("Gear drops")
                 && leader.labels().containsAll(List.of("Claim reward", "Change preference")) && !leader.labels().contains("Forfeit bounty"), "completed reward");
         String claim = command(leader.button("Claim reward"));
         data.hunts.remove(leader.id);

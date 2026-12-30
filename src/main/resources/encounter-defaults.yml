@@ -77,8 +77,8 @@ frontier:
           attack-damage: 6.5
           ranged-damage: 6
     rewards:
-      - EMERALD 32
-      - DIAMOND 4
+      - EMERALD 40
+      - DIAMOND 8
   dev5-undead-legion:
     rank: S
     name: The Hollow Legion
@@ -122,8 +122,10 @@ frontier:
           heavy-attack-damage: 0
           ranged-damage: 6
     rewards:
-      - EMERALD 48
-      - DIAMOND 8
+      - EMERALD 56
+      - DIAMOND 16
+      - ECHO_SHARD 2
+      - NETHERITE_SCRAP 1
 badlands:
   dev5-wolf-pack:
     rank: C
@@ -202,8 +204,8 @@ badlands:
           attack-damage: 6.5
           ranged-damage: 5.5
     rewards:
-      - EMERALD 32
-      - DIAMOND 4
+      - EMERALD 40
+      - DIAMOND 8
   dev5-undead-legion:
     rank: S
     name: The Ashen Horde
@@ -256,8 +258,10 @@ badlands:
           heavy-attack-damage: 0
           ranged-damage: 6
     rewards:
-      - EMERALD 48
-      - DIAMOND 8
+      - EMERALD 56
+      - DIAMOND 16
+      - ECHO_SHARD 2
+      - NETHERITE_SCRAP 1
 frost:
   dev5-wolf-pack:
     rank: C
@@ -336,8 +340,8 @@ frost:
           attack-damage: 6.5
           ranged-damage: 5.5
     rewards:
-      - EMERALD 32
-      - DIAMOND 4
+      - EMERALD 40
+      - DIAMOND 8
   dev5-undead-legion:
     rank: S
     name: The Frozen Legion
@@ -391,5 +395,7 @@ frost:
           ranged-damage: 6
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 48
-      - DIAMOND 8
+      - EMERALD 56
+      - DIAMOND 16
+      - ECHO_SHARD 2
+      - NETHERITE_SCRAP 1

@@ -36,6 +36,7 @@ import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.EvokerFangs;
+import org.bukkit.entity.Frostbite;
 import org.bukkit.entity.IceBall;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.PiglinBrute;
@@ -53,6 +54,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.entity.EntitySpellCastEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
@@ -62,11 +64,19 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 final class Encounters implements Listener {
+  private static final NamespacedKey SPAWN_BONUS = NamespacedKey.minecraft("random_spawn_bonus");
   private static final int OWNER_RANGE = 80;
   private static final int APPROACH_RANGE = 70;
   private static final int PACK_SPAWN_BATCH = 4;
+  // The S watchtower has a single exit at (0, 3). Keep the approach to it clear.
+  private static final int[][] TOWER_POSTS = {
+    {-4, 4}, {4, -4}, {4, 4}, {-4, -4}, {0, -4}, {-4, 0}, {4, 0}
+  };
+  private static final int FROSTBITE_FREEZE_TICKS = 60; // Same duration as a native melee hit.
   private static final Title.Times SLAIN_TIMES =
       Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500));
   private final MarkAndMantle plugin;
@@ -217,6 +227,8 @@ final class Encounters implements Listener {
       applyAggroRange(mob);
       repairWolfStats(mob, hunt.contract().combat(), hunt.rank());
       tether(mob, world, hunt.site());
+      if (mob.getWorld().equals(world)) alertDefender(mob, hunt);
+      if (!mob.isValid() || data.huntFor(player.getUniqueId()) != hunt) return;
       if (mob.getWorld().equals(world) && player.getWorld().equals(world))
         updateFight(player, hunt, mob);
       else hideBar(player);
@@ -302,10 +314,10 @@ final class Encounters implements Listener {
       CombatLoadout combat = specs.get(i).combat();
       applyAggroRange(mob);
       repairWolfStats(mob, combat, hunt.rank());
+      alertDefender(mob, hunt);
+      if (data.huntFor(player.getUniqueId()) != hunt) return;
+      if (!mob.isValid() || !mob.getWorld().equals(world) || !player.getWorld().equals(world)) continue;
       double distance = mob.getLocation().distanceSquared(player.getLocation());
-      if (distance <= 48 * 48
-          && mob instanceof org.bukkit.entity.Wolf wolf
-          && wolf.getTarget() == null) wolf.setTarget(player);
       if (distance <= 14 * 14 && hasAttack(combat, hunt.rank())) attackers.put(i, mob);
     }
     long now = System.nanoTime();
@@ -374,7 +386,9 @@ final class Encounters implements Listener {
         Point last = state.position();
         if (old == null && state.entity() != null && last != null && !entitiesLoaded(world, last))
           continue;
-        Point spot = packPosition(world, anchor, i, existing.values());
+        boolean sentry =
+            i > 0 && hunt.rank() == Rank.S && anchor.equals(plugin.bountyStructures().spawn(hunt));
+        Point spot = packPosition(world, anchor, i, existing.values(), sentry);
         if (spot == null || !player.getWorld().equals(world)) continue;
         if (old != null) updated = snapshot(updated, i, old, owner);
         Mob mob = createMob(player, updated, spot, specs.get(i), i);
@@ -450,7 +464,19 @@ final class Encounters implements Listener {
     bar.progress(progress);
   }
 
-  private Point packPosition(World world, Point anchor, int index, java.util.Collection<Mob> mobs) {
+  private Point packPosition(
+      World world, Point anchor, int index, java.util.Collection<Mob> mobs, boolean sentry) {
+    // Keep the leader inside. Try the surveyed perimeter before falling back to the normal
+    // search so the entire pack doesn't jam in the doorway on a rear approach.
+    if (sentry) {
+      for (int offset = 0; offset < TOWER_POSTS.length; offset++) {
+        int[] post = TOWER_POSTS[(index - 1 + offset) % TOWER_POSTS.length];
+        int x = anchor.x() + post[0], z = anchor.z() + post[1];
+        if (!world.isChunkLoaded(x >> 4, z >> 4) || !safeAt(world, x, anchor.y(), z)) continue;
+        Point point = new Point(x, anchor.y(), z);
+        if (clearOfPack(world, point, mobs)) return point;
+      }
+    }
     for (int attempt = 0; attempt <= 48; attempt++) {
       // Every slot can reuse the anchor after earlier members on a small island die.
       int radius = (attempt == 0 && index == 0) || attempt == 48 ? 0 : 2 + attempt / 8 * 2;
@@ -461,14 +487,15 @@ final class Encounters implements Listener {
       Point p =
           safeAt(world, x, anchor.y(), z) ? new Point(x, anchor.y(), z) : surface(world, x, z);
       if (p == null || Math.abs(p.y() - anchor.y()) > 5) continue;
-      Location location = pointLocation(world, p);
-      boolean occupied =
-          mobs.stream()
-              .anyMatch(
-                  e -> e.getWorld().equals(world) && e.getLocation().distanceSquared(location) < 4);
-      if (!occupied) return p;
+      if (clearOfPack(world, p, mobs)) return p;
     }
     return null;
+  }
+
+  private static boolean clearOfPack(World world, Point point, java.util.Collection<Mob> mobs) {
+    Location location = pointLocation(world, point);
+    return mobs.stream()
+        .noneMatch(e -> e.getWorld().equals(world) && e.getLocation().distanceSquared(location) < 4);
   }
 
   private void updateFight(Player player, Hunt hunt, Mob mob) {
@@ -637,13 +664,13 @@ final class Encounters implements Listener {
                   target.setPersistenceRequired(true);
                   target.setCanPickupItems(false);
                   applyAggroRange(target);
-                  initializeCombat(target, spec, hunt.rank(), player);
+                  initializeCombat(target, spec, hunt.rank());
                 });
   }
 
   // Species state changes (especially untaming wolves) can reset vanilla attributes.
   // Set age, tame state and equipment before applying the contract's combat values.
-  static void initializeCombat(Mob target, MemberSpec spec, Rank rank, Player player) {
+  static void initializeCombat(Mob target, MemberSpec spec, Rank rank) {
     if (target instanceof Zombie zombie) {
       zombie.setAdult();
       zombie.setCanBreakDoors(false);
@@ -654,7 +681,6 @@ final class Encounters implements Listener {
       wolf.setAdult();
       wolf.setTamed(false);
       wolf.setAngry(true);
-      if (player != null) wolf.setTarget(player);
     }
     applyLoadout(target, spec.combat(), rank);
   }
@@ -693,9 +719,10 @@ final class Encounters implements Listener {
 
   private void applyAggroRange(Mob mob) {
     var range = mob.getAttribute(Attribute.FOLLOW_RANGE);
-    if (range != null && range.getBaseValue() != aggroRange) {
-      range.setBaseValue(aggroRange);
-    }
+    if (range == null) return;
+    if (range.getBaseValue() != aggroRange) range.setBaseValue(aggroRange);
+    // Vanilla adds a random follow-range modifier at spawn. Leave other modifiers alone.
+    if (range.getModifier(SPAWN_BONUS) != null) range.removeModifier(SPAWN_BONUS);
   }
 
   private static void suppressNativeReinforcements(Zombie zombie) {
@@ -939,13 +966,11 @@ final class Encounters implements Listener {
                   for (Player ally : world.getNearbyPlayers(mark, AREA_RADIUS))
                     if (inRange(ally, warned, mark, AREA_RADIUS))
                       ally.addPotionEffect(
-                          new org.bukkit.potion.PotionEffect(
-                              org.bukkit.potion.PotionEffectType.SLOWNESS, 100, 0));
+                          new PotionEffect(PotionEffectType.SLOWNESS, 100, 0));
                 }
                 case SHIELD -> {
                   mob.addPotionEffect(
-                      new org.bukkit.potion.PotionEffect(
-                          org.bukkit.potion.PotionEffectType.RESISTANCE, 100, 1));
+                      new PotionEffect(PotionEffectType.RESISTANCE, 100, 1));
                   world.spawnParticle(
                       Particle.ENCHANT, mob.getLocation().add(0, 1, 0), 30, 0.5, 0.7, 0.5, 0.05);
                 }
@@ -1012,6 +1037,32 @@ final class Encounters implements Listener {
         event.setDamage(damage);
       }
     }
+  }
+
+  // Wait for damage scaling, shields, friendly-fire checks and other plugins' vetoes.
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void freezingHit(EntityDamageByEntityEvent event) {
+    Player victim = freezingVictim(event);
+    if (victim != null)
+      victim.addPotionEffect(
+          new PotionEffect(PotionEffectType.FREEZING, FROSTBITE_FREEZE_TICKS, 0, false, true));
+  }
+
+  Player freezingVictim(EntityDamageByEntityEvent event) {
+    if (event.isCancelled()
+        || !(event.getDamager() instanceof IceBall shot)
+        || !(shot.getShooter() instanceof Frostbite shooter)
+        || !(event.getEntity() instanceof Player victim)
+        || event.getFinalDamage() <= 0
+        || !shooter.isValid()
+        || !sameHunt(shooter, shot)) return null;
+    UUID owner = owner(shooter);
+    Hunt hunt = owner == null ? null : data.hunts.get(owner);
+    if (hunt == null
+        || hunt.complete()
+        || !hunt.tracks(shooter.getUniqueId())
+        || blocksCombat(shooter, victim, true)) return null;
+    return victim;
   }
 
   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -1441,11 +1492,84 @@ final class Encounters implements Listener {
 
   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void target(EntityTargetLivingEntityEvent event) {
-    Entity source = event.getEntity();
-    if (blocksCombat(source, event.getTarget(), true)) event.setTarget(nearestHunter(source));
+    if (event.getEntity() instanceof Mob mob && blocksCombat(mob, event.getTarget(), true))
+      event.setTarget(nearestHunter(mob));
   }
 
-  private Player nearestHunter(Entity source) {
+  // A follow attribute alone leaves acquisition to species-specific goals and activation ranges.
+  // Only wake idle, tracked defenders. Once fighting, their own AI handles pursuit and attacks.
+  void alertDefender(Mob mob, Hunt hunt) {
+    if (hunt.complete()
+        || mob.getTarget() != null
+        || !mob.hasAI()
+        || !mob.isAware()
+        || !mob.isValid()
+        || mob.isDead()) return;
+    UUID owner = owner(mob);
+    if (owner == null || data.hunts.get(owner) != hunt || !hunt.tracks(mob.getUniqueId())) return;
+    Player visible = nearestHunter(mob);
+    if (visible == null) {
+      if (hunt.rank() == Rank.S) investigateTower(mob, hunt, owner);
+      return;
+    }
+    // Paper's direct Mob.setTarget does not request a target event. Honour other plugins' vetoes.
+    var event =
+        new EntityTargetLivingEntityEvent(
+            mob, visible, EntityTargetEvent.TargetReason.CLOSEST_PLAYER);
+    Bukkit.getPluginManager().callEvent(event);
+    if (!event.isCancelled()
+        && event.getTarget() == visible
+        && mob.getTarget() == null
+        && data.hunts.get(owner) == hunt
+        && active(visible, hunt, mob)
+        && canNotice(visible)
+        && !blocksCombat(mob, visible, true)
+        && mob.getLocation().distanceSquared(visible.getLocation()) <= (double) aggroRange * aggroRange
+        && mob.hasLineOfSight(visible)) mob.setTarget(visible);
+  }
+
+  // A tower has a single door and solid rear wall. Walk to a visible perimeter post on the
+  // hunter's side. This is a navigation hint only. A real sight line is required to acquire them.
+  private void investigateTower(Mob mob, Hunt hunt, UUID owner) {
+    Point center = plugin.bountyStructures().spawn(hunt);
+    if (center == null) return;
+    World world = mob.getWorld();
+    Location origin = pointLocation(world, center);
+    Location from = mob.getLocation();
+    if (Math.abs(from.getX() - origin.getX()) > 8
+        || Math.abs(from.getZ() - origin.getZ()) > 8
+        || Math.abs(from.getY() - center.y()) > 2) return;
+    for (UUID member : data.roster(owner)) {
+      Player player = Bukkit.getPlayer(member);
+      if (!eligible(player, world) || !canNotice(player) || blocksCombat(mob, player, true)) continue;
+      Location here = player.getLocation();
+      if (origin.distanceSquared(here) > (double) aggroRange * aggroRange) continue;
+      double dx = here.getX() - origin.getX(), dz = here.getZ() - origin.getZ();
+      double edge = Math.max(Math.abs(dx), Math.abs(dz));
+      if (edge < 4) continue;
+      int x = center.x() + (int) Math.round(4 * dx / edge);
+      int z = center.z() + (int) Math.round(4 * dz / edge);
+      if (!world.isChunkLoaded(x >> 4, z >> 4) || !safeAt(world, x, center.y(), z)) continue;
+      Location post = new Location(world, x + 0.5, center.y(), z + 0.5);
+      if (from.distanceSquared(post) < 1 || !player.hasLineOfSight(post.clone().add(0, 1.5, 0)))
+        continue;
+      var pathfinder = mob.getPathfinder();
+      var path = pathfinder.hasPath() ? pathfinder.getCurrentPath() : null;
+      var destination = path == null ? null : path.getFinalPoint();
+      if (destination != null && post.distanceSquared(destination) < 1) return;
+      pathfinder.moveTo(post, 1.1);
+      return;
+    }
+  }
+
+  private static boolean canNotice(Player player) {
+    return player.getGameMode() != org.bukkit.GameMode.CREATIVE
+        && player.getGameMode() != org.bukkit.GameMode.SPECTATOR
+        && !player.isInvisible()
+        && !player.isMarkedInvulnerable();
+  }
+
+  private Player nearestHunter(Mob source) {
     Location from = source.getLocation();
     Player nearest = null;
     double distance = (double) aggroRange * aggroRange;
@@ -1453,10 +1577,9 @@ final class Encounters implements Listener {
       Player candidate = Bukkit.getPlayer(id);
       if (!eligible(candidate, from.getWorld())
           || blocksCombat(source, candidate, true)
-          || candidate.getGameMode() == org.bukkit.GameMode.CREATIVE
-          || candidate.getGameMode() == org.bukkit.GameMode.SPECTATOR) continue;
+          || !canNotice(candidate)) continue;
       double next = candidate.getLocation().distanceSquared(from);
-      if (next <= distance) {
+      if (next <= distance && source.hasLineOfSight(candidate)) {
         nearest = candidate;
         distance = next;
       }

@@ -832,8 +832,8 @@ ravine-captain:
         material: AIR
   clue: Approach carefully. The target is known to call for help when wounded.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 watch-breaker:
   rank: A
@@ -863,8 +863,8 @@ watch-breaker:
         material: AIR
   clue: Approach carefully. The target is known to call for help when wounded.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 briarhold-captain:
   rank: A
@@ -895,8 +895,8 @@ briarhold-captain:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 thorncrest-executioner:
   rank: A
@@ -927,8 +927,8 @@ thorncrest-executioner:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 hollowpath-commander:
   rank: A
@@ -960,8 +960,8 @@ hollowpath-commander:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 blackwood-huntmaster:
   rank: A
@@ -992,8 +992,8 @@ blackwood-huntmaster:
     ranged-damage: 6.5
   clue: The hunting lodge lost a quiver of poisoned arrows. Use the trees for cover and leave a way out for the reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 stonegate-usurper:
   rank: A
@@ -1024,8 +1024,8 @@ stonegate-usurper:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 crowbanner-lieutenant:
   rank: A
@@ -1056,8 +1056,8 @@ crowbanner-lieutenant:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 old-watch-revenant:
   rank: A
@@ -1088,8 +1088,8 @@ old-watch-revenant:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 greenmantle-breaker:
   rank: A
@@ -1120,8 +1120,8 @@ greenmantle-breaker:
   clue: Local woodland patrols issued this notice. Look for signs of an encampment
     in the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 ashen-marshal:
   rank: S
@@ -1148,9 +1148,10 @@ ashen-marshal:
     charge-damage: 13
   clue: The marshal broke the toll gate with a gilded axe. Step off the charge line and wait out the shield.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 hollow-king:
   rank: S
@@ -1177,9 +1178,10 @@ hollow-king:
     ground-slam-damage: 16
   clue: The king raises a ward between slams. Cross the ring of fire before the ground gives way.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 thorncrown-regent:
   rank: S
@@ -1208,9 +1210,10 @@ thorncrown-regent:
     ability-cooldown-seconds: 11
   clue: The regent dips each arrow in bog venom. Move between cover whenever the ground flares.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 ironwood-castellan:
   rank: S
@@ -1238,9 +1241,10 @@ ironwood-castellan:
     ground-slam-damage: 16
   clue: The castellan charges across the old courtyard. Step wide of the rush and leave the ring before the slam.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 black-banner-sovereign:
   rank: S
@@ -1270,9 +1274,10 @@ black-banner-sovereign:
   clue: Local woodland patrols issued this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 oathless-champion:
   rank: S
@@ -1299,9 +1304,10 @@ oathless-champion:
     charge-damage: 13
   clue: The champion bears down behind a ward. Sidestep the charge and strike when the ward falls.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 hollow-oak-lich:
   rank: S
@@ -1323,9 +1329,10 @@ hollow-oak-lich:
     ground-slam-damage: 16
   clue: The lich has brewed a cauldron of poison inside the oak. Dodge the bottles and leave the ring when the roots stir.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 dreadwood-marshal:
   rank: S
@@ -1352,9 +1359,10 @@ dreadwood-marshal:
   clue: Local woodland patrols issued this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 warden-of-broken-roads:
   rank: S
@@ -1382,9 +1390,10 @@ warden-of-broken-roads:
     ground-slam-damage: 16
   clue: The warden charges down the old causeway. Leave room to dodge the rush and the slam.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 nightfall-tyrant:
   rank: S
@@ -1411,6 +1420,7 @@ nightfall-tyrant:
     ground-slam-damage: 16
   clue: The tyrant draws strength from the old graves. Press the attack between slams before the wounds close.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1

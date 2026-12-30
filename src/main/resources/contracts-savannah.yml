@@ -426,8 +426,8 @@ noon-captain:
         enchantments:
           minecraft:protection: 1
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 brass-escutcheon:
   rank: A
@@ -449,8 +449,8 @@ brass-escutcheon:
     abilities: [SHIELD]
     ability-cooldown-seconds: 12
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 red-spurs:
   rank: A
@@ -473,8 +473,8 @@ red-spurs:
     ability-cooldown-seconds: 12
     charge-damage: 11
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 acacia-longbow:
   rank: A
@@ -491,8 +491,8 @@ acacia-longbow:
           minecraft:power: 2
     ranged-damage: 7.5
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 high-warden-of-the-kilns:
   rank: A
@@ -512,8 +512,8 @@ high-warden-of-the-kilns:
         enchantments:
           minecraft:sharpness: 1
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 threshing-hammer:
   rank: A
@@ -536,8 +536,8 @@ threshing-hammer:
     ability-cooldown-seconds: 12
     ground-slam-damage: 14
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 last-light-captain:
   rank: A
@@ -549,8 +549,8 @@ last-light-captain:
     attack-damage: 8
     ranged-damage: 7.5
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 drought-regent:
   rank: A
@@ -571,8 +571,8 @@ drought-regent:
           minecraft:power: 2
     ranged-damage: 7.5
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 copperhorn-duelist:
   rank: A
@@ -591,8 +591,8 @@ copperhorn-duelist:
     ability-cooldown-seconds: 12
     charge-damage: 11
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 cinder-standard:
   rank: A
@@ -608,8 +608,8 @@ cinder-standard:
         enchantments:
           minecraft:protection: 1
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 ember-crown:
   rank: S
@@ -623,9 +623,10 @@ ember-crown:
     ability-cooldown-seconds: 11
     ground-slam-damage: 16
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 marshal-of-the-last-herd:
   rank: S
@@ -639,9 +640,10 @@ marshal-of-the-last-herd:
     ability-cooldown-seconds: 11
     charge-damage: 13
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 sundial-king:
   rank: S
@@ -661,9 +663,10 @@ sundial-king:
     ability-cooldown-seconds: 11
     ground-slam-damage: 16
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 gilt-fletching:
   rank: S
@@ -682,9 +685,10 @@ gilt-fletching:
     heavy-attack-damage: 30
     ability-cooldown-seconds: 11
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 ash-judge:
   rank: S
@@ -701,9 +705,10 @@ ash-judge:
     ability-cooldown-seconds: 11
     charge-damage: 13
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 keeper-of-the-seven-wells:
   rank: S
@@ -725,9 +730,10 @@ keeper-of-the-seven-wells:
         material: AIR
     ground-slam-damage: 16
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 hornbreaker:
   rank: S
@@ -744,9 +750,10 @@ hornbreaker:
     ability-cooldown-seconds: 11
     charge-damage: 13
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 quarry-drum:
   rank: S
@@ -763,9 +770,10 @@ quarry-drum:
         material: GOLDEN_AXE
     ground-slam-damage: 16
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 black-kiln-sovereign:
   rank: S
@@ -779,9 +787,10 @@ black-kiln-sovereign:
     ability-cooldown-seconds: 11
     ground-slam-damage: 16
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 long-march:
   rank: S
@@ -800,9 +809,10 @@ long-march:
     heavy-attack-damage: 30
     ability-cooldown-seconds: 11
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 burntgrass-pack:
   rank: C
@@ -972,8 +982,8 @@ ivory-bell-company:
         attack-damage: 6.5
         ranged-damage: 5.5
   rewards:
-  - EMERALD 32
-  - DIAMOND 4
+  - EMERALD 40
+  - DIAMOND 8
 
 last-water-levy:
   rank: A
@@ -1023,8 +1033,8 @@ last-water-levy:
         ranged-damage: 7
         heavy-attack-damage: 0
   rewards:
-  - EMERALD 40
-  - DIAMOND 5
+  - EMERALD 48
+  - DIAMOND 10
 
 cinder-muster:
   rank: S
@@ -1075,8 +1085,10 @@ cinder-muster:
         heavy-attack-damage: 0
         ranged-damage: 6
   rewards:
-  - EMERALD 48
-  - DIAMOND 8
+  - EMERALD 56
+  - DIAMOND 16
+  - ECHO_SHARD 2
+  - NETHERITE_SCRAP 1
 
 court-of-noon:
   rank: S
@@ -1137,5 +1149,8 @@ court-of-noon:
         ranged-damage: 8.5
         heavy-attack-damage: 0
   rewards:
-  - EMERALD 56
-  - DIAMOND 10
+  - EMERALD 64
+  - DIAMOND 18
+  - ECHO_SHARD 3
+  - NETHERITE_SCRAP 1
+  - TOTEM_OF_UNDYING 1

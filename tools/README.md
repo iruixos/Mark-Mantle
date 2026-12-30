@@ -7,14 +7,14 @@ mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.2.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.3.jar`.
 
 ## Prepare a main release
 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.1.2 --build
+python3 tools/verify-release.py --tag release-1.1.3 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 
@@ -35,20 +35,20 @@ python3 tools/lectern/check.py
 python3 tools/recycling/check.py
 ```
 
-These exercise contract parsing, defaults and migrations, wilderness searches, group combat, inventory and cache payouts, hall guards, board interactions and recycling. To run a single encounter fixture, pass its name, for example `python3 tools/encounters/check.py CacheCheck`.
+These exercise contract parsing, defaults and migrations, wilderness searches, group combat, inventory and cache payouts, hall guards, board interactions and recycling. Run `python3 tools/encounters/check.py PartyCombatCheck` for the configured aggro boundary, sight, event cancellation and Frostbite projectile ownership checks. Use `HallGuardCheck` for guard patrol and return behaviour. The tower tests in `mvn verify` check a fixed set of hunt IDs for varied, repeatable damage and connected masonry.
 
 ### Historical and runtime checks
 
 Set the variables below to absolute paths to your own test inputs. RC and beta variables refer to the corresponding archived MarkAndMantle 1.0.0 builds.
 
-- `PREVIOUS` points to the original 1.1.1 JAR. This test compares upgraded and fresh catalogues, then checks custom values, deleted contracts, comments, backups and a second start.
+- `PREVIOUS` points to the original 1.1.2 JAR and `V111` to 1.1.1. These tests compare upgraded and fresh profiles, including the starter template. They check the turn-in lists, preservation of edited payouts and deleted contracts, validation failures, backup contents and repeat starts. The lectern fixture checks all ten rank and target combinations against the packaged gear weights.
 - `PAPER_GAME` is the patched Paper 26.4.1 game JAR containing vanilla data.
 - `GAME_CP` points to a text file with a colon-separated classpath of the unmodified Minecraft 26.4.1 server and its runtime libraries. Use absolute paths. The lighting fixture uses the vanilla lighting engine.
 - `TRADER_CP` points to a second classpath file for Paper 26.4.1 and its libraries, Mockito Core 5.20.0 and its dependencies. Set `MOCKITO` to that Mockito Core JAR.
 - `CORE`, `DUCK` and `SQLITE` are the CoreProtect plugin and corresponding DuckDB and SQLite JDBC JARs. The 26.4.1 test used the local `25.0+local.060d4da.mc26.4.1` build with DuckDB 2.0.1.0 and SQLite 3.49.1.0. The separate historical test used CoreProtect 24.1 and DuckDB 1.4.5.0.
 
 ```sh
-python3 tools/catalogues/check.py --rc1 "$RC1" --rc2 "$RC2" --rc21 "$RC21" --previous "$PREVIOUS"
+python3 tools/catalogues/check.py --rc1 "$RC1" --rc2 "$RC2" --rc21 "$RC21" --v111 "$V111" --previous "$PREVIOUS"
 python3 tools/milestones/check.py --minecraft "$PAPER_GAME" --previous "$RC7"
 python3 tools/recycling/check.py --previous "$RC12" --split "$RC13"
 python3 tools/roof-lighting/check.py --legacy "$RC16" --game-classpath "$GAME_CP"

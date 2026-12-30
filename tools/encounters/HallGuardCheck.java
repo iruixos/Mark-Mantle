@@ -12,6 +12,11 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemType;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
@@ -32,7 +37,11 @@ public final class HallGuardCheck {
     private final List<LivingEntity> neighbours = new ArrayList<>();
     private final UUID worldId = UUID.randomUUID();
     private boolean loaded = true, blocked, sight = true, canPath = true, denyCreeper;
-    private int tick;
+    private int tick, rolls, flowers;
+    private long time;
+    private boolean full;
+    private Player passerby;
+    private final List<EntityEffect> gestures = new ArrayList<>();
     private Runnable nextSpawnEvent;
     private boolean invalidateNextSpawn;
     private boolean fireEntityAdd;
@@ -88,7 +97,7 @@ public final class HallGuardCheck {
     @SuppressWarnings("unchecked")
     HallGuardCheck(String file) throws Exception {
         guild = new GuildData(Path.of(file), Map.of("frontier", Map.of()));
-        service = new HallGuards(guild, hall -> !busy.contains(hall.id()));
+        service = new HallGuards(guild, hall -> !busy.contains(hall.id()), () -> ++rolls > 1);
         var field = Bukkit.class.getDeclaredField("server");
         field.setAccessible(true);
         field.set(null, stub(Server.class, (m,a) -> switch (m) {
@@ -123,6 +132,8 @@ public final class HallGuardCheck {
             }
             case "getMinHeight" -> -64;
             case "getMaxHeight" -> 320;
+            case "getFullTime" -> time;
+            case "getNearbyPlayers" -> passerby == null ? List.of() : List.of(passerby);
             case "getNearbyLivingEntities" -> neighbours.stream().filter((Predicate<LivingEntity>)a[2]).toList();
             case "getNearbyEntitiesByType" -> neighbours.stream().filter(Creeper.class::isInstance)
                     .map(Creeper.class::cast).filter((Predicate<Creeper>)a[3]).toList();
@@ -215,7 +226,7 @@ public final class HallGuardCheck {
         goal.tick(); goal.tick();
         check(guard.attacked==creeper && guard.strikes==1 && hit(guard.entity,creeper).getDamage()==100,"melee or cooldown");
         tick+=20; sight=false; goal.tick(); check(guard.strikes==1 && !goal.shouldStayActive(),"attacked through a wall");
-        sight=true; at.setX(100); check(!goal.shouldStayActive(),"pursuit left the patrol radius");
+        sight=true; at.setX(100); check(goal.shouldStayActive(),"visible creeper was abandoned at the perimeter");
         goal.stop(); check(guard.path==null && !goal.shouldActivate(),"did not release the distant creeper");
         at.setX(guard.at.getX()+5); tick+=5; canPath=false;
         check(goal.shouldActivate(),"lost reachable scan after disengagement");
@@ -277,7 +288,9 @@ public final class HallGuardCheck {
                     && aft.at.getBlockX()==aftTile.x() && aft.at.getBlockZ()==aftTile.z(),"posts on wrong entrances in "+facing);
             for (var guard:List.of(front,aft)) {
                 var goal=entrances.get(guard.entity);
-                var post=guard.at.clone(); guard.at.add(7,0,0); tick+=20;
+                var post=guard.at.clone(); guard.at.add(19,0,0); tick+=20;
+                check(!goal.shouldActivate(),"a short idle patrol triggered a return");
+                guard.at.add(1,0,0);
                 check(goal.shouldActivate(),"idle guard forgot its entrance");
                 goal.start(); check(post.equals(guard.walkingTo) && goal.shouldStayActive(),"wrong return route");
                 guard.target=mob(Zombie.class,guard.at.clone().add(1,0,0));
@@ -288,6 +301,112 @@ public final class HallGuardCheck {
         }
         patrol.stop();
         System.out.println("PASS one front and one rear Tideglass post in four orientations, obstructed landing, idle return and combat interruption");
+    }
+
+    private static class Poppy extends ItemStack {
+        public Material getType() { return Material.POPPY; }
+        public int getAmount() { return 1; }
+    }
+
+    private void watch(int ticks) {
+        for (int i=0; i<ticks; i++) service.checkSight();
+    }
+
+    private void greetings(Sentinel guard) throws Exception {
+        var items = Material.class.getDeclaredField("itemType");
+        items.setAccessible(true);
+        var poppy = stub(ItemType.class, (m,a) -> m.equals("createItemStack") ? new Poppy() : unexpected(m));
+        items.set(Material.POPPY, (java.util.function.Supplier<?>) () -> poppy);
+        var tags = BoardWorld.tags();
+        var bag = stub(PlayerInventory.class, (m,a) -> {
+            check(m.equals("addItem"),"unexpected inventory change");
+            var stack = (ItemStack[])a[0];
+            check(stack.length==1 && stack[0].getType()==Material.POPPY && stack[0].getAmount()==1,"wrong gift");
+            if (full) return new HashMap<>(Map.of(0,stack[0]));
+            flowers++;
+            return new HashMap<>();
+        });
+        var id = UUID.randomUUID();
+        var position = guard.at.clone();
+        var player = stub(Player.class, (m,a) -> switch (m) {
+            case "getUniqueId" -> id;
+            case "getLocation" -> position.clone();
+            case "getWorld" -> world;
+            case "getPersistentDataContainer" -> tags;
+            case "getInventory" -> bag;
+            case "getGameMode" -> GameMode.SURVIVAL;
+            case "isOnline", "hasPermission", "canSee" -> true;
+            case "isInvisible", "isDead" -> false;
+            case "sendEntityEffect" -> gestures.add((EntityEffect)a[0]);
+            case "sendActionBar" -> null;
+            default -> unexpected(m);
+        });
+        var post = (GuardPost)entrances.get(guard.entity);
+        passerby = player;
+        watch(60);
+        check(rolls==1 && gestures.isEmpty(),"stationary visitor rerolled after a miss");
+        passerby=null; watch(10);
+        passerby=player; watch(20);
+        check(rolls==2 && gestures.equals(List.of(EntityEffect.IRON_GOLEM_ROSE)),"missing private offer");
+        service.interact(new PlayerInteractEntityEvent(player,guard.entity,EquipmentSlot.OFF_HAND));
+        check(flowers==0,"offhand accepted gift");
+        full=true;
+        check(post.accept(player) && flowers==0,"full inventory lost item");
+        full=false;
+        service.interact(new PlayerInteractEntityEvent(player,guard.entity,EquipmentSlot.HAND));
+        check(flowers==1 && !post.accept(player),"duplicate or missing poppy");
+        passerby=null;
+        var second=guards.get(2);
+        second.target=null;
+        position.setX(second.at.getX()); position.setY(second.at.getY()); position.setZ(second.at.getZ());
+        var other=(GuardPost)entrances.get(second.entity);
+        time=23999;
+        other.greet(player);
+        check(!other.accept(player),"same day second hall");
+        time++;
+        other.greet(player);
+        check(other.accept(player) && flowers==2,"next day");
+        time+=24000;
+        other.greet(player);
+        watch(200);
+        check(!other.accept(player),"expired poppy");
+        other.greet(player);
+        other.fight();
+        check(!other.accept(player) && flowers==2,"combat failed to cancel");
+        System.out.println("PASS one greeting roll per approach, main hand, full bag, cross-hall daily cap, expiry and combat");
+    }
+
+    private void walksHome(Sentinel guard) {
+        var post=guard.at.clone();
+        var home=entrances.get(guard.entity);
+        check(home!=null, "ordinary hall has no return goal");
+        var hostile=mob(Husk.class,post.clone().add(41,0,0));
+        guard.at=post.clone().add(37,0,0);
+        guard.target=hostile;
+        service.patrol();
+        tick+=20;
+        check(guard.valid && guard.target==hostile && !home.shouldActivate(),"leash ended a visible chase");
+        guard.target=null;
+        check(home.shouldActivate(),"lost return after a long chase");
+        home.start();
+        check(home.shouldStayActive() && guard.walkingTo.equals(post),"wrong home after a long chase");
+        guard.at=post.clone().add(7,0,0);
+        check(home.shouldStayActive(),"return stopped at the idle threshold");
+        guard.target=mob(Husk.class,guard.at.clone().add(1,0,0));
+        service.checkSight();
+        check(!home.shouldStayActive(),"return blocked a new target");
+        home.stop(); guard.target=null; tick+=20;
+        canPath=false;
+        check(home.shouldActivate(),"short chase did not return");
+        home.start(); home.stop();
+        check(!home.shouldActivate() && guard.at.distanceSquared(post)==49,"blocked route teleported or retried immediately");
+        canPath=true; tick+=20;
+        check(home.shouldActivate(),"no retry after the path cleared");
+        home.start(); guard.at=post;
+        check(!home.shouldStayActive(),"guard did not settle at home");
+        home.stop();
+        check(guard.valid && guard.walkingTo==null,"lost guard or path after arrival");
+        System.out.println("PASS short and long chases, continuous walk to the original post, combat priority and bounded retries");
     }
 
     private void run() throws Exception {
@@ -331,9 +450,9 @@ public final class HallGuardCheck {
         service.patrol();
         service.patrol();
         check(count() == 4 && guards.size() == 4, "fresh hall or repeated patrol");
-        guards.getFirst().at = new Location(world,500,68,500);
-        service.patrol();
-        check(count() == 4 && !guards.getFirst().valid, "wandering guard lost its post");
+        walksHome(guards.getFirst());
+        greetings(guards.getFirst());
+        check(count() == 4, "patrol duplicated a returning guard");
         loaded = false;
         service.patrol();
         check(count() == 0, "unloaded hall retained guards");
@@ -352,7 +471,7 @@ public final class HallGuardCheck {
         check(count() == 0, "shutdown leaked guards");
         new HallGuards(new GuildData(Path.of("guards.yml"),Map.of("frontier",Map.of())), h -> true).patrol();
         check(count() == 2, "restart duplicated guards or revived removed hall");
-        System.out.println("PASS pairs on existing and new halls, reload, restart, obstructions, leash, removal, invulnerability, hostile damage and friendly-fire/knockback protection");
+        System.out.println("PASS pairs on existing and new halls, reload, restart, obstructions, pursuit, removal, invulnerability, hostile damage and friendly-fire/knockback protection");
         tideglass();
     }
 

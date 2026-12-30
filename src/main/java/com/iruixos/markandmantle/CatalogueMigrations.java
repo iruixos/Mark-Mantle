@@ -23,7 +23,8 @@ final class CatalogueMigrations {
     CAPTAIN("ravine-captain", ".ravine-captain-dev18-1-"),
     GEAR("a-rank-equipment", ".balance-dev18-"),
     A_COMBAT("a-rank-combat-rc22", null),
-    BOUNTY_BALANCE("bounty-balance-1-1-2", null);
+    BOUNTY_BALANCE("bounty-balance-1-1-2", null),
+    BOUNTY_REWARDS("bounty-rewards-1-1-3", null);
 
     final String key;
     final String legacyPrefix;
@@ -38,7 +39,7 @@ final class CatalogueMigrations {
         case PACKS, ADVANCED -> ProfileContracts.ORIGINAL_PROFILES.contains(profile);
         case CAPTAIN -> profile.equals("frontier") || profile.equals("frost");
         case GEAR -> !ProfileContracts.DEV23_PROFILES.contains(profile);
-        case A_COMBAT, BOUNTY_BALANCE -> true;
+        case A_COMBAT, BOUNTY_BALANCE, BOUNTY_REWARDS -> true;
       };
     }
   }
@@ -48,6 +49,7 @@ final class CatalogueMigrations {
   private final EnumMap<Update, Set<String>> completed = new EnumMap<>(Update.class);
   private final List<Path> oldFiles = new ArrayList<>();
   private boolean changed;
+  private boolean upgradingRewards;
 
   CatalogueMigrations(Path folder) throws IOException, InvalidConfigurationException {
     file = folder.resolve("migrations").resolve("catalogues.yml");
@@ -62,8 +64,8 @@ final class CatalogueMigrations {
       Set<String> profiles = new TreeSet<>();
       completed.put(update, profiles);
       if (!existing) continue;
-      if ((update == Update.A_COMBAT || update == Update.BOUNTY_BALANCE)
-          && !state.contains(update.key)) continue; // Older ledgers lack later updates.
+      // The original ledger had every marker-based update. Later updates can be absent.
+      if (update.legacyPrefix == null && !state.contains(update.key)) continue;
       if (!(state.get(update.key) instanceof List<?> entries)) {
         throw new InvalidConfigurationException(
             "Expected a profile list for " + update.key + " in " + file);
@@ -117,7 +119,14 @@ final class CatalogueMigrations {
     if (!update.appliesTo(profile)) return false;
     boolean added = completed.get(update).add(profile);
     changed |= added;
+    if (update == Update.BOUNTY_REWARDS && added && !freshTemplate) upgradingRewards = true;
     return added || freshTemplate;
+  }
+
+  void backupLedger(Logger logger) throws IOException {
+    if (!upgradingRewards || Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return;
+    Path backup = DurableFiles.backup(file, file.resolveSibling("catalogues.yml.pre-1.1.3"));
+    logger.info("Backed up the catalogue migration record to migrations/" + backup.getFileName());
   }
 
   void commit(Logger logger) throws IOException {

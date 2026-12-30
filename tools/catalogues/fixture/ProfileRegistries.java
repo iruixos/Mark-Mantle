@@ -80,7 +80,8 @@ public final class ProfileRegistries implements RegistryAccess {
                 @Override public Material getType() { return material; }
             };
             case "getMaxStackSize" -> switch (material) {
-                case DIAMOND, ECHO_SHARD, EMERALD, GOLD_INGOT, IRON_INGOT -> 64;
+                case BREEZE_ROD, DIAMOND, ECHO_SHARD, EMERALD, GOLD_INGOT, IRON_INGOT, NETHERITE_SCRAP -> 64;
+                case TOTEM_OF_UNDYING -> 1;
                 default -> throw new AssertionError("Supply stack limit for fixture reward " + id);
             };
             default -> unexpected(method);

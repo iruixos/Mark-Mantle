@@ -63,6 +63,37 @@ final class CatalogueBalance {
     return changed;
   }
 
+  // Treat an ordered payout as one setting. Even a single edited quantity, omitted prize
+  // or extra item means the administrator owns the whole list. Never infer a new bounty by rank.
+  static boolean upgradeRewards(
+      ConfigurationSection installed, ConfigurationSection before, ConfigurationSection after) {
+    boolean changed = false;
+    for (String id : after.getKeys(false)) {
+      var next = GuildData.child(after, id);
+      String rank = next.getString("rank");
+      if (!"A".equals(rank) && !"S".equals(rank)) continue;
+      var entry = installed.getConfigurationSection(id);
+      if (entry == null || !matches(entry, next, "mob")) continue;
+      if (!rank.equals(entry.get("rank")) && !List.of(rank).equals(entry.get("rank"))) continue;
+      int targets = targetCount(next);
+      if (targetCount(entry) != targets) continue;
+      Object old = before.get(rank + "-" + targets);
+      if (!(old instanceof List<?>) || !old.equals(entry.get("rewards"))) continue;
+      entry.set("rewards", next.getStringList("rewards"));
+      changed = true;
+    }
+    return changed;
+  }
+
+  private static int targetCount(ConfigurationSection contract) {
+    int count = 1;
+    var companions = contract.getConfigurationSection("companions");
+    if (companions != null)
+      for (String id : companions.getKeys(false))
+        count += companions.getInt(id + ".count", 1);
+    return count;
+  }
+
   private static boolean upgradeMember(
       ConfigurationSection entry, ConfigurationSection old, ConfigurationSection next) {
     if (!matches(entry, old, "mob") || !entry.isConfigurationSection("combat")) return false;

@@ -21,9 +21,9 @@
 
 Pick up a contract at one of six guild halls and follow your map to a lone mark or a pack. Hunt solo or invite friends, earn promotions from D to S and record your kills in the guild journal. The 348 contracts include A-rank camps and S-rank watchtowers. Back at the hall, trade with the Guild Trader, recycle spare gear and claim milestone rewards.
 
-**Mark & Mantle 1.1.2** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
+**Mark & Mantle 1.1.3** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
 
-[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.2.md)
+[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Rewards](docs/BOUNTY_REWARDS.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.3.md)
 
 **Upgrading from 1.0.2 or earlier?** Before restarting, move custom permission grants and denials from `bountyguild.*` to the [corresponding `markandmantle.*` nodes](INSTALL.md#permissions). An old denial alone now leaves guild access open by default.
 
@@ -32,15 +32,17 @@ Pick up a contract at one of six guild halls and follow your map to a lone mark 
 ## Your first bounty
 
 1. **Find a guild hall.** Right-click the **Guild Receptionist** to see your rank and reputation. New hunters start at D. Find the white banner above the D-rank lectern and right-click the lectern. Choose a contract name to open its brief. A board with one offer opens the brief directly.
-2. **Read the brief.** Check the clue, targets, party minimum, items and XP. Choose **Back to ledger** to inspect another offer or **Accept bounty** to start this one. Keep two inventory slots free and stay within six blocks of the lectern until you receive your book and map. The waiting area is unmarked at D, C and B. At A and S, a green particle ring around the lectern marks its edge.
+2. **Read the brief.** Check the clue, targets and party minimum. **Reward** lists your turn-in items and XP. **Gear drops** shows guaranteed pieces, bonus chances, rarities and materials. Choose **Back to ledger** to inspect another offer or **Accept bounty** to start this one. Keep two inventory slots free and stay within six blocks of the lectern until you receive your book and map. The waiting area is unmarked at D, C and B. At A and S, a green particle ring around the lectern marks its edge.
 3. **Follow the bright red ring on your map.** The book gives approximate X and Z coordinates. Explore the surface inside the ring in the issuing hall’s world. Defeat the named target or every marked member of a pack. An A-rank site can have a two-tent camp, and an S-rank site can have a stone watchtower.
 4. **Return for payment.** Open your copper reward chest if one appears. At the same hall and rank lectern, choose **Claim reward** for the contract items, raw XP and any unclaimed gear. If your inventory is full, make room and claim again. The issuing lectern also offers **Replace book or map** during an active hunt.
 
 Watch the ground as well as the target. **Heavy Strike** is the S-rank attack with a blue ring. Step more than three blocks from its centre or get behind solid cover within two seconds. A direct hit can kill a fully armoured hunter. An orange ring signals **Ground Slam**. Leave it within 1½ seconds. Dodge a **Charge** by moving sideways across its approach.
 
-The six halls draw on 14 enemy types. Frostbites keep throwing ice balls, Piglin Brutes retain their axes in the Overworld, and Bogged, Parched and Witches make ranged work more dangerous. Most A-rank marks wear diamond armour. Extra husks called at half health wear iron. On the S-rank *Warden’s Host*, a party may encounter one Evoker. Solo hunters face a Witch in its place. See [the roster, damage tables and server settings](docs/BOUNTY_BALANCE.md).
+The six halls draw on 14 enemy types. A bounty Frostbite can keep throwing Ice Balls. Each damaging hit applies **Freezing I for three seconds**. A shield or solid cover can protect you. Piglin Brutes retain their axes in the Overworld, and Bogged, Parched and Witches make ranged work more dangerous. Most A-rank marks wear diamond armour. Extra husks called at half health wear iron. On the S-rank *Warden’s Host*, a party may encounter one Evoker. Solo hunters face a Witch in its place. See [the roster, damage tables and server settings](docs/BOUNTY_BALANCE.md).
 
-A stock single-target A-rank bounty awards one piece of equipment, with a 15% chance of Uncommon, 70% Rare and 15% Epic. A stock A-rank pack awards two pieces from its own pool, weighted 65% Rare and 35% Epic.
+**A and S bounties pay more at turn-in.** S singles include a Breeze Rod. Five-target S packs include Netherite Scrap. Six-target S packs include both scrap and a Totem of Undying. Each credited hunter earns the full payment, even when the group clears a pack together.
+
+The gear odds stay the same. An A-rank pack guarantees two pieces with a 65% chance of Rare and 35% chance of Epic per piece. An S pack guarantees two Epic pieces with a 50% chance of a third. Each piece has a 75% chance of Diamond and 25% chance of Netherite. [Compare every rank and payout](docs/BOUNTY_REWARDS.md).
 
 You can hold one bounty at a time. **Cancel search** is free while the guild prepares the map. Once the bounty is issued, **Forfeit bounty** can cost XP and locks all ranks for 15 minutes by default. The lectern shows the cost before you confirm.
 
@@ -161,7 +163,7 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 
 ## Requirements and installation
 
-This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.1.2.jar.sig` beside `MarkAndMantle-1.1.2.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
+This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.1.3.jar.sig` beside `MarkAndMantle-1.1.3.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
 
 The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
@@ -170,7 +172,7 @@ The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.2.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.3.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
 **Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
@@ -201,11 +203,20 @@ Each hall flies its crest outside the entrance and inside the building. When an 
 
 All six layouts include roof lanterns when you create a hall, including in an existing world. Existing halls keep their hand-built roofs and lighting when upgraded.
 
-Two invulnerable iron golems guard each hall while the area is loaded. They patrol within 24 blocks of the hall centre and strike visible hostile mobs, including creepers, for 100 base damage. When a wall or the ground breaks their line of sight, they drop that target. Players and passive animals are safe around them, even when a player hits a guard.
+Two invulnerable iron golems guard each hall while the area is loaded. They look for hostile mobs within 24 blocks of the hall centre and strike for 100 base damage, including against creepers. Guards can chase a visible enemy beyond that radius. When the enemy dies or breaks line of sight, a guard with no other threat walks back to its own post. A new threat takes priority. Players and passive animals are safe around them, even when a player hits a guard.
 
 On startup the plugin checks loaded golems for its Guild Guard tag. When another chunk loads, it checks the guards arriving with that chunk. This clears extra guards left by earlier versions, including guards that have wandered away from a hall.
 
-At Tideglass, one guard starts near the front steps and one at the rear wharf. Each walks back to its own entrance after drifting more than five blocks while idle. At other halls, both guards start near the front steps. If a guard strays beyond 32 blocks of the hall centre, its slot refills when there is clear footing at its entrance.
+At Tideglass, one guard starts near the front steps and one at the rear wharf. At other halls, both guards start near the front steps. A guard that wanders 20 blocks from its starting position while idle also walks back. Keep a clear path to the post.
+
+<details>
+<summary>A rare greeting from the Guild Guards</summary>
+
+Walk within four blocks of an idle guard in clear view. Each approach has a 1 in 20 chance of a private poppy offer. Standing still near the guards gives no extra rolls. Right-click the offering guard within ten seconds for one real poppy. If your inventory is full, you can make room and try again while the offer lasts. Walking away or a new threat ends the offer.
+
+Each player can receive one poppy per Minecraft day across all halls and dimensions. The next day starts at dawn in the server’s main world. The limit survives reconnects and server restarts.
+
+</details>
 
 Choose a separate hall ID, layout and profile to reuse a design with a different catalogue. For example, `/mam guildhall preview harbor east --layout tideglass --profile frontier` previews a Tideglass hall with frontier contracts. The six stock profiles supply 58 contracts each, 348 in total. Visitors can use the service desks, ordinary chests, barrels, blast furnaces and other public workstations. Hall beds follow the world’s sleep rules. [Original guild hall floor plans (1.0.0 PDF)](docs/guild-hall-floor-plans.pdf)
 
@@ -284,7 +295,7 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 
 In a contract, keep `rank` and `rewards` at the top level and put `abilities` under `combat`. For instance, `abilities: [CHARGE, SHIELD]` gives the target two abilities. The cooldown defaults to 12 seconds. If you set `combat.ability-cooldown-seconds`, use a whole number from 5 to 120.
 
-**Upgrading to 1.1.2** preserves active hunts, reward tables and custom settings. The plugin backs up changed contract files and compares each entry with its previous defaults before applying the new balance. Check [how the catalogue update works](docs/BOUNTY_BALANCE.md#upgrading-a-server) before manually editing a profile.
+**Upgrading to 1.1.3** automatically backs up affected `contracts-*.yml` files and the existing migration ledger. The plugin replaces matching stock A and S payout lists once per profile. Edited lists, custom contracts and previously issued rewards stay intact. [Review the backup names and upgrade checks](docs/BOUNTY_REWARDS.md#server-upgrades).
 
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
 
@@ -393,6 +404,6 @@ mvn clean verify
 python3 tools/verify-release.py
 ```
 
-Install `target/MarkAndMantle-1.1.2.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.2 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
+Install `target/MarkAndMantle-1.1.3.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.3 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
 
 Maintained by **iruixos** · [MIT licence](LICENSE) · [Release history](RELEASE_NOTES.md)

@@ -728,8 +728,8 @@ captain-vela-inkflood:
       off-hand: {material: AIR}
   clue: Vela drilled the dye crews like soldiers. When she sounds the horn, give the newcomers room.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 maro-nine-fords:
   rank: A
@@ -747,8 +747,8 @@ maro-nine-fords:
       off-hand: {material: AIR}
   clue: Maro sold the same crossing to nine crews. Fight on firm ground with an eye on his reserves.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 gilda-copperleaf:
   rank: A
@@ -767,8 +767,8 @@ gilda-copperleaf:
     ranged-damage: 7.5
   clue: Gilda paid the root cutters in leaves. Leave a way out for when her muscle arrives.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 nacre-blackvat:
   rank: A
@@ -783,8 +783,8 @@ nacre-blackvat:
       off-hand: {material: AIR}
   clue: Blackvat's dyers once marched to work under guard. Expect company when Nacre starts to weaken.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 dain-last-furrow:
   rank: A
@@ -802,8 +802,8 @@ dain-last-furrow:
       off-hand: {material: AIR}
   clue: Dain brought soldiers to a harvest dispute. Keep the sides of the clearing in view.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 merle-heronbow:
   rank: A
@@ -822,8 +822,8 @@ merle-heronbow:
     ranged-damage: 6.5
   clue: Merle's bow kept whole barge crews ashore. Find cover you can leave when the horn sounds.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 leda-fairmeasure:
   rank: A
@@ -842,8 +842,8 @@ leda-fairmeasure:
     ranged-damage: 6.5
   clue: Leda weighs a wet crop as dry and keeps the difference. Draw her out before her guards join in.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 holt-hardpan:
   rank: A
@@ -861,8 +861,8 @@ holt-hardpan:
       off-hand: {material: AIR}
   clue: Holt drove the ditch gangs until the ground baked hard. Keep an open flank when he calls for help.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 osric-gallblack:
   rank: A
@@ -880,8 +880,8 @@ osric-gallblack:
       off-hand: {material: AIR}
   clue: Osric inked the field rolls with the names of the dead. Hold open ground when his reserves appear.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 maud-of-the-long-tow:
   rank: A
@@ -899,8 +899,8 @@ maud-of-the-long-tow:
       off-hand: {material: AIR}
   clue: Maud once hauled a whole flotilla aground. Give her crew no chance to hem you in.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 the-vermilion-freight-office:
   rank: A
@@ -939,8 +939,8 @@ the-vermilion-freight-office:
         attack-damage: 6.5
         ranged-damage: 4.5
   rewards:
-  - EMERALD 32
-  - DIAMOND 4
+  - EMERALD 40
+  - DIAMOND 8
 
 the-five-of-sedge-assize:
   rank: A
@@ -987,8 +987,8 @@ the-five-of-sedge-assize:
         ranged-damage: 7
         heavy-attack-damage: 0
   rewards:
-  - EMERALD 40
-  - DIAMOND 5
+  - EMERALD 48
+  - DIAMOND 10
 
 # Rank S
 
@@ -1012,9 +1012,10 @@ sable-mother-of-roots:
     ground-slam-damage: 16
   clue: Sable claimed every mangrove with roots in two channels. Step clear when fire outlines your footing.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 lord-orren-of-the-ebb:
   rank: S
@@ -1036,9 +1037,10 @@ lord-orren-of-the-ebb:
     ground-slam-damage: 16
   clue: Ferry crews paid Orren in silver each ebb. Cross the rim of his strike before it lands.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 vey-the-vat-saint:
   rank: S
@@ -1056,9 +1058,10 @@ vey-the-vat-saint:
     ground-slam-damage: 16
   clue: The dyers still swear by Vey when a batch goes black. Watch for the ring around your boots.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 ada-broadsluice:
   rank: S
@@ -1078,9 +1081,10 @@ ada-broadsluice:
     ability-cooldown-seconds: 11
   clue: Ada settled water rights with a diamond axe. Leave room behind you to clear her heavy strike.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 king-isen-reedcrown:
   rank: S
@@ -1101,9 +1105,10 @@ king-isen-reedcrown:
     ground-slam-damage: 16
   clue: Isen taxes every sheaf above the flood line. When the ground flares, abandon that patch.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 gannet-chainlord:
   rank: S
@@ -1125,9 +1130,10 @@ gannet-chainlord:
     ground-slam-damage: 16
   clue: Gannet chained the ferries together for ransom. Make sure your retreat stays clear of the strike.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 yara-of-the-scarlet-weft:
   rank: S
@@ -1148,9 +1154,10 @@ yara-of-the-scarlet-weft:
     ability-cooldown-seconds: 11
   clue: Yara once dyed sailcloth for both sides of a war. Watch your footing between her arrows.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 ossa-floodscribe:
   rank: S
@@ -1171,9 +1178,10 @@ ossa-floodscribe:
     ability-cooldown-seconds: 11
   clue: Ossa struck whole farms from the flood rolls. At the strike warning, get beyond the ring.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 brindle-tithe-eater:
   rank: S
@@ -1195,9 +1203,10 @@ brindle-tithe-eater:
     ground-slam-damage: 16
   clue: Brindle took the seed grain as well as the harvest. Fight where you can run clear of the blast.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 old-tamar-salt-tongue:
   rank: S
@@ -1214,9 +1223,10 @@ old-tamar-salt-tongue:
     ability-cooldown-seconds: 11
   clue: Tamar sold fresh water by the salt barrel. Draw the heavy blow onto ground you can leave.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 the-undertow-burial-club:
   rank: S
@@ -1267,8 +1277,10 @@ the-undertow-burial-club:
         heavy-attack-damage: 0
         ranged-damage: 6
   rewards:
-  - EMERALD 48
-  - DIAMOND 8
+  - EMERALD 56
+  - DIAMOND 16
+  - ECHO_SHARD 2
+  - NETHERITE_SCRAP 1
 
 the-indigo-succession:
   rank: S
@@ -1324,5 +1336,8 @@ the-indigo-succession:
         ranged-damage: 8.5
         heavy-attack-damage: 0
   rewards:
-  - EMERALD 56
-  - DIAMOND 10
+  - EMERALD 64
+  - DIAMOND 18
+  - ECHO_SHARD 3
+  - NETHERITE_SCRAP 1
+  - TOTEM_OF_UNDYING 1

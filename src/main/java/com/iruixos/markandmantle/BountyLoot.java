@@ -25,8 +25,8 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 
 final class BountyLoot {
-  private final Map<Rank, Table<Table<Gear>>> ranks;
-  private final Map<Rank, Table<Table<Gear>>> multiRanks;
+  private final Map<Rank, DropTable> ranks;
+  private final Map<Rank, DropTable> multiRanks;
   private final Map<Rank, Rolls> singleRolls, multiRolls;
 
   private final RecyclingGear issuer;
@@ -83,6 +83,23 @@ final class BountyLoot {
     }
   }
 
+  private record DropTable(Table<Table<Gear>> pools, GearPreview preview) {
+    static DropTable of(Table<Table<Gear>> pools) {
+      List<List<GearPreview.Entry>> probabilities = new ArrayList<>();
+      for (var pool : pools.entries()) {
+        var items = new ArrayList<GearPreview.Entry>();
+        for (var entry : pool.value().entries()) {
+          Gear gear = entry.value();
+          double percent = 100 * pool.chance() / pools.total()
+              * entry.chance() / pool.value().total();
+          items.add(new GearPreview.Entry(gear.rarity(), gear.template().getType().name(), percent));
+        }
+        probabilities.add(items);
+      }
+      return new DropTable(pools, new GearPreview(probabilities));
+    }
+  }
+
   private record Range(int min, int max) {
     int roll(RandomGenerator random) {
       return random.nextInt(min, max + 1);
@@ -98,6 +115,7 @@ final class BountyLoot {
 
   private record Gear(
       String cataloguePath,
+      Component rarity,
       RecyclingGear.Tier tier,
       ItemStack template,
       Range count,
@@ -119,8 +137,8 @@ final class BountyLoot {
   }
 
   private BountyLoot(
-      Map<Rank, Table<Table<Gear>>> ranks,
-      Map<Rank, Table<Table<Gear>>> multiRanks,
+      Map<Rank, DropTable> ranks,
+      Map<Rank, DropTable> multiRanks,
       Map<Rank, Rolls> singleRolls,
       Map<Rank, Rolls> multiRolls,
       RecyclingGear issuer,
@@ -138,12 +156,22 @@ final class BountyLoot {
     this.multiRolls = Map.copyOf(multiRolls);
   }
 
+  private DropTable tableFor(Rank rank, GuildData.Contract contract) {
+    return (contract.pack() ? multiRanks : ranks).get(rank);
+  }
+
+  private Rolls rollsFor(Rank rank, GuildData.Contract contract) {
+    if (contract.equipmentRolls() != null) return contract.equipmentRolls();
+    return (contract.pack() ? multiRolls : singleRolls).get(rank);
+  }
+
+  Component preview(Rank rank, GuildData.Contract contract) {
+    return tableFor(rank, contract).preview().describe(rollsFor(rank, contract));
+  }
+
   List<ItemStack> roll(Rank rank, GuildData.Contract contract, RandomGenerator random) {
-    var table = (contract.pack() ? multiRanks : ranks).get(rank);
-    Rolls rules =
-        contract.equipmentRolls() != null
-            ? contract.equipmentRolls()
-            : (contract.pack() ? multiRolls : singleRolls).get(rank);
+    var table = tableFor(rank, contract).pools();
+    Rolls rules = rollsFor(rank, contract);
     int count = rules.count(random);
     var result = new ArrayList<ItemStack>(count);
     Set<String> used = count > 1 && !rules.duplicates() ? new HashSet<>() : null;
@@ -271,9 +299,9 @@ final class BountyLoot {
     return result;
   }
 
-  private static Map<Rank, Table<Table<Gear>>> readRanks(
+  private static Map<Rank, DropTable> readRanks(
       ConfigurationSection rankConfig, Map<String, Table<Gear>> pools) {
-    Map<Rank, Table<Table<Gear>>> ranks = new EnumMap<>(Rank.class);
+    Map<Rank, DropTable> ranks = new EnumMap<>(Rank.class);
     for (Rank rank : Rank.values()) {
       ConfigurationSection assignments = GuildData.child(rankConfig, rank.name());
       List<Weighted<Table<Gear>>> entries = new ArrayList<>();
@@ -285,7 +313,7 @@ final class BountyLoot {
         }
         entries.add(new Weighted<>(chance(assignments.get(id), path), pool));
       }
-      ranks.put(rank, table(entries, assignments.getCurrentPath()));
+      ranks.put(rank, DropTable.of(table(entries, assignments.getCurrentPath())));
     }
     return ranks;
   }
@@ -309,7 +337,8 @@ final class BountyLoot {
     if (material == null || !material.isItem() || material.isAir()) {
       throw invalid(path + ".material", "expected an item material");
     }
-    Component rarity = rarities.get(GuildData.required(entry, "rarity"));
+    String rarityId = GuildData.required(entry, "rarity");
+    Component rarity = rarities.get(rarityId);
     if (rarity == null) {
       throw invalid(path + ".rarity", "unknown rarity");
     }
@@ -366,7 +395,6 @@ final class BountyLoot {
       throw invalid(
           path + ".enchantment-count", "the maximum exceeds the number of compatible enchantments");
     }
-    String rarityId = GuildData.required(entry, "rarity");
     var tier = RecyclingGear.Tier.defaultFor(rarityId);
     String configured = rarityConfig.getString(rarityId + ".recycling-tier");
     if (configured != null) {
@@ -377,7 +405,8 @@ final class BountyLoot {
             "rarities." + rarityId + ".recycling-tier", "expected common, uncommon, rare or epic");
       }
     }
-    return new Gear(path, tier, item, count, List.copyOf(options));
+    return new Gear(
+        path, GearPreview.rarityLabel(rarityId, rarity), tier, item, count, List.copyOf(options));
   }
 
   private static String label(Component text) {

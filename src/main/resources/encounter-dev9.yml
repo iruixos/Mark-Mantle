@@ -116,8 +116,8 @@ frontier:
           ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 40
-      - DIAMOND 5
+      - EMERALD 48
+      - DIAMOND 10
   dev9-elite-host:
     rank: S
     name: "The Warden's Host"
@@ -180,8 +180,11 @@ frontier:
           ranged-damage: 8.5
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 56
-      - DIAMOND 10
+      - EMERALD 64
+      - DIAMOND 18
+      - ECHO_SHARD 3
+      - NETHERITE_SCRAP 1
+      - TOTEM_OF_UNDYING 1
 badlands:
   dev9-skirmishers:
     rank: C
@@ -283,8 +286,8 @@ badlands:
           ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 40
-      - DIAMOND 5
+      - EMERALD 48
+      - DIAMOND 10
   dev9-elite-host:
     rank: S
     name: "The Cinder King's Host"
@@ -348,8 +351,11 @@ badlands:
           ranged-damage: 8.0
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 56
-      - DIAMOND 10
+      - EMERALD 64
+      - DIAMOND 18
+      - ECHO_SHARD 3
+      - NETHERITE_SCRAP 1
+      - TOTEM_OF_UNDYING 1
 frost:
   dev9-skirmishers:
     rank: C
@@ -475,8 +481,8 @@ frost:
           ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 40
-      - DIAMOND 5
+      - EMERALD 48
+      - DIAMOND 10
   dev9-elite-host:
     rank: S
     name: "The Glacier Host"
@@ -544,5 +550,8 @@ frost:
           ranged-damage: 8.5
           heavy-attack-damage: 0
     rewards:
-      - EMERALD 56
-      - DIAMOND 10
+      - EMERALD 64
+      - DIAMOND 18
+      - ECHO_SHARD 3
+      - NETHERITE_SCRAP 1
+      - TOTEM_OF_UNDYING 1

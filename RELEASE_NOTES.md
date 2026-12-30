@@ -1,3 +1,11 @@
+# Mark & Mantle 1.1.3
+
+[Release notes](RELEASE-NOTES-1.1.3.md) · [Bounty rewards and gear chances](docs/BOUNTY_REWARDS.md)
+
+Every bounty now shows guaranteed gear, bonus chances, rarities and materials before acceptance. A and S bounties pay more at turn-in. Existing servers receive backups and a one-time update for stock payout lists.
+
+Bounty Frostbites inflict Freezing on damaging Ice Ball hits. Watchtower packs spread out and engage visible hunters at the configured range. Towers show different damage after each hunt. Guild Guards walk home after combat and occasionally greet passersby.
+
 # Mark & Mantle 1.1.2
 
 [Release notes](RELEASE-NOTES-1.1.2.md) · [Bounty roster and damage tables](docs/BOUNTY_BALANCE.md)

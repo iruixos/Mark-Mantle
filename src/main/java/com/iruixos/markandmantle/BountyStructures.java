@@ -2496,16 +2496,31 @@ final class BountyStructures implements org.bukkit.event.Listener {
     World world = Bukkit.getWorld(site.world());
     Map<Point, String> generated = new LinkedHashMap<>(site.generated());
     if (world != null && ruinOnDefeat && site.playerEdits().isEmpty()) {
+      boolean tower = hunt.rank() == Rank.S;
+      Set<Point> breaches = Set.of();
+      if (tower) {
+        String brick = Material.STONE_BRICKS.createBlockData().getAsString();
+        var masonry =
+            generated.entrySet().stream()
+                .filter(entry -> brick.equals(entry.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
+        breaches = TowerDamage.breaches(hunt.id(), site.spawn(), masonry);
+      }
+      String air = Material.AIR.createBlockData().getAsString();
       for (var entry : generated.entrySet()) {
         Point p = entry.getKey();
-        if (!world.isChunkLoaded(p.x() >> 4, p.z() >> 4)) continue;
+        boolean damage =
+            tower
+                ? breaches.contains(p)
+                : Math.floorMod(p.x() * 31 + p.y() * 17 + p.z() * 13, 4) == 0;
+        if (!damage || !world.isChunkLoaded(p.x() >> 4, p.z() >> 4)) continue;
         Block block = HallBuilder.block(world, p);
         if (p.y() >= site.spawn().y()
             && !block.isEmpty()
             && !(block.getState() instanceof org.bukkit.block.TileState)
-            && block.getBlockData().getAsString().equals(entry.getValue())
-            && Math.floorMod(p.x() * 31 + p.y() * 17 + p.z() * 13, 4) == 0)
-          entry.setValue(Material.AIR.createBlockData().getAsString());
+            && block.getBlockData().getAsString().equals(entry.getValue()))
+          entry.setValue(air);
       }
     }
     long expires = cleanupMode.equals("timed") ? System.currentTimeMillis() + cleanupDelay : -1;

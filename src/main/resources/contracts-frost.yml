@@ -822,8 +822,8 @@ icebound-captain:
     ranged-damage: 5.5
   clue: The captain fires ice balls down the pass. Close between throws and watch the flanks for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 ravine-captain:
   rank: A
@@ -853,8 +853,8 @@ ravine-captain:
         material: AIR
   clue: Approach carefully. The target is known to call for help when wounded.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 glacierhold-captain:
   rank: A
@@ -885,8 +885,8 @@ glacierhold-captain:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 winterpass-commander:
   rank: A
@@ -918,8 +918,8 @@ winterpass-commander:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 snowblind-huntmaster:
   rank: A
@@ -951,8 +951,8 @@ snowblind-huntmaster:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 icewall-breaker:
   rank: A
@@ -983,8 +983,8 @@ icewall-breaker:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 boreal-castellan:
   rank: A
@@ -1015,8 +1015,8 @@ boreal-castellan:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 frostgate-executioner:
   rank: A
@@ -1047,8 +1047,8 @@ frostgate-executioner:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 pale-banner-lieutenant:
   rank: A
@@ -1080,8 +1080,8 @@ pale-banner-lieutenant:
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 stormpeak-warden:
   rank: A
@@ -1110,8 +1110,8 @@ stormpeak-warden:
     ranged-damage: 5.5
   clue: The peak's last patrol was driven back by a barrage of ice balls. Find cover before the warden calls for help.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 winter-warden:
   rank: S
@@ -1139,9 +1139,10 @@ winter-warden:
     ground-slam-damage: 16
   clue: Ice balls keep the pass closed. Break the warden's line of sight and clear the ring before the ice breaks.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 hollow-king:
   rank: S
@@ -1168,9 +1169,10 @@ hollow-king:
     ground-slam-damage: 16
   clue: The king raises a ward on the frozen road. Leave the fire ring and strike when the ward fades.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 glacier-crown-sovereign:
   rank: S
@@ -1200,9 +1202,10 @@ glacier-crown-sovereign:
   clue: Northern scouts delivered this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 frostveil-monarch:
   rank: S
@@ -1224,9 +1227,10 @@ frostveil-monarch:
     ground-slam-damage: 16
   clue: Glass litters the path to the throne. Dodge the monarch's potions and clear the slam ring.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 black-ice-regent:
   rank: S
@@ -1253,9 +1257,10 @@ black-ice-regent:
     ability-cooldown-seconds: 11
   clue: Scouts found ice balls embedded in the gate. Break line of sight between throws and run clear of the heavy strike.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 northern-oathbreaker:
   rank: S
@@ -1283,9 +1288,10 @@ northern-oathbreaker:
     ground-slam-damage: 16
   clue: The oathbreaker split a sleigh on the charge. Dodge the axe and step beyond the ring before the slam.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 white-storm-tyrant:
   rank: S
@@ -1315,9 +1321,10 @@ white-storm-tyrant:
   clue: Northern scouts delivered this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 frozen-throne-revenant:
   rank: S
@@ -1344,9 +1351,10 @@ frozen-throne-revenant:
     ground-slam-damage: 16
   clue: The revenant raises an icy ward. Keep moving when the ground flares and strike after the ward fades.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 last-winter-champion:
   rank: S
@@ -1375,9 +1383,10 @@ last-winter-champion:
     ground-slam-damage: 16
   clue: The champion pelts challengers with ice before closing in. Step off the charge line and out of the slam ring.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 aurora-warlord:
   rank: S
@@ -1404,6 +1413,7 @@ aurora-warlord:
     charge-damage: 13
   clue: The warlord charges under a shimmering ward. Dodge to the side and press the attack when it fades.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1

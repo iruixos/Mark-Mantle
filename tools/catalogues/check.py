@@ -1,5 +1,7 @@
 """Exercise catalogue upgrades and debug defaults against packaged JARs (Python 3 and PyYAML)."""
 import argparse
+from collections import Counter
+from copy import deepcopy
 import os
 from pathlib import Path
 from shutil import copytree
@@ -36,7 +38,24 @@ def files(directory):
             for p in directory.rglob("*") if p.is_file() and not p.is_symlink()}
 
 
-def check_release(work, rc1, rc2, rc21, previous):
+# Independent expectations for fixed items only. A pack's required targets, not party size,
+# select the bundled payout. The server continues to read the actual list from each contract.
+REWARDS = {
+    "A-1": ["DIAMOND 6", "EMERALD 24"],
+    "A-4": ["EMERALD 40", "DIAMOND 8"],
+    "A-5": ["EMERALD 48", "DIAMOND 10"],
+    "S-1": ["DIAMOND 12", "EMERALD 40", "ECHO_SHARD 2", "BREEZE_ROD 1"],
+    "S-5": ["EMERALD 56", "DIAMOND 16", "ECHO_SHARD 2", "NETHERITE_SCRAP 1"],
+    "S-6": ["EMERALD 64", "DIAMOND 18", "ECHO_SHARD 3", "NETHERITE_SCRAP 1", "TOTEM_OF_UNDYING 1"],
+}
+
+
+def tier(entry):
+    count = 1 + sum(m.get("count", 1) for m in entry.get("companions", {}).values())
+    return f"{entry['rank']}-{count}"
+
+
+def check_release(work, rc1, rc2, rc21, v111, previous):
     classes = work / "classes"
     classes.mkdir()
     paper = os.environ.get("PAPER_CP") or (ROOT / "target/protection-classpath").read_text().strip()
@@ -68,6 +87,16 @@ def check_release(work, rc1, rc2, rc21, previous):
     with ZipFile(CURRENT) as archive:
         assert not any(name.endswith("/DevelopmentHud.class") for name in archive.namelist())
     assert "348 contracts" in start(fresh)
+    payouts = Counter()
+    for path in fresh.glob("contracts-*.yml"):
+        for contract_id, entry in read(path).items():
+            if entry["rank"] in ("A", "S"):
+                assert entry["rewards"] == REWARDS[tier(entry)], contract_id
+                payouts[tier(entry)] += 1
+    assert payouts == {"A-1": 60, "A-4": 6, "A-5": 6, "S-1": 60, "S-5": 6, "S-6": 6}
+    print("PASS all 144 A/S turn-in lists in six halls, including 24 packs")
+    with ZipFile(CURRENT) as archive:
+        old_rewards = yaml.safe_load(archive.read("migrations/1.1.2-rewards.yml"))
     balance = start(fresh, CURRENT, "balance")
     assert "72 A-rank contracts" in balance and "498 required enemies" in balance
     print(balance.strip())
@@ -87,6 +116,7 @@ def check_release(work, rc1, rc2, rc21, previous):
     assert files(damaged) == before
     (fresh / "contracts-frontier.yml").unlink()
     assert "348 contracts" in start(fresh)
+    assert not list(fresh.rglob("*.pre-1.1.3*.bak"))
     print("PASS fresh install, no dotfiles, all 348 contracts, stable restart and regenerated catalogue")
     debug = work / "debug"
     debug.mkdir()
@@ -97,8 +127,11 @@ def check_release(work, rc1, rc2, rc21, previous):
         assert before.keys() == after.keys()
         for contract_id, old_entry in before.items():
             new_entry = after[contract_id]
-            # Only combat, species, clues and the composition of packs may change.
-            immutable = lambda e: {k: v for k, v in e.items() if k not in ("combat", "companions", "mob", "clue")}
+            if old_entry["rewards"] != new_entry["rewards"]:
+                assert old_entry["rewards"] == old_rewards[tier(old_entry)], contract_id
+                assert new_entry["rewards"] == REWARDS[tier(new_entry)], contract_id
+            immutable = lambda e: {k: v for k, v in e.items()
+                                   if k not in ("combat", "companions", "mob", "clue", "rewards")}
             size = lambda e: sum(m.get("count", 1) for m in e.get("companions", {}).values())
             assert immutable(old_entry) == immutable(new_entry) and size(new_entry) == size(old_entry), contract_id
             if old_entry["rank"] in ("B", "C", "D"):
@@ -106,8 +139,128 @@ def check_release(work, rc1, rc2, rc21, previous):
         assert Path(str(path) + f".pre-{suffix}.bak").read_bytes() == content
 
     if previous is not None:
-        baseline, reference = work / "previous", work / "reference"
-        for directory, jar in ((baseline, previous), (reference, CURRENT)):
+        with ZipFile(previous) as old, ZipFile(CURRENT) as new:
+            for name in ("config.yml", "equipment-loot.yml", "guild-progression.yml",
+                         "recycling-rates.yml", "guild-trader.yml"):
+                assert old.read(name) == new.read(name), name
+        original, reference = work / "v112", work / "reference112"
+        for directory, jar in ((original, previous), (reference, CURRENT)):
+            install_config(jar, directory)
+            config = read(directory / "config.yml")
+            config["profiles"]["custom"] = {}
+            write(directory / "config.yml", config)
+            assert "398 contracts" in start(directory, jar)
+        edited = work / "edits112"
+        copytree(original, edited)
+        # Interrupt the last backup, then model a restart with only one new catalogue in place.
+        retry = work / "retry112"
+        copytree(original, retry)
+        originals = {p: p.read_bytes() for p in retry.rglob("*.yml")}
+        last = retry / "contracts-custom.yml"
+        blocked = Path(str(last) + ".pre-1.1.3.bak")
+        blocked.write_bytes(originals[last])
+        blocked.chmod(0)
+        try:
+            if not os.access(blocked, os.R_OK):  # Root can read mode 000.
+                start(retry, failure=blocked.name)
+                assert all(path.read_bytes() == raw for path, raw in originals.items())
+                assert (retry / "contracts-frontier.yml.pre-1.1.3.bak").exists()
+                print("PASS failed final backup leaves all live reward lists and the ledger intact")
+        finally:
+            blocked.chmod(0o600)
+        frontier = retry / "contracts-frontier.yml"
+        Path(str(frontier) + ".pre-1.1.3.bak").write_bytes(originals[frontier])
+        frontier.write_bytes((reference / frontier.name).read_bytes())
+        start(retry)
+        for path in retry.glob("contracts-*.yml"):
+            assert read(path) == read(reference / path.name)
+            assert Path(str(path) + ".pre-1.1.3.bak").read_bytes() == originals[path]
+            assert len(list(retry.glob(path.name + ".pre-1.1.3*.bak"))) == 1
+        print("PASS interrupted 1.1.3 upgrade finishes on retry without duplicate or overwritten backups")
+        before = files(original)
+        assert "398 contracts" in start(original)
+        changed = 0
+        for path in original.glob("contracts-*.yml"):
+            raw = before[Path(path.name)][0]
+            assert Path(str(path) + ".pre-1.1.3.bak").read_bytes() == raw
+            expected = yaml.safe_load(raw)
+            for entry in expected.values():
+                key = tier(entry)
+                if key in REWARDS:
+                    assert entry["rewards"] == old_rewards[key]
+                    entry["rewards"] = REWARDS[key]
+                    changed += 1
+            assert read(path) == expected == read(reference / path.name), path
+        assert changed == 164
+        ledger = Path("migrations/catalogues.yml")
+        saved = original / "migrations/catalogues.yml.pre-1.1.3.bak"
+        assert saved.read_bytes() == before[ledger][0]
+        assert read(original / ledger)["bounty-rewards-1-1-3"] == sorted(config["profiles"])
+        assert not list(original.glob("config.yml.pre-*.bak"))
+        assert before[Path("config.yml")][0] == (original / "config.yml").read_bytes()
+        before = files(original)
+        start(original)
+        assert before == files(original)
+        print("PASS 1.1.2 to 1.1.3, 398 entries, 164 stock lists updated, earlier payouts backed up, gear and XP unchanged")
+
+        path = edited / "contracts-frontier.yml"
+        rows = read(path)
+        singles = [key for key, row in rows.items() if tier(row) == "S-1"]
+        rows[singles[0]]["rewards"][0] = "DIAMOND 11"
+        rows[singles[1]]["rewards"].append("GOLD_INGOT 4")
+        rows[singles[2]]["rewards"].pop()
+        rows[singles[3]]["rewards"].reverse()
+        rows[singles[4]]["equipment-rolls"] = {"guaranteed": 4}
+        rows[singles[4]]["xp-multiplier"] = 1.25
+        rows["local-contract"] = deepcopy(rows[singles[5]])
+        del rows[singles[6]]
+        rows["dev9-elite-host"]["rewards"] = ["EMERALD 13"]
+        rows["dev9-banner-company"]["companions"].popitem()
+        write(path, rows)
+        raw = b"# Guild rewards\n" + path.read_bytes()
+        path.write_bytes(raw)
+        backup = Path(str(path) + ".pre-1.1.3.bak")
+        backup.write_bytes(b"existing backup")
+        untouched = edited / "contracts-frost.yml"
+        frozen = read(untouched)
+        for row in frozen.values():
+            if tier(row) in REWARDS:
+                row["rewards"] = ["EMERALD 1"]
+        write(untouched, frozen)
+        untouched_bytes = untouched.read_bytes()
+        bad = work / "invalid112"
+        copytree(edited, bad)
+        entries = read(bad / "contracts-custom.yml")
+        next(iter(entries.values()))["rewards"] = ["TOTEM_OF_UNDYING 2"]
+        write(bad / "contracts-custom.yml", entries)
+        snapshot = files(bad)
+        start(bad, failure="Invalid bounty reward")
+        assert snapshot == files(bad)
+        saved = edited / "migrations/catalogues.yml.pre-1.1.3.bak"
+        saved.write_bytes(b"operator ledger backup")
+        old_ledger = (edited / ledger).read_bytes()
+        start(edited)
+        assert saved.read_bytes() == b"operator ledger backup"
+        assert (edited / "migrations/catalogues.yml.pre-1.1.3.1.bak").read_bytes() == old_ledger
+        result = read(path)
+        assert path.read_bytes().startswith(b"# Guild rewards")
+        assert backup.read_bytes() == b"existing backup"
+        assert Path(str(path) + ".pre-1.1.3.1.bak").read_bytes() == raw
+        assert untouched.read_bytes() == untouched_bytes and not list(edited.glob("contracts-frost.yml.pre-*"))
+        assert rows.keys() == result.keys()
+        for key in [*singles[:4], "local-contract", "dev9-elite-host", "dev9-banner-company"]:
+            assert rows[key] == result[key], key
+        assert result[singles[4]] == {**rows[singles[4]], "rewards": REWARDS["S-1"]}
+        result[singles[5]]["rewards"] = old_rewards["S-1"]
+        write(path, result)
+        snapshot = files(edited)
+        start(edited)
+        assert snapshot == files(edited)
+        print("PASS custom payouts, added and removed items, reordered lists, IDs, counts, XP and gear overrides, validation and restart")
+
+    if v111 is not None:
+        baseline, reference = work / "v111", work / "reference"
+        for directory, jar in ((baseline, v111), (reference, CURRENT)):
             install_config(jar, directory)
             config = read(directory / "config.yml")
             config["profiles"]["custom"] = {}
@@ -126,7 +279,7 @@ def check_release(work, rc1, rc2, rc21, previous):
         before = files(baseline)
         start(baseline)
         assert files(baseline) == before
-        print("PASS 1.1.1 to 1.1.2, 398 contracts equal to fresh, original backups, rewards and repeat startup")
+        print("PASS 1.1.1 to 1.1.3, 398 contracts equal to fresh, original backups, rewards and repeat startup")
 
         path = custom / "contracts-frontier.yml"
         entries = read(path)
@@ -230,7 +383,7 @@ def check_release(work, rc1, rc2, rc21, previous):
         before = files(edited_dir)
         start(edited_dir)
         assert files(edited_dir) == before
-        print("PASS actual RC21 upgrade matches fresh 1.1.2 in six stock and one starter catalogue, custom stats, slots, companions and deletions survive")
+        print("PASS actual RC21 upgrade matches fresh 1.1.3 in six stock and one starter catalogue, custom stats, slots, companions and deletions survive")
     if rc2 is not None:
         upgrade = work / "rc2"
         install_config(rc2, upgrade)
@@ -359,9 +512,11 @@ if __name__ == "__main__":
     parser.add_argument("--rc1", type=Path, help="also build and upgrade a data directory with the RC1 plugin JAR")
     parser.add_argument("--rc2", type=Path, help="also upgrade an RC2 installation with edited contracts")
     parser.add_argument("--rc21", type=Path, help="also verify fresh and customised RC21 catalogue upgrades")
-    parser.add_argument("--previous", type=Path, help="also test the 1.1.1 stock and edited catalogues")
+    parser.add_argument("--v111", type=Path, help="also test the 1.1.1 combat and rewards upgrade")
+    parser.add_argument("--previous", type=Path, help="also test the 1.1.2 stock and edited payouts")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="mam-catalogues-") as tmp:
         check_release(Path(tmp), args.rc1.resolve(strict=True) if args.rc1 else None,
                       args.rc2.resolve(strict=True) if args.rc2 else None, args.rc21.resolve(strict=True) if args.rc21 else None,
+                      args.v111.resolve(strict=True) if args.v111 else None,
                       args.previous.resolve(strict=True) if args.previous else None)

@@ -781,8 +781,8 @@ captain-ossa-flint:
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 aldren-four-bells:
   rank: A
@@ -802,8 +802,8 @@ aldren-four-bells:
       off-hand: {material: AIR}
     ranged-damage: 7.5
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 helka-sounding-lead:
   rank: A
@@ -824,8 +824,8 @@ helka-sounding-lead:
     ability-cooldown-seconds: 12
     ground-slam-damage: 14
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 reeve-ferran-holt:
   rank: A
@@ -844,8 +844,8 @@ reeve-ferran-holt:
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 sable-cresset:
   rank: A
@@ -864,8 +864,8 @@ sable-cresset:
       off-hand: {material: AIR}
     ranged-damage: 5.5
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 nera-yardsight:
   rank: A
@@ -885,8 +885,8 @@ nera-yardsight:
       off-hand: {material: AIR}
     ranged-damage: 7.5
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 warden-rosk-bale:
   rank: A
@@ -905,8 +905,8 @@ warden-rosk-bale:
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 asta-hammerlock:
   rank: A
@@ -925,8 +925,8 @@ asta-hammerlock:
       main-hand: {material: GOLDEN_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 ysra-dead-reckoning:
   rank: A
@@ -945,8 +945,8 @@ ysra-dead-reckoning:
       main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 tovan-black-draft:
   rank: A
@@ -966,8 +966,8 @@ tovan-black-draft:
       off-hand: {material: AIR}
     ranged-damage: 7.5
   rewards:
-    - DIAMOND 5
-    - EMERALD 20
+    - DIAMOND 6
+    - EMERALD 24
 
 # Rank A — packs
 
@@ -1012,8 +1012,8 @@ the-leeward-auction:
         attack-damage: 6.5
         ranged-damage: 6
   rewards:
-    - EMERALD 32
-    - DIAMOND 4
+    - EMERALD 40
+    - DIAMOND 8
 
 the-gannet-articles:
   rank: A
@@ -1065,8 +1065,8 @@ the-gannet-articles:
         ranged-damage: 6.5
         heavy-attack-damage: 0
   rewards:
-    - EMERALD 40
-    - DIAMOND 5
+    - EMERALD 48
+    - DIAMOND 10
 
 # Rank S — singles
 
@@ -1091,9 +1091,10 @@ admiral-senn-ashwake:
     charge-damage: 13
     ground-slam-damage: 16
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 ilva-last-light:
   rank: S
@@ -1114,9 +1115,10 @@ ilva-last-light:
     ranged-damage: 7
     ability-cooldown-seconds: 11
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 morcant-tithebone:
   rank: S
@@ -1138,9 +1140,10 @@ morcant-tithebone:
     ability-cooldown-seconds: 11
     ground-slam-damage: 16
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 jarl-caulker:
   rank: S
@@ -1162,9 +1165,10 @@ jarl-caulker:
     ability-cooldown-seconds: 11
     charge-damage: 13
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 pelra-the-red-pennant:
   rank: S
@@ -1187,9 +1191,10 @@ pelra-the-red-pennant:
     ability-cooldown-seconds: 11
     ground-slam-damage: 16
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 odran-stormbond:
   rank: S
@@ -1210,9 +1215,10 @@ odran-stormbond:
       off-hand: {material: AIR}
     ability-cooldown-seconds: 11
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 evin-white-fletch:
   rank: S
@@ -1234,9 +1240,10 @@ evin-white-fletch:
     ranged-damage: 9.5
     ability-cooldown-seconds: 11
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 tasmin-the-ninth-toll:
   rank: S
@@ -1258,9 +1265,10 @@ tasmin-the-ninth-toll:
     ranged-damage: 9.5
     ability-cooldown-seconds: 11
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 borel-holdfast:
   rank: S
@@ -1282,9 +1290,10 @@ borel-holdfast:
     ability-cooldown-seconds: 11
     charge-damage: 13
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 vara-widowglass:
   rank: S
@@ -1303,9 +1312,10 @@ vara-widowglass:
     ability-cooldown-seconds: 12
     ground-slam-damage: 16
   rewards:
-    - DIAMOND 10
-    - EMERALD 32
+    - DIAMOND 12
+    - EMERALD 40
     - ECHO_SHARD 2
+    - BREEZE_ROD 1
 
 # Rank S — packs
 
@@ -1363,8 +1373,10 @@ the-keelhaul-court:
         heavy-attack-damage: 0
         ranged-damage: 6
   rewards:
-    - EMERALD 48
-    - DIAMOND 8
+    - EMERALD 56
+    - DIAMOND 16
+    - ECHO_SHARD 2
+    - NETHERITE_SCRAP 1
 
 the-admiralty-of-cinders:
   rank: S
@@ -1429,5 +1441,8 @@ the-admiralty-of-cinders:
         ranged-damage: 8.5
         heavy-attack-damage: 0
   rewards:
-    - EMERALD 56
-    - DIAMOND 10
+    - EMERALD 64
+    - DIAMOND 18
+    - ECHO_SHARD 3
+    - NETHERITE_SCRAP 1
+    - TOTEM_OF_UNDYING 1

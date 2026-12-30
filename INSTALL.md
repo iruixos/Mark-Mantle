@@ -1,11 +1,11 @@
-# Install Mark & Mantle 1.1.2
+# Install Mark & Mantle 1.1.3
 
 Use **Minecraft Java Edition 26.4.1**, **Paper 26.4.1 build 88 beta** and **Java 25**. The plugin uses Paper’s standard scheduler and a POSIX server filesystem with hard links, atomic file replacement and directory sync. Native Windows server storage and Folia are unsupported. Players can use a vanilla client on any supported client platform. Use Easy, Normal or Hard in the hunt world.
 
 ## New installation
 
-1. Stop the server. Put `MarkAndMantle-1.1.2.jar` and its matching `MarkAndMantle-1.1.2.jar.sig` in `plugins/`. The plugin runs on its own. Keep any source ZIP, documentation and unused optional plugins outside this directory.
-2. Start Paper. Look for `MarkAndMantle v1.1.2`, the integration status and any startup warnings. Configuration and player records live in `plugins/MarkAndMantle/`.
+1. Stop the server. Put `MarkAndMantle-1.1.3.jar` and its matching `MarkAndMantle-1.1.3.jar.sig` in `plugins/`. The plugin runs on its own. Keep any source ZIP, documentation and unused optional plugins outside this directory.
+2. Start Paper. Look for `MarkAndMantle v1.1.3`, the integration status and any startup warnings. Configuration and player records live in `plugins/MarkAndMantle/`.
 3. Stand on dry, fairly level ground at the intended front steps. Run `/mam guildhall preview stonewatch south`. South faces **out** of the door. Check the outline, move clear and run `/mam guildhall create stonewatch` within two minutes.
 4. Use an ordinary account to open the receptionist’s menu and the white D-rank lectern. Keep two empty slots for a contract book and map. See [your first bounty](README.md#your-first-bounty) and [hall placement](README.md#place-a-guild-hall).
 
@@ -14,12 +14,12 @@ Use **Minecraft Java Edition 26.4.1**, **Paper 26.4.1 build 88 beta** and **Java
 ## Updating an existing server
 
 1. Stop Paper and take a matched backup of the server JAR, worlds, players, plugin JARs, plugin data and protection databases. Take a copy of the entire `plugins/MarkAndMantle/` folder, including hidden files. Keep the player journals, reward receipts, hall terrain records, wilderness journals, recycling ledger, `recycling/issuer.key` and `migrations/catalogues.yml` together.
-2. Rehearse the update on a copy. Upgrade Paper and install one compatible JAR per plugin. Replace the previous MarkAndMantle JAR with `MarkAndMantle-1.1.2.jar` and keep the matching `MarkAndMantle-1.1.2.jar.sig` beside it. Keep your data, configurations and catalogues. Apply the permission changes below before reopening the server.
+2. Rehearse the update on a copy. Upgrade Paper and install one compatible JAR per plugin. Replace the previous MarkAndMantle JAR with `MarkAndMantle-1.1.3.jar` and keep the matching `MarkAndMantle-1.1.3.jar.sig` beside it. Keep your data, configurations and catalogues. Apply the permission changes below before reopening the server.
 3. Start the copy. Check the console for migration, protection and recovery notices. Visit existing halls and test one normal and one restricted account. Check active hunts, the journal, merchant prices and a reward turn-in. Use `/mam guildhall list` and `/mam bounty structures` to inspect any deferred work.
 4. If a journal is unreadable, keep it and restore the matching file from backup or repair the reported entry while Paper is stopped. An empty legacy progression file needs attention before import. A malformed list of contract ranks, combat abilities or rewards must be fixed before use. Deleting a payment receipt or replacing the issuer key can break recovery.
 5. Review your [trader configuration](docs/TRADER_EDITOR.md) before enabling the optional browser editor. Existing shops use the stock exchange rates if the exchange section is missing. Use `/mam trader reload` to apply validated trader settings. Other configuration changes need a restart.
 
-**Upgrading to 1.1.2.** Leave `contracts-*.yml` and `migrations/catalogues.yml` in place. Check the [bounty migration and rollback notes](docs/BOUNTY_BALANCE.md#upgrading-a-server) and compare the affected catalogues with their `.pre-1.1.2.bak` copies. Existing hunts keep their issued loadouts. Inspect a new A or S offer and test Heavy Strike in the difficulty used on your server before reopening.
+**Upgrading to 1.1.3.** Leave `contracts-*.yml` and `migrations/catalogues.yml` in place. On the first start after 1.1.2 the plugin backs up the affected files with a `.pre-1.1.3.bak` suffix and updates unchanged A and S reward lists. Existing claims and edited payouts retain their original items. Compare the files with their backups and check a new offer before reopening. The [reward guide](docs/BOUNTY_REWARDS.md#server-upgrades) covers custom profiles and disabled halls. Servers upgrading from 1.1.1 or earlier also receive the [combat changes](docs/BOUNTY_BALANCE.md#upgrading-a-server).
 
 **BountyGuild installations.** Remove the old BountyGuild JAR before startup. With only `plugins/BountyGuild/` present, Mark & Mantle migrates the folder automatically. If both data folders exist, startup stops so you can reconcile them from a matched backup. See [older upgrade notes](docs/LEGACY_UPGRADES.md) for release candidates, including changed lecterns, equipment tables and recycling stations.
 

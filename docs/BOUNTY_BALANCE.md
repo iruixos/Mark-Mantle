@@ -1,6 +1,16 @@
-# Bounty balance in 1.1.2
+# Bounty combat in 1.1.3
+
+The damage and armour tables from 1.1.2 still apply. For the current turn-in amounts and equipment chances, see [Bounty rewards in 1.1.3](BOUNTY_REWARDS.md).
 
 [Playing Mark & Mantle](../README.md#your-first-bounty) · [Enemy counts](#enemy-counts) · [Armour tests](#heavy-strike-and-armour) · [Server upgrade](#upgrading-a-server)
+
+## Approaching a bounty
+
+Idle bounty targets look for the nearest eligible hunter they can see within `bounties.aggro-range`. The default is **48 blocks**. Server owners can set it from 8 to 128. Mark & Mantle removes the random vanilla follow-range bonus on its targets so different spawns use the same setting. A target already chasing someone keeps its quarry. The 14-block check for special attacks is separate.
+
+**Watchtowers.** An S pack’s leader starts inside. Its companions try safe posts around the outside, leaving the exit clear. If those positions are blocked, they use the usual nearby spawn search. A defender behind the wall can walk towards a clear point on the hunter’s side of the tower. It needs a sight line to pick up the hunter. The route depends on the terrain and loaded chunks.
+
+When the bounty falls, groups of bricks break away in different places on each tower. The remaining masonry stays connected to the base, with support for the ladder and hanging lanterns. The same hunt keeps its layout during cleanup retries. The plugin still checks the recorded blocks before making changes.
 
 ## Reading a fight
 
@@ -18,7 +28,9 @@ These are base values for the stock contracts that have each attack. A second la
 
 **The Warden’s Host** in the Frontier is the only default contract with a bounty Evoker. Its Court Hexer requires at least two hunters on the roster at issue. Only one hunt can reserve a bounty Evoker across all worlds, even before spawning or while its chunk is unloaded. The reservation lasts through restarts until the caster is defeated or the hunt ends. A Witch fills that same slot for a solo hunter or when another hunt has the reservation. The game checks availability again at issue. The pack still has six targets and the same payout. Marked Evokers can cast fangs but cannot summon Vexes or change sheep colours. Ordinary Evokers are unaffected.
 
-**Frostbites** use their native repeated throw. The `ICE_BALL` in the main hand is reusable. They can keep firing without an ammunition counter, artificial volley or refill timer. Take cover between throws. On Paper 26.4.1 the same marked Winter Warden fired repeatedly before and after a restart with one ice ball still in hand.
+**Frostbites** use their native repeated throw. The `ICE_BALL` in the main hand is reusable. They can keep firing without an ammunition counter, artificial volley or refill timer. A damaging Ice Ball hit from an active bounty Frostbite applies **Freezing I for 60 ticks** (three seconds at 20 TPS). This adds no extra impact damage. A miss, solid cover, a fully blocked hit or cancelled damage prevents the effect. Bystander protections still apply. Ordinary Frostbites and their projectiles keep their vanilla behaviour.
+
+On Paper 26.4.1 the same marked Winter Warden fired repeatedly before and after a restart with one ice ball still in hand.
 
 ## Enemy counts
 
@@ -48,7 +60,7 @@ The number of regular Zombies and Wither Skeletons combined fell from 182 to 67.
 
 A and S both used to lean on the same melee fights. A single S target paid double an A target’s XP with only about 30% more health, and the old 9 HP Heavy Strike removed less than half a heart through full Protection IV netherite on Normal. The patch adds pressure through new combinations, stronger attacks and larger health pools. Breaking sight, clearing ranged escorts and moving out of telegraphs now matter more.
 
-| Rank and required targets | Contracts | Mean total HP in 1.1.1 | Mean total HP in 1.1.2 | XP | Guaranteed items before gear rolls |
+| Rank and required targets | Contracts | Mean total HP in 1.1.1 | Mean total HP in 1.1.2 | XP | Turn-in items in 1.1.2 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | A · 1 | 60 | 69.7 | 76.7 | 280 | 5 diamonds, 20 emeralds |
 | A · 4 | 6 | 148 | 164 | 560 | 4 diamonds, 32 emeralds |

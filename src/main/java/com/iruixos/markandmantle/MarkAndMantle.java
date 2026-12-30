@@ -4,6 +4,7 @@ import com.iruixos.markandmantle.GuildData.Contract;
 import com.iruixos.markandmantle.GuildData.Hall;
 import com.iruixos.markandmantle.GuildData.Hunt;
 import com.iruixos.markandmantle.GuildData.Point;
+import com.iruixos.markandmantle.GuildData.Prize;
 import com.iruixos.markandmantle.GuildData.Rank;
 import com.iruixos.markandmantle.HallBuilder.Facing;
 import com.iruixos.markandmantle.HallBuilder.Plan;
@@ -136,6 +137,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private Encounters encounters;
+  private BountyLoot equipmentLoot;
   private BountyStructures bountyStructures;
   private final NamespacedKey receptionistKey = guildKey("receptionist");
   private NamespacedKey paperworkKey;
@@ -225,7 +227,6 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     hallWork = new HallWork(this);
     printStartupBanner();
     int aggroRange;
-    BountyLoot equipmentLoot;
     try {
       migrateLegacyData();
       try {
@@ -2746,24 +2747,16 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                     Component.text("[Change preference]", NamedTextColor.DARK_GREEN)
                         .clickEvent(ClickEvent.runCommand("/mam guild paperwork")))
                 .append(Component.text("\n\nReturn to this board to claim.")));
-      pages.add(
-          Component.text(
-              "Reward\n\n"
-                  + hunt.contract().payout()
-                  + xpPayout(hunt.rank(), hunt.contract(), "\n")
-                  + (data.hasPendingGear(id)
-                          && deliveries.get("gear", hunt.id(), id) == null
-                          && !hunt.id()
-                              .toString()
-                              .equals(
-                                  player
-                                      .getPersistentDataContainer()
-                                      .get(
-                                          guildKey("last-personal-gear"),
-                                          PersistentDataType.STRING))
-                      ? "\n+ Personal equipment"
-                      : ""),
-              NamedTextColor.BLACK));
+      // Once the hunt is complete, the stored equipment is authoritative. Never advertise
+      // another roll when a player revisits the board to collect it.
+      Component rewards = rewardSummary(hunt.rank(), hunt.contract(), !hunt.complete());
+      if (data.hasPendingGear(id)
+          && deliveries.get("gear", hunt.id(), id) == null
+          && !hunt.id().toString().equals(player.getPersistentDataContainer()
+              .get(guildKey("last-personal-gear"), PersistentDataType.STRING))) {
+        rewards = rewards.append(Component.text("\n+ Personal equipment", NamedTextColor.WHITE));
+      }
+      pages.add(rewards);
     }
     GuildDialogs.show(
         player,
@@ -2826,6 +2819,18 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     return contract.pack() ? "Pack of " + contract.count() : "Single target";
   }
 
+  private Component rewardSummary(Rank rank, Contract contract, boolean showOdds) {
+    // Keep the two currencies together and leave room for the longer S-rank item names.
+    var prizes = contract.prizes();
+    String items = prizes.size() <= 3
+        ? contract.payout()
+        : prizes.stream().limit(2).map(Prize::label).collect(Collectors.joining(", "))
+            + "\n" + prizes.stream().skip(2).map(Prize::label).collect(Collectors.joining(", "));
+    Component payment = Component.text("Reward\n", NamedTextColor.GOLD)
+        .append(Component.text(items + xpPayout(rank, contract, "\n"), NamedTextColor.WHITE));
+    return showOdds ? payment.append(equipmentLoot.preview(rank, contract)) : payment;
+  }
+
   private void showContractBrief(Player player, Offer offer, boolean hasLedger) {
     UUID id = player.getUniqueId();
     Contract contract = data.encounterFor(id, offer.contract());
@@ -2882,12 +2887,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                   "\n\nAt half health the target calls for help. Only the marked target counts toward this bounty.",
                   NamedTextColor.GOLD));
     }
-    brief =
-        brief
-            .append(Component.text("\n\nReward\n", NamedTextColor.GOLD))
-            .append(
-                Component.text(
-                    contract.payout() + xpPayout(rank, contract, "\n"), NamedTextColor.WHITE));
+    brief = brief.append(Component.text("\n\n")).append(rewardSummary(rank, contract, true));
     if (!id.equals(data.leaderOf(id))
         && data.completion(id, contract.id(), offer.round()) == GuildData.Completion.SOLO) {
       brief =

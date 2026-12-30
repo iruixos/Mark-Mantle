@@ -1,0 +1,7 @@
+# Fixed turn-in lists in 1.1.2 by rank and required enemy count. Preserve the original order.
+A-1: [DIAMOND 5, EMERALD 20]
+A-4: [EMERALD 32, DIAMOND 4]
+A-5: [EMERALD 40, DIAMOND 5]
+S-1: [DIAMOND 10, EMERALD 32, ECHO_SHARD 2]
+S-5: [EMERALD 48, DIAMOND 8]
+S-6: [EMERALD 56, DIAMOND 10]

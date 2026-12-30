@@ -11,8 +11,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -34,13 +39,15 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 
 final class HallGuards implements Listener {
   private static final NamespacedKey GUARD = MarkAndMantle.guildKey("hall-guard");
   private static final int PATROL_RADIUS = 24;
-  private static final int RETURN_RADIUS = 32;
   private static final double DAMAGE = 100.0;
   private static final List<Integer> POST_WIDTHS = List.of(3, 5, 7);
   private static final List<Integer> POST_ROWS = List.of(-2, -4, 0, 2);
@@ -48,7 +55,10 @@ final class HallGuards implements Listener {
   private static final List<Integer> AFT_ROWS = List.of(20, 19);
   private static final List<Integer> AFT_WIDTHS = List.of(3, -3, 5, -5, 2, -2, 4, -4);
   private static final List<Integer> FLOOR_OFFSETS = List.of(0, 1, -1, 2, -2, 3, -3);
-  private final Map<String, IronGolem[]> pairs = new HashMap<>();
+  private final Map<String, GuardPost[]> pairs = new HashMap<>();
+  private final BooleanSupplier greeting;
+  private Set<UUID> nearby = Set.of();
+  private int greetingTick;
   private final List<IronGolem> addedGuards = new ArrayList<>();
   private final GuildData data;
   private final Predicate<Hall> active;
@@ -56,6 +66,11 @@ final class HallGuards implements Listener {
   private boolean stopped;
 
   HallGuards(GuildData data, Predicate<Hall> active) {
+    this(data, active, () -> ThreadLocalRandom.current().nextInt(20) == 0);
+  }
+
+  HallGuards(GuildData data, Predicate<Hall> active, BooleanSupplier greeting) {
+    this.greeting = greeting;
     this.data = data;
     this.active = active;
   }
@@ -78,11 +93,29 @@ final class HallGuards implements Listener {
     if (event.getEntity() instanceof IronGolem golem && guard(golem)) addedGuards.add(golem);
   }
 
-  private void removeIfUnowned(IronGolem golem) {
+  private GuardPost post(IronGolem golem) {
     String id = golem.getPersistentDataContainer().get(GUARD, PersistentDataType.STRING);
-    if (id == null) return;
-    IronGolem[] pair = pairs.get(id);
-    if (pair == null || (golem != pair[0] && golem != pair[1])) golem.remove();
+    var posts = pairs.get(id);
+    if (posts != null)
+      for (GuardPost post : posts) if (post != null && post.guard == golem) return post;
+    return null;
+  }
+
+  private void removeIfUnowned(IronGolem golem) {
+    if (guard(golem) && post(golem) == null) golem.remove();
+  }
+
+  @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void interact(PlayerInteractEntityEvent event) {
+    if (event.getHand() != EquipmentSlot.HAND || !(event.getRightClicked() instanceof IronGolem golem))
+      return;
+    GuardPost post = post(golem);
+    if (post != null && post.accept(event.getPlayer())) event.setCancelled(true);
+  }
+
+  @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void interactAt(PlayerInteractAtEntityEvent event) {
+    interact(event);
   }
 
   private void checkAddedGuards() {
@@ -95,16 +128,42 @@ final class HallGuards implements Listener {
 
   void checkSight() {
     checkAddedGuards();
-    // Only guards with an existing vanilla target need a ray check between patrol scans.
-    for (var pair : pairs.values())
-      for (var guard : pair) {
-        if (guard != null && guard.isValid()) dropHiddenTarget(guard);
+    if (pairs.isEmpty()) {
+      nearby = Set.of();
+      return;
+    }
+    boolean scan = ++greetingTick % 10 == 0;
+    Set<UUID> here = scan ? new HashSet<>() : null;
+    for (var pair : pairs.values()) {
+      for (var post : pair) {
+        if (post == null || !post.guard.isValid()) continue;
+        watch(post);
+        post.checkGreeting();
+        if (scan) checkPassersby(post, here);
       }
+    }
+    if (scan) nearby = here;
   }
 
-  private static void dropHiddenTarget(IronGolem guard) {
+  // One roll per approach, including where two guards' greeting areas overlap.
+  private void checkPassersby(GuardPost post, Set<UUID> here) {
+    var at = post.guard.getLocation();
+    int radius = GuardPost.GREETING_RADIUS;
+    for (Player player : at.getWorld().getNearbyPlayers(at, radius)) {
+      UUID id = player.getUniqueId();
+      if (player.getLocation().distanceSquared(at) <= radius * radius
+          && here.add(id)
+          && !nearby.contains(id)
+          && greeting.getAsBoolean()) post.greet(player);
+    }
+  }
+
+  private static void watch(GuardPost post) {
+    var guard = post.guard;
     var target = guard.getTarget();
-    if (target != null && !visibleEnemy(guard, target)) {
+    if (target == null) return;
+    post.fight();
+    if (!visibleEnemy(guard, target)) {
       guard.setTarget(null);
       guard.getPathfinder().stopPathfinding();
     }
@@ -143,34 +202,36 @@ final class HallGuards implements Listener {
                       && !(target instanceof Creeper)
                       && target.getLocation().distanceSquared(center)
                           <= PATROL_RADIUS * PATROL_RADIUS);
-      var guards = pairs.computeIfAbsent(hall.id(), ignored -> new IronGolem[2]);
+      var guards = pairs.computeIfAbsent(hall.id(), ignored -> new GuardPost[2]);
       for (int slot = 0; slot < guards.length; slot++) {
         if (pairs.get(hall.id()) != guards) break;
-        var guard = guards[slot];
-        if (guard != null
-            && (!guard.isValid()
-                || !world.equals(guard.getWorld())
-                || guard.getLocation().distanceSquared(center) > RETURN_RADIUS * RETURN_RADIUS)) {
+        var post = guards[slot];
+        if (post != null
+            && (!post.guard.isValid() || !world.equals(post.guard.getWorld()))) {
           guards[slot] = null;
-          guard.remove();
-          guard = null;
+          post.remove();
+          post = null;
         }
-        if (guard == null) {
-          var post = findPost(world, hall, slot);
-          if (post != null && pairs.get(hall.id()) == guards)
-            guard = spawn(world, post, hall, center, guards, slot);
+        if (post == null) {
+          var feet = findPost(world, hall, slot);
+          if (feet != null && pairs.get(hall.id()) == guards)
+            post = spawn(world, feet, hall, center, guards, slot);
         }
-        if (guard == null || !guard.isValid()) continue;
-        dropHiddenTarget(guard);
-        if (guard.getTarget() != null && enemies.contains(guard.getTarget())) continue;
-        var sentry = guard;
+        if (post == null || !post.guard.isValid()) continue;
+        watch(post);
+        // The patrol radius limits new encounters. Do not abandon a visible quarry at its edge.
+        var sentry = post.guard;
+        if (sentry.getTarget() != null) continue;
         var location = sentry.getLocation();
         var nearest =
             enemies.stream()
                 .filter(e -> visibleEnemy(sentry, e))
                 .min(Comparator.comparingDouble(e -> e.getLocation().distanceSquared(location)))
                 .orElse(null);
-        if (guard.getTarget() != nearest) guard.setTarget(nearest);
+        if (nearest != null) {
+          post.fight();
+          sentry.setTarget(nearest);
+        }
       }
     }
   }
@@ -216,8 +277,8 @@ final class HallGuards implements Listener {
     return null;
   }
 
-  private IronGolem spawn(
-      World world, Location post, Hall hall, Location center, IronGolem[] pair, int slot) {
+  private GuardPost spawn(
+      World world, Location post, Hall hall, Location center, GuardPost[] pair, int slot) {
     boolean ready = false;
     try {
       IronGolem guard =
@@ -226,7 +287,7 @@ final class HallGuards implements Listener {
               IronGolem.class,
               golem -> {
                 // Publish the owner before Paper dispatches synchronous spawn/add events.
-                pair[slot] = golem;
+                pair[slot] = new GuardPost(golem, post);
                 golem.getPersistentDataContainer().set(GUARD, PersistentDataType.STRING, hall.id());
                 golem.customName(Component.text("Guild Guard"));
                 golem.setPlayerCreated(true);
@@ -237,11 +298,11 @@ final class HallGuards implements Listener {
                 golem.setCollidable(false);
               });
       if (!guard.isValid() || pairs.get(hall.id()) != pair) return null;
-      Bukkit.getMobGoals().addGoal(guard, 0, new CreeperWatch(guard, center));
-      if (hall.layout() == HallLayout.TIDEGLASS)
-        Bukkit.getMobGoals().addGoal(guard, 1, new ReturnToEntrance(guard, post));
+      var home = pair[slot];
+      Bukkit.getMobGoals().addGoal(guard, 0, new CreeperWatch(home, center));
+      Bukkit.getMobGoals().addGoal(guard, 1, home);
       ready = true;
-      return guard;
+      return home;
     } finally {
       if (!ready && pair[slot] != null) {
         pair[slot].remove();
@@ -250,56 +311,11 @@ final class HallGuards implements Listener {
     }
   }
 
-  private static final class ReturnToEntrance implements Goal<IronGolem> {
-    private static final GoalKey<IronGolem> KEY =
-        GoalKey.of(IronGolem.class, MarkAndMantle.guildKey("guard-entrance"));
-    private final IronGolem guard;
-    private final Location post;
-    private int lastAttempt = -20;
-    private boolean moving;
-
-    ReturnToEntrance(IronGolem guard, Location post) {
-      this.guard = guard;
-      this.post = post;
-    }
-
-    public GoalKey<IronGolem> getKey() {
-      return KEY;
-    }
-
-    public EnumSet<GoalType> getTypes() {
-      return EnumSet.of(GoalType.MOVE);
-    }
-
-    private boolean away(double distance) {
-      return guard.getTarget() == null
-          && post.getWorld().equals(guard.getWorld())
-          && guard.getLocation().distanceSquared(post) > distance * distance;
-    }
-
-    public boolean shouldActivate() {
-      return guard.getTicksLived() - lastAttempt >= 20 && away(5);
-    }
-
-    public boolean shouldStayActive() {
-      return moving && away(2) && guard.getPathfinder().hasPath();
-    }
-
-    public void start() {
-      lastAttempt = guard.getTicksLived();
-      moving = guard.getPathfinder().moveTo(post, 1.0);
-    }
-
-    public void stop() {
-      if (moving) guard.getPathfinder().stopPathfinding();
-      moving = false;
-    }
-  }
-
   // Vanilla golems explicitly exclude creepers from both targeting and their melee goal.
   private static final class CreeperWatch implements Goal<IronGolem> {
     private static final GoalKey<IronGolem> KEY =
         GoalKey.of(IronGolem.class, MarkAndMantle.guildKey("guard-creeper"));
+    private final GuardPost post;
     private final IronGolem guard;
     private final Location center;
     private Creeper target;
@@ -307,8 +323,9 @@ final class HallGuards implements Listener {
     private int pathFailure;
     private int lastScan = -10, lastPath = -10, lastStrike = -20;
 
-    CreeperWatch(IronGolem guard, Location center) {
-      this.guard = guard;
+    CreeperWatch(GuardPost post, Location center) {
+      this.post = post;
+      this.guard = post.guard;
       this.center = center;
     }
 
@@ -329,7 +346,8 @@ final class HallGuards implements Listener {
 
     public boolean shouldActivate() {
       int now = guard.getTicksLived();
-      if (now - lastScan < 5 || !inRange(guard, RETURN_RADIUS)) return false;
+      if (now - lastScan < 5 || !guard.isValid() || !center.getWorld().equals(guard.getWorld()))
+        return false;
       lastScan = now;
       var at = guard.getLocation();
       if (now - pathFailure >= 40) unreachable = null;
@@ -353,12 +371,13 @@ final class HallGuards implements Listener {
 
     public boolean shouldStayActive() {
       return target != null
-          && inRange(guard, RETURN_RADIUS)
-          && inRange(target, PATROL_RADIUS)
+          && guard.isValid()
+          && center.getWorld().equals(guard.getWorld())
           && visibleEnemy(guard, target);
     }
 
     public void start() {
+      post.chasingCreeper(true);
       lastPath = guard.getTicksLived() - 10;
     }
 
@@ -382,6 +401,7 @@ final class HallGuards implements Listener {
     }
 
     public void stop() {
+      post.chasingCreeper(false);
       guard.getPathfinder().stopPathfinding();
       target = null;
     }
@@ -434,8 +454,11 @@ final class HallGuards implements Listener {
               ? attack.getDamager()
               : attack.getDamageSource().getCausingEntity();
       if (guard(actor)) {
-        if (visibleEnemy((IronGolem) actor, event.getEntity())) event.setDamage(DAMAGE);
-        else event.setCancelled(true);
+        if (visibleEnemy((IronGolem) actor, event.getEntity())) {
+          var post = post((IronGolem) actor);
+          if (post != null) post.fight();
+          event.setDamage(DAMAGE);
+        } else event.setCancelled(true);
       }
     }
   }

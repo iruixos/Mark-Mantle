@@ -834,8 +834,8 @@ canyon-captain:
         material: AIR
   clue: Approach carefully. The target is known to call for help when wounded.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 watch-breaker:
   rank: A
@@ -865,8 +865,8 @@ watch-breaker:
         material: AIR
   clue: Approach carefully. The target is known to call for help when wounded.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 ochre-banner-captain:
   rank: A
@@ -898,8 +898,8 @@ ochre-banner-captain:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 bloodmesa-commander:
   rank: A
@@ -930,8 +930,8 @@ bloodmesa-commander:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 sunspire-lieutenant:
   rank: A
@@ -962,8 +962,8 @@ sunspire-lieutenant:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 saltwind-huntmaster:
   rank: A
@@ -995,8 +995,8 @@ saltwind-huntmaster:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 cinder-canyon-breaker:
   rank: A
@@ -1027,8 +1027,8 @@ cinder-canyon-breaker:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 rustgate-executioner:
   rank: A
@@ -1059,8 +1059,8 @@ rustgate-executioner:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 duststorm-warden:
   rank: A
@@ -1092,8 +1092,8 @@ duststorm-warden:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 redstone-castellan:
   rank: A
@@ -1124,8 +1124,8 @@ redstone-castellan:
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
-  - DIAMOND 5
-  - EMERALD 20
+  - DIAMOND 6
+  - EMERALD 24
 
 ashen-marshal:
   rank: S
@@ -1152,9 +1152,10 @@ ashen-marshal:
   clue: Bring your best gear. Watch the ground and move when the target prepares a
     heavy strike.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 red-mesa-warlord:
   rank: S
@@ -1182,9 +1183,10 @@ red-mesa-warlord:
     ground-slam-damage: 16
   clue: The warlord split a cart with a single rush. Move sideways on the charge and clear the slam ring.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 ember-dune-sultan:
   rank: S
@@ -1214,9 +1216,10 @@ ember-dune-sultan:
     ground-slam-damage: 16
   clue: The sultan's arrows drain your strength. Use the ridgeline for cover and move when the ground flares.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 copper-crown-tyrant:
   rank: S
@@ -1243,9 +1246,10 @@ copper-crown-tyrant:
     charge-damage: 13
   clue: The tyrant charges under a copper ward. Give the axe room and close in when the ward fades.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 scorched-sun-regent:
   rank: S
@@ -1275,9 +1279,10 @@ scorched-sun-regent:
   clue: Caravan guards filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 obsidian-mesa-warden:
   rank: S
@@ -1304,9 +1309,10 @@ obsidian-mesa-warden:
     ground-slam-damage: 16
   clue: A gilded axe marks the warden. Draw the slam away from cover before the ward goes up.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 dustveil-sovereign:
   rank: S
@@ -1328,9 +1334,10 @@ dustveil-sovereign:
     ground-slam-damage: 16
   clue: Bottles from the last caravan litter the pass. Dodge the brew and clear the fire ring before the slam.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 last-oasis-conqueror:
   rank: S
@@ -1358,9 +1365,10 @@ last-oasis-conqueror:
     ground-slam-damage: 16
   clue: The conqueror flattened the well house. Sidestep the rush and run beyond the slam ring.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 sunken-citadel-revenant:
   rank: S
@@ -1387,9 +1395,10 @@ sunken-citadel-revenant:
   clue: Caravan guards filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
 
 crimson-sand-monarch:
   rank: S
@@ -1419,6 +1428,7 @@ crimson-sand-monarch:
   clue: Caravan guards filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
-  - DIAMOND 10
-  - EMERALD 32
+  - DIAMOND 12
+  - EMERALD 40
   - ECHO_SHARD 2
+  - BREEZE_ROD 1
