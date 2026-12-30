@@ -56,23 +56,10 @@ frozen-runner:
 snowdrift-sneak:
   rank: D
   name: The Snowdrift Sneak
-  mob: ZOMBIE
+  mob: WOLF
   combat:
     health: 24
     attack-damage: 4
-    equipment:
-      helmet:
-        material: LEATHER_HELMET
-      chestplate:
-        material: LEATHER_CHESTPLATE
-      leggings:
-        material: AIR
-      boots:
-        material: AIR
-      main-hand:
-        material: WOODEN_SWORD
-      off-hand:
-        material: AIR
   clue: Northern scouts delivered this notice. Search the marked area. The target
     is a lone opportunist who avoids the beaten path.
   rewards:
@@ -82,7 +69,7 @@ snowdrift-sneak:
 rimefoot-thief:
   rank: D
   name: The Rimefoot Thief
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
     health: 26
     attack-damage: 4
@@ -96,9 +83,10 @@ rimefoot-thief:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Northern scouts delivered this notice. Search the marked area. The target
     is a lone opportunist who avoids the beaten path.
   rewards:
@@ -186,7 +174,7 @@ pale-pine-scout:
 frozen-pass-lurker:
   rank: D
   name: The Frozen Pass Lurker
-  mob: ZOMBIE
+  mob: SKELETON
   combat:
     health: 27
     attack-damage: 4
@@ -200,9 +188,10 @@ frozen-pass-lurker:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: BOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Northern scouts delivered this notice. Search the marked area. The target
     is a lone opportunist who avoids the beaten path.
   rewards:
@@ -238,7 +227,7 @@ frosted-ford-pilferer:
 sleet-cloak-deserter:
   rank: D
   name: The Sleet Cloak Deserter
-  mob: ZOMBIE
+  mob: STRAY
   combat:
     health: 26
     attack-damage: 4
@@ -252,9 +241,10 @@ sleet-cloak-deserter:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: BOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Northern scouts delivered this notice. Search the marked area. The target
     is a lone opportunist who avoids the beaten path.
   rewards:
@@ -292,7 +282,7 @@ frost-archer:
 whiteout-scout:
   rank: C
   name: The Whiteout Scout
-  mob: STRAY
+  mob: PILLAGER
   combat:
     health: 34
     attack-damage: 5
@@ -306,11 +296,10 @@ whiteout-scout:
       boots:
         material: AIR
       main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 1
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Check the open ground near the outer edge of the marked area. Bring cover
     for ranged attacks.
   rewards:
@@ -376,7 +365,7 @@ hailstone-sentry:
 northwind-fugitive:
   rank: C
   name: The Northwind Fugitive
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
     health: 36
     attack-damage: 6
@@ -390,11 +379,11 @@ northwind-fugitive:
       boots:
         material: AIR
       main-hand:
-        material: STONE_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
-    for ambushes and use nearby cover.
+    ranged-damage: 2.5
+  clue: Follow the trail of cracked ice. Duck behind cover between throws and beware the freezing grip up close.
   rewards:
   - EMERALD 8
   - GOLD_INGOT 8
@@ -430,7 +419,7 @@ white-pine-archer:
 rimeveil-scout:
   rank: C
   name: The Rimeveil Scout
-  mob: STRAY
+  mob: SKELETON
   combat:
     health: 33
     attack-damage: 4
@@ -449,6 +438,7 @@ rimeveil-scout:
           minecraft:power: 1
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
     for ambushes and use nearby cover.
   rewards:
@@ -458,7 +448,7 @@ rimeveil-scout:
 coldwatch-raider:
   rank: C
   name: The Coldwatch Raider
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
     health: 35
     attack-damage: 5
@@ -472,9 +462,10 @@ coldwatch-raider:
       boots:
         material: AIR
       main-hand:
-        material: STONE_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
     for ambushes and use nearby cover.
   rewards:
@@ -512,7 +503,7 @@ snowcrest-marksman:
 icefall-skirmisher:
   rank: C
   name: The Icefall Skirmisher
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
     health: 34
     attack-damage: 5
@@ -526,11 +517,11 @@ icefall-skirmisher:
       boots:
         material: AIR
       main-hand:
-        material: STONE_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch
-    for ambushes and use nearby cover.
+    ranged-damage: 2.5
+  clue: The pass is strewn with fresh ice balls. Approach between volleys and leave yourself room to retreat.
   rewards:
   - EMERALD 8
   - GOLD_INGOT 8
@@ -566,7 +557,7 @@ rime-sentinel:
 iron-roamer:
   rank: B
   name: The Iron Roamer
-  mob: ZOMBIE
+  mob: VINDICATOR
   combat:
     health: 48
     attack-damage: 7
@@ -580,7 +571,7 @@ iron-roamer:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: IRON_AXE
       off-hand:
         material: AIR
   clue: Search the marked area on foot. The target favours open ground with room to
@@ -592,7 +583,7 @@ iron-roamer:
 frostiron-reaver:
   rank: B
   name: The Frostiron Reaver
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
     health: 46
     attack-damage: 7
@@ -606,9 +597,10 @@ frostiron-reaver:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Northern scouts delivered this notice. The target is an experienced fighter.
     Bring suitable armour and keep your guard up.
   rewards:
@@ -698,7 +690,7 @@ whitepeak-duelist:
 permafrost-sentinel:
   rank: B
   name: The Permafrost Sentinel
-  mob: STRAY
+  mob: FROSTBITE
   combat:
     health: 47
     attack-damage: 6
@@ -712,11 +704,10 @@ permafrost-sentinel:
       boots:
         material: AIR
       main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 2
+        material: ICE_BALL
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Northern scouts delivered this notice. The target is an experienced fighter.
     Bring suitable armour and keep your guard up.
   rewards:
@@ -726,7 +717,7 @@ permafrost-sentinel:
 shiversteel-renegade:
   rank: B
   name: The Shiversteel Renegade
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
     health: 49
     attack-damage: 7
@@ -740,9 +731,10 @@ shiversteel-renegade:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 5.5
   clue: Northern scouts delivered this notice. The target is an experienced fighter.
     Bring suitable armour and keep your guard up.
   rewards:
@@ -806,10 +798,10 @@ hoarfrost-sharpshot:
 icebound-captain:
   rank: A
   name: The Icebound Captain
-  mob: VINDICATOR
+  mob: FROSTBITE
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -824,12 +816,11 @@ icebound-captain:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_AXE
-        enchantments:
-          minecraft:sharpness: 1
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Approach carefully. The target is known to call for help when wounded.
+    ranged-damage: 5.5
+  clue: The captain fires ice balls down the pass. Close between throws and watch the flanks for reinforcements.
   rewards:
   - DIAMOND 5
   - EMERALD 20
@@ -839,8 +830,8 @@ ravine-captain:
   name: The Ravine Captain
   mob: HUSK
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -870,8 +861,8 @@ glacierhold-captain:
   name: The Glacierhold Captain
   mob: VINDICATOR
   combat:
-    health: 67
-    attack-damage: 8.5
+    health: 74
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -900,10 +891,10 @@ glacierhold-captain:
 winterpass-commander:
   rank: A
   name: The Winterpass Commander
-  mob: VINDICATOR
+  mob: PILLAGER
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -918,11 +909,12 @@ winterpass-commander:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_AXE
+        material: CROSSBOW
         enchantments:
-          minecraft:sharpness: 1
+          minecraft:quick_charge: 1
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
@@ -934,7 +926,7 @@ snowblind-huntmaster:
   name: The Snowblind Huntmaster
   mob: STRAY
   combat:
-    health: 71
+    health: 78
     attack-damage: 9
     equipment:
       helmet:
@@ -955,6 +947,7 @@ snowblind-huntmaster:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
@@ -964,10 +957,10 @@ snowblind-huntmaster:
 icewall-breaker:
   rank: A
   name: The Icewall Breaker
-  mob: ZOMBIE
+  mob: PIGLIN_BRUTE
   combat:
-    health: 73
-    attack-damage: 8.5
+    health: 80
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -982,7 +975,7 @@ icewall-breaker:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
         enchantments:
           minecraft:sharpness: 1
       off-hand:
@@ -998,8 +991,8 @@ boreal-castellan:
   name: The Boreal Castellan
   mob: WITHER_SKELETON
   combat:
-    health: 68
-    attack-damage: 7.5
+    health: 75
+    attack-damage: 8
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1030,8 +1023,8 @@ frostgate-executioner:
   name: The Frostgate Executioner
   mob: VINDICATOR
   combat:
-    health: 70
-    attack-damage: 8.5
+    health: 77
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1062,7 +1055,7 @@ pale-banner-lieutenant:
   name: The Pale Banner Lieutenant
   mob: STRAY
   combat:
-    health: 72
+    health: 79
     attack-damage: 9
     equipment:
       helmet:
@@ -1083,6 +1076,7 @@ pale-banner-lieutenant:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Northern scouts delivered this notice. Look for signs of an encampment in
     the marked area. Be prepared for reinforcements.
   rewards:
@@ -1092,10 +1086,10 @@ pale-banner-lieutenant:
 stormpeak-warden:
   rank: A
   name: The Stormpeak Warden
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1110,13 +1104,11 @@ stormpeak-warden:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
-        enchantments:
-          minecraft:sharpness: 1
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Look for signs of an encampment in
-    the marked area. Be prepared for reinforcements.
+    ranged-damage: 5.5
+  clue: The peak's last patrol was driven back by a barrage of ice balls. Find cover before the warden calls for help.
   rewards:
   - DIAMOND 5
   - EMERALD 20
@@ -1124,11 +1116,10 @@ stormpeak-warden:
 winter-warden:
   rank: S
   name: The Winter Warden
-  mob: STRAY
+  mob: FROSTBITE
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1139,13 +1130,14 @@ winter-warden:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 3
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Bring your best gear. Watch the ground and move when the target prepares a
-    heavy strike.
+    ranged-damage: 7
+    abilities: [GROUND_SLAM]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
+  clue: Ice balls keep the pass closed. Break the warden's line of sight and clear the ring before the ice breaks.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1156,9 +1148,8 @@ hollow-king:
   name: The Hollow King
   mob: WITHER_SKELETON
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1172,8 +1163,10 @@ hollow-king:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
-  clue: Bring your best gear. Watch the ground and move when the target prepares a
-    heavy strike.
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
+  clue: The king raises a ward on the frozen road. Leave the fire ring and strike when the ward fades.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1184,9 +1177,9 @@ glacier-crown-sovereign:
   name: The Glacier Crown Sovereign
   mob: STRAY
   combat:
-    health: 88
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 103
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1202,6 +1195,8 @@ glacier-crown-sovereign:
           minecraft:power: 3
       off-hand:
         material: AIR
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   clue: Northern scouts delivered this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1212,26 +1207,22 @@ glacier-crown-sovereign:
 frostveil-monarch:
   rank: S
   name: The Frostveil Monarch
-  mob: WITHER_SKELETON
+  mob: WITCH
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 103
     equipment:
-      helmet:
-        material: DIAMOND_HELMET
       chestplate:
-        material: DIAMOND_CHESTPLATE
+        material: IRON_CHESTPLATE
       leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
+        material: IRON_LEGGINGS
       main-hand:
-        material: DIAMOND_SWORD
+        material: AIR
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    abilities: [GROUND_SLAM]
+    ability-cooldown-seconds: 12
+    ground-slam-damage: 16
+  clue: Glass litters the path to the throne. Dodge the monarch's potions and clear the slam ring.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1240,11 +1231,11 @@ frostveil-monarch:
 black-ice-regent:
   rank: S
   name: The Black Ice Regent
-  mob: WITHER_SKELETON
+  mob: FROSTBITE
   combat:
-    health: 92
+    health: 107
     attack-damage: 11
-    heavy-attack-damage: 9
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1255,11 +1246,12 @@ black-ice-regent:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: DIAMOND_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    ranged-damage: 7
+    ability-cooldown-seconds: 11
+  clue: Scouts found ice balls embedded in the gate. Break line of sight between throws and run clear of the heavy strike.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1268,11 +1260,10 @@ black-ice-regent:
 northern-oathbreaker:
   rank: S
   name: The Northern Oathbreaker
-  mob: VINDICATOR
+  mob: PIGLIN_BRUTE
   combat:
-    health: 94
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 109
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1283,11 +1274,14 @@ northern-oathbreaker:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: DIAMOND_AXE
+        material: GOLDEN_AXE
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    abilities: [CHARGE, GROUND_SLAM]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
+  clue: The oathbreaker split a sleigh on the charge. Dodge the axe and step beyond the ring before the slam.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1296,11 +1290,11 @@ northern-oathbreaker:
 white-storm-tyrant:
   rank: S
   name: The White Storm Tyrant
-  mob: STRAY
+  mob: PILLAGER
   combat:
-    health: 89
-    attack-damage: 9
-    heavy-attack-damage: 9
+    health: 104
+    attack-damage: 10
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1311,11 +1305,13 @@ white-storm-tyrant:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: BOW
+        material: CROSSBOW
         enchantments:
-          minecraft:power: 3
+          minecraft:quick_charge: 1
       off-hand:
         material: AIR
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   clue: Northern scouts delivered this notice. Search the marked area for a fortified
     position. Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1328,9 +1324,8 @@ frozen-throne-revenant:
   name: The Frozen Throne Revenant
   mob: WITHER_SKELETON
   combat:
-    health: 91
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 106
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1344,8 +1339,10 @@ frozen-throne-revenant:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
+  clue: The revenant raises an icy ward. Keep moving when the ground flares and strike after the ward fades.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1354,11 +1351,10 @@ frozen-throne-revenant:
 last-winter-champion:
   rank: S
   name: The Last Winter Champion
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
-    health: 93
+    health: 108
     attack-damage: 11
-    heavy-attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1369,11 +1365,15 @@ last-winter-champion:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: DIAMOND_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    ranged-damage: 7
+    abilities: [GROUND_SLAM, CHARGE]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
+  clue: The champion pelts challengers with ice before closing in. Step off the charge line and out of the slam ring.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1384,9 +1384,8 @@ aurora-warlord:
   name: The Aurora Warlord
   mob: VINDICATOR
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1400,8 +1399,10 @@ aurora-warlord:
         material: DIAMOND_AXE
       off-hand:
         material: AIR
-  clue: Northern scouts delivered this notice. Search the marked area for a fortified
-    position. Bring your best gear and watch for heavy strikes.
+    abilities: [CHARGE, SHIELD]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+  clue: The warlord charges under a shimmering ward. Dodge to the side and press the attack when it fades.
   rewards:
   - DIAMOND 10
   - EMERALD 32

@@ -44,20 +44,28 @@ frontier:
       ability-cooldown-seconds: 14
     companions:
       melee:
-        name: Elite Guard
+        name: Trail Guard
+        mob: HUSK
+        count: 1
+        combat:
+          health: 24
+          attack-damage: 5
+          heavy-attack-damage: 0
+      melee-2:
+        name: Wall Guard
         mob: ZOMBIE
-        count: 2
+        count: 1
         combat:
           health: 24
           attack-damage: 5
           heavy-attack-damage: 0
       ranged:
-        name: Veteran Marksman
-        mob: SKELETON
+        name: Fen Archer
+        mob: BOGGED
         count: 1
         combat:
           health: 22
-          ranged-damage: 5
+          ranged-damage: 4.5
           heavy-attack-damage: 0
     rewards:
       - EMERALD 24
@@ -66,29 +74,46 @@ frontier:
     rank: A
     name: "The Broken Crown"
     mob: VINDICATOR
-    clue: Defeat the leader and all marked companions in the search area.
+    clue: One of the Crown's archers poisons its arrows. Escape the captain's slam before the reserves arrive. Defeat all five.
     xp-multiplier: 2.5
     combat:
-      health: 69
+      health: 77
       attack-damage: 9
       abilities: [GROUND_SLAM, REINFORCEMENTS]
-      ability-cooldown-seconds: 12
+      ability-cooldown-seconds: 13
+      ground-slam-damage: 14
     companions:
       melee:
-        name: Elite Guard
-        mob: ZOMBIE
-        count: 2
+        name: Hatchet Guard
+        mob: VINDICATOR
+        count: 1
         combat:
-          health: 34
+          health: 37
+          attack-damage: 7.5
+          heavy-attack-damage: 0
+      melee-2:
+        name: Road Guard
+        mob: HUSK
+        count: 1
+        combat:
+          health: 37
           attack-damage: 7.5
           heavy-attack-damage: 0
       ranged:
-        name: Veteran Marksman
-        mob: SKELETON
-        count: 2
+        name: Mire Bow
+        mob: BOGGED
+        count: 1
         combat:
-          health: 30
-          ranged-damage: 6.5
+          health: 33
+          ranged-damage: 5.5
+          heavy-attack-damage: 0
+      ranged-2:
+        name: Longbow
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 33
+          ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
       - EMERALD 40
@@ -97,10 +122,10 @@ frontier:
     rank: S
     name: "The Warden's Host"
     mob: WITHER_SKELETON
-    clue: Defeat the leader and all marked companions in the search area.
+    clue: A hexer shelters behind two guards. Dodge the spells, flank the archers and defeat all six.
     xp-multiplier: 3
     combat:
-      health: 100
+      health: 116
       attack-damage: 12
       abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
       ability-cooldown-seconds: 12
@@ -109,22 +134,50 @@ frontier:
           material: DIAMOND_SWORD
           enchantments:
             sharpness: 2
+      charge-damage: 14
+      ground-slam-damage: 18
     companions:
       melee:
-        name: Elite Guard
-        mob: ZOMBIE
-        count: 3
+        name: Gilt Executioner
+        mob: PIGLIN_BRUTE
+        count: 1
         combat:
-          health: 45
+          health: 50
           attack-damage: 8
           heavy-attack-damage: 0
-      ranged:
-        name: Veteran Marksman
-        mob: SKELETON
-        count: 2
+      melee-2:
+        name: Gate Guard
+        mob: VINDICATOR
+        count: 1
         combat:
-          health: 36
-          ranged-damage: 8
+          health: 50
+          attack-damage: 8
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: DIAMOND_AXE
+      melee-3:
+        name: Court Hexer
+        mob: EVOKER
+        count: 1
+        combat:
+          health: 38
+          heavy-attack-damage: 0
+      ranged:
+        name: Banner Shot
+        mob: PILLAGER
+        count: 1
+        combat:
+          health: 40
+          ranged-damage: 8.5
+          heavy-attack-damage: 0
+      ranged-2:
+        name: Black Fletch
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 40
+          ranged-damage: 8.5
           heavy-attack-damage: 0
     rewards:
       - EMERALD 56
@@ -182,12 +235,12 @@ badlands:
           attack-damage: 5
           heavy-attack-damage: 0
       ranged:
-        name: Veteran Marksman
-        mob: SKELETON
+        name: Dry Gulch Scout
+        mob: PARCHED
         count: 1
         combat:
           health: 22
-          ranged-damage: 5
+          ranged-damage: 4.5
           heavy-attack-damage: 0
     rewards:
       - EMERALD 24
@@ -196,29 +249,38 @@ badlands:
     rank: A
     name: "The Crimson Banner"
     mob: VINDICATOR
-    clue: Defeat the leader and all marked companions in the search area.
+    clue: Two guards hold the ridge below a pair of archers. Leave the banner captain's slam ring and defeat all five.
     xp-multiplier: 2.5
     combat:
-      health: 69
+      health: 77
       attack-damage: 9
       abilities: [GROUND_SLAM, REINFORCEMENTS]
-      ability-cooldown-seconds: 12
+      ability-cooldown-seconds: 13
+      ground-slam-damage: 14
     companions:
       melee:
         name: Elite Guard
         mob: HUSK
         count: 2
         combat:
-          health: 34
+          health: 37
           attack-damage: 7.5
           heavy-attack-damage: 0
       ranged:
+        name: Dune Bow
+        mob: PARCHED
+        count: 1
+        combat:
+          health: 33
+          ranged-damage: 6.5
+          heavy-attack-damage: 0
+      ranged-2:
         name: Veteran Marksman
         mob: SKELETON
-        count: 2
+        count: 1
         combat:
-          health: 30
-          ranged-damage: 6.5
+          health: 33
+          ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
       - EMERALD 40
@@ -226,35 +288,64 @@ badlands:
   dev9-elite-host:
     rank: S
     name: "The Cinder King's Host"
-    mob: HUSK
-    clue: Defeat the leader and all marked companions in the search area.
+    mob: PIGLIN_BRUTE
+    clue: The Cinder King leads three guards and two shooters. Keep the parched archer in view and move when the king charges. Defeat all six.
     xp-multiplier: 3
     combat:
-      health: 100
+      health: 116
       attack-damage: 12
       abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
       ability-cooldown-seconds: 12
       equipment:
         main-hand:
-          material: DIAMOND_SWORD
+          material: GOLDEN_AXE
           enchantments:
-            sharpness: 2
+            minecraft:sharpness: 2
+      charge-damage: 14
+      ground-slam-damage: 18
     companions:
       melee:
-        name: Elite Guard
+        name: Kiln Guard
         mob: HUSK
-        count: 3
+        count: 1
         combat:
-          health: 45
+          health: 50
+          attack-damage: 8
+          heavy-attack-damage: 0
+      melee-2:
+        name: Gorge Cutter
+        mob: VINDICATOR
+        count: 1
+        combat:
+          health: 50
+          attack-damage: 8
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: DIAMOND_AXE
+      melee-3:
+        name: Dune Guard
+        mob: HUSK
+        count: 1
+        combat:
+          health: 50
           attack-damage: 8
           heavy-attack-damage: 0
       ranged:
-        name: Veteran Marksman
-        mob: SKELETON
-        count: 2
+        name: Black Bolt
+        mob: PILLAGER
+        count: 1
         combat:
-          health: 36
-          ranged-damage: 8
+          health: 40
+          ranged-damage: 8.5
+          heavy-attack-damage: 0
+      ranged-2:
+        name: Mesa Archer
+        mob: PARCHED
+        count: 1
+        combat:
+          health: 40
+          ranged-damage: 8.0
           heavy-attack-damage: 0
     rewards:
       - EMERALD 56
@@ -304,16 +395,28 @@ frost:
       ability-cooldown-seconds: 14
     companions:
       melee:
-        name: Elite Guard
+        name: Pass Guard
         mob: ZOMBIE
-        count: 2
+        count: 1
         combat:
           health: 24
           attack-damage: 5
           heavy-attack-damage: 0
+      melee-2:
+        name: Rime Guard
+        mob: FROSTBITE
+        count: 1
+        combat:
+          health: 24
+          attack-damage: 5
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: ICE_BALL
+          ranged-damage: 3
       ranged:
         name: Veteran Marksman
-        mob: STRAY
+        mob: SKELETON
         count: 1
         combat:
           health: 22
@@ -326,29 +429,50 @@ frost:
     rank: A
     name: "The Winter Banner"
     mob: VINDICATOR
-    clue: Defeat the leader and all marked companions in the search area.
+    clue: A slinger and two shooters cover the captain. Move before the slam and account for all five.
     xp-multiplier: 2.5
     combat:
-      health: 69
+      health: 77
       attack-damage: 9
       abilities: [GROUND_SLAM, REINFORCEMENTS]
-      ability-cooldown-seconds: 12
+      ability-cooldown-seconds: 13
+      ground-slam-damage: 14
     companions:
       melee:
-        name: Elite Guard
-        mob: ZOMBIE
-        count: 2
+        name: Sleet Guard
+        mob: FROSTBITE
+        count: 1
         combat:
-          health: 34
+          health: 37
+          attack-damage: 7.5
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: ICE_BALL
+          ranged-damage: 5.0
+      melee-2:
+        name: Hill Guard
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 37
           attack-damage: 7.5
           heavy-attack-damage: 0
       ranged:
-        name: Veteran Marksman
-        mob: STRAY
-        count: 2
+        name: Pass Lookout
+        mob: PILLAGER
+        count: 1
         combat:
-          health: 30
-          ranged-damage: 6.5
+          health: 33
+          ranged-damage: 7
+          heavy-attack-damage: 0
+      ranged-2:
+        name: Veteran Marksman
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 33
+          ranged-damage: 7
           heavy-attack-damage: 0
     rewards:
       - EMERALD 40
@@ -357,10 +481,10 @@ frost:
     rank: S
     name: "The Glacier Host"
     mob: WITHER_SKELETON
-    clue: Defeat the leader and all marked companions in the search area.
+    clue: A slinger guards the pass beside two axe bearers. Dodge the ice, break the firing line and defeat all six.
     xp-multiplier: 3
     combat:
-      health: 100
+      health: 116
       attack-damage: 12
       abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL]
       ability-cooldown-seconds: 12
@@ -369,22 +493,55 @@ frost:
           material: DIAMOND_SWORD
           enchantments:
             sharpness: 2
+      charge-damage: 14
+      ground-slam-damage: 18
     companions:
       melee:
-        name: Elite Guard
-        mob: ZOMBIE
-        count: 3
+        name: Gilt Executioner
+        mob: PIGLIN_BRUTE
+        count: 1
         combat:
-          health: 45
+          health: 50
           attack-damage: 8
           heavy-attack-damage: 0
-      ranged:
-        name: Veteran Marksman
-        mob: STRAY
-        count: 2
+      melee-2:
+        name: Glacier Guard
+        mob: VINDICATOR
+        count: 1
         combat:
-          health: 36
-          ranged-damage: 8
+          health: 50
+          attack-damage: 8
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: DIAMOND_AXE
+      melee-3:
+        name: Ice Slinger
+        mob: FROSTBITE
+        count: 1
+        combat:
+          health: 50
+          attack-damage: 8
+          heavy-attack-damage: 0
+          equipment:
+            main-hand:
+              material: ICE_BALL
+          ranged-damage: 5.5
+      ranged:
+        name: Pale Bow
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 40
+          ranged-damage: 8.5
+          heavy-attack-damage: 0
+      ranged-2:
+        name: North Bolt
+        mob: PILLAGER
+        count: 1
+        combat:
+          health: 40
+          ranged-damage: 8.5
           heavy-attack-damage: 0
     rewards:
       - EMERALD 56

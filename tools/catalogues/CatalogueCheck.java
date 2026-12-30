@@ -35,11 +35,16 @@ final class CatalogueCheck {
                 contract.write(issued);
                 check(contract.armouredReinforcements() && Contract.read(issued).equals(contract), "issued A-rank round trip");
                 double hp = contract.combat().healthFor(Rank.A);
-                check(contract.pack() ? hp == 52 || hp == 69 : hp >= 67 && hp <= 73, contract.id());
+                check(contract.pack() ? hp == 59 || hp == 77 : hp >= 74 && hp <= 80, contract.id());
                 for (var member : contract.members()) {
                     var spec = new YamlConfiguration();
                     member.combat().write(spec);
                     var kit = spec.getConfigurationSection("combat.equipment");
+                    if (member.mob() == org.bukkit.entity.EntityType.WITCH) {
+                        check("AIR".equals(kit.getString("main-hand.material"))
+                                && "IRON_CHESTPLATE".equals(kit.getString("chestplate.material")), "witch kit");
+                        continue;
+                    }
                     for (String piece : List.of("helmet","chestplate","leggings","boots")) {
                         check(("DIAMOND_" + piece.toUpperCase(java.util.Locale.ROOT)).equals(kit.getString(piece+".material")), contract.id());
                     }
@@ -47,7 +52,9 @@ final class CatalogueCheck {
                     check(kit.getInt("boots.enchantments.minecraft:feather_falling") == 1, contract.id());
                     String weapon = kit.getString("main-hand.material");
                     boolean weaponMatches = switch (member.mob()) {
-                        case SKELETON, STRAY -> weapon.equals("BOW") && kit.getInt("main-hand.enchantments.minecraft:power") == 2;
+                        case FROSTBITE -> weapon.equals("ICE_BALL") && member.combat().rangedDamage() > 0;
+                        case PIGLIN_BRUTE -> weapon.equals("GOLDEN_AXE") && kit.getInt("main-hand.enchantments.minecraft:sharpness") == 1;
+                        case SKELETON, STRAY, PARCHED, BOGGED -> weapon.equals("BOW") && kit.getInt("main-hand.enchantments.minecraft:power") == 2;
                         case PILLAGER -> weapon.equals("CROSSBOW") && kit.getInt("main-hand.enchantments.minecraft:quick_charge") == 1;
                         default -> List.of("DIAMOND_SWORD","DIAMOND_AXE").contains(weapon) && kit.getInt("main-hand.enchantments.minecraft:sharpness") == 1;
                     };
@@ -55,6 +62,7 @@ final class CatalogueCheck {
                 }
             }
         }
+        checkRoster(pools);
         var legacy = new YamlConfiguration();
         legacy.set("name","Legacy hunt"); legacy.set("clue","Tracks"); legacy.set("mob","HUSK");
         legacy.set("rewards",List.of("EMERALD 1"));
@@ -76,6 +84,48 @@ final class CatalogueCheck {
             check(equipment.getConfigurationSection(slot).getValues(false).equals(Map.of("material",material)), "plain iron helper " + slot);
         }
         System.out.println("PASS " + count + " A-rank contracts, marked escorts, weapon roles and issued snapshots");
+    }
+
+    private static void checkRoster(Map<String, Map<Rank, List<Contract>>> pools) {
+        int targets = 0, evokers = 0, waves = 0;
+        var kinds = new java.util.HashSet<org.bukkit.entity.EntityType>();
+        for (var board : pools.values()) for (var rank : Rank.values()) {
+            for (var contract : board.get(rank)) {
+                var issued = new YamlConfiguration();
+                var scaled = contract.scaled(rank, 2.5, 1.3);
+                scaled.write(issued);
+                check(scaled.equals(Contract.read(issued)), contract.id() + " party issue round trip");
+                if (rank == Rank.A && !contract.pack() && contract.combat().abilities().isEmpty()) waves++;
+                if (rank == Rank.S && !contract.pack())
+                    check(contract.combat().healthFor(rank) >= 101, contract.id());
+                for (var member : contract.members()) {
+                    targets++;
+                    kinds.add(member.mob());
+                    var gear = member.combat();
+                    if (member.mob() == org.bukkit.entity.EntityType.EVOKER) {
+                        evokers++;
+                        check(rank == Rank.S && contract.pack() && contract.evokerSlot() > 0, contract.id());
+                    }
+                    if (member.mob() == org.bukkit.entity.EntityType.FROSTBITE) {
+                        var config = new YamlConfiguration();
+                        gear.write(config);
+                        check("ICE_BALL".equals(config.getString("combat.equipment.main-hand.material"))
+                                && gear.rangedDamage() > 0, "Frostbite must have repeatable ice shots");
+                    }
+                    if (rank != Rank.S && rank != Rank.A) continue;
+                    if (gear.abilities().contains(CombatLoadout.Ability.GROUND_SLAM))
+                        check(gear.groundSlamDamageFor(rank) >= (rank == Rank.S ? 16 : 14), contract.id());
+                    if (gear.abilities().contains(CombatLoadout.Ability.CHARGE))
+                        check(gear.chargeDamageFor(rank) >= (rank == Rank.S ? 13 : 11), contract.id());
+                    if (rank == Rank.S && gear.abilities().isEmpty())
+                        check(gear.heavyAttackDamageFor(rank) == (member.combat() == contract.combat()
+                                ? (contract.pack() ? 32 : 30) : 0), contract.id());
+                }
+            }
+        }
+        check(targets == 498 && kinds.size() == 14 && evokers == 1 && waves == 55, "unexpected roster " + targets
+                + "/" + kinds.size() + "/" + evokers + "/" + waves);
+        System.out.println("PASS 498 required enemies, 14 species, one S-rank Evoker escort, 55 half-health waves and all scaled snapshots");
     }
 
     private static void debug(MarkAndMantle plugin) throws Exception {

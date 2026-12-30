@@ -46,52 +46,81 @@ frontier:
     rank: A
     name: The Blackwood Company
     mob: VINDICATOR
-    clue: Search the marked area. All members of this encounter must be defeated.
+    clue: Three shooters cover the captain's charge. Use the trees to split their aim. Defeat all four.
     xp-multiplier: 2
     combat:
-      health: 52
-      attack-damage: 8.5
+      health: 59
+      attack-damage: 9
       equipment:
         main-hand:
           material: DIAMOND_AXE
           enchantments:
             minecraft:sharpness: 1
+      abilities: [CHARGE]
+      ability-cooldown-seconds: 13
+      charge-damage: 11
     companions:
       group:
         name: Company Sharpshooter
         mob: PILLAGER
-        count: 3
+        count: 2
         combat:
-          health: 32
+          health: 35
           attack-damage: 6.5
-          ranged-damage: 5.5
+          ranged-damage: 6
+      group-2:
+        name: Briar Bow
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 35
+          attack-damage: 6.5
+          ranged-damage: 6
     rewards:
       - EMERALD 32
       - DIAMOND 4
   dev5-undead-legion:
     rank: S
     name: The Hollow Legion
-    mob: ZOMBIE
-    clue: Search the marked area. All members of this encounter must be defeated.
+    mob: WITHER_SKELETON
+    clue: Two archers watch the road behind the legion. Draw the marshal's heavy strike clear of their arrows. Defeat all five.
     xp-multiplier: 2.5
     combat:
-      health: 75
-      attack-damage: 10
-      heavy-attack-damage: 9
+      health: 88
+      attack-damage: 11
+      heavy-attack-damage: 32
       equipment:
         main-hand:
           material: DIAMOND_SWORD
         helmet:
           material: DIAMOND_HELMET
+      ability-cooldown-seconds: 12
     companions:
       group:
-        name: Legion Soldier
-        mob: ZOMBIE
-        count: 4
+        name: Dust Guard
+        mob: HUSK
+        count: 1
         combat:
-          health: 38
+          health: 42
           attack-damage: 8
           heavy-attack-damage: 0
+      group-2:
+        name: Legion Soldier
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+      group-3:
+        name: Legion Archer
+        mob: SKELETON
+        count: 2
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+          ranged-damage: 6
     rewards:
       - EMERALD 48
       - DIAMOND 8
@@ -141,24 +170,35 @@ badlands:
   dev5-mercenary-company:
     rank: A
     name: The Scorched Company
-    mob: VINDICATOR
-    clue: Search the marked area. All members of this encounter must be defeated.
+    mob: PIGLIN_BRUTE
+    clue: The captain charges under covering fire. The saltwind scout's arrows sap your strength. Defeat all four.
     xp-multiplier: 2
     combat:
-      health: 52
-      attack-damage: 8.5
+      health: 59
+      attack-damage: 9
       equipment:
         main-hand:
-          material: DIAMOND_AXE
+          material: GOLDEN_AXE
           enchantments:
             minecraft:sharpness: 1
+      abilities: [CHARGE]
+      ability-cooldown-seconds: 13
+      charge-damage: 11
     companions:
       group:
         name: Company Sharpshooter
         mob: PILLAGER
-        count: 3
+        count: 2
         combat:
-          health: 32
+          health: 35
+          attack-damage: 6.5
+          ranged-damage: 6
+      group-2:
+        name: Saltwind Scout
+        mob: PARCHED
+        count: 1
+        combat:
+          health: 35
           attack-damage: 6.5
           ranged-damage: 5.5
     rewards:
@@ -168,26 +208,53 @@ badlands:
     rank: S
     name: The Ashen Horde
     mob: HUSK
-    clue: Search the marked area. All members of this encounter must be defeated.
+    clue: Two archers guard the horde's flank. Step out of the fire ring before the heavy blow. Defeat all five.
     xp-multiplier: 2.5
     combat:
-      health: 75
-      attack-damage: 10
-      heavy-attack-damage: 9
+      health: 88
+      attack-damage: 11
+      heavy-attack-damage: 32
       equipment:
         main-hand:
           material: DIAMOND_SWORD
         helmet:
           material: DIAMOND_HELMET
+      ability-cooldown-seconds: 12
     companions:
       group:
-        name: Legion Soldier
+        name: Ash Guard
         mob: HUSK
-        count: 4
+        count: 1
         combat:
-          health: 38
+          health: 42
           attack-damage: 8
           heavy-attack-damage: 0
+      group-2:
+        name: Legion Soldier
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+      group-3:
+        name: Dust Bow
+        mob: PARCHED
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+          ranged-damage: 5.5
+      group-4:
+        name: Legion Archer
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+          ranged-damage: 6
     rewards:
       - EMERALD 48
       - DIAMOND 8
@@ -238,23 +305,34 @@ frost:
     rank: A
     name: The Icebound Company
     mob: VINDICATOR
-    clue: Search the marked area. All members of this encounter must be defeated.
+    clue: Frost arrows and crossbow bolts cover the captain's charge. Sidestep the rush and defeat all four.
     xp-multiplier: 2
     combat:
-      health: 52
-      attack-damage: 8.5
+      health: 59
+      attack-damage: 9
       equipment:
         main-hand:
           material: DIAMOND_AXE
           enchantments:
             minecraft:sharpness: 1
+      abilities: [CHARGE]
+      ability-cooldown-seconds: 13
+      charge-damage: 11
     companions:
       group:
         name: Company Sharpshooter
         mob: PILLAGER
-        count: 3
+        count: 2
         combat:
-          health: 32
+          health: 35
+          attack-damage: 6.5
+          ranged-damage: 6
+      group-2:
+        name: Ice Quiver
+        mob: STRAY
+        count: 1
+        combat:
+          health: 35
           attack-damage: 6.5
           ranged-damage: 5.5
     rewards:
@@ -263,27 +341,54 @@ frost:
   dev5-undead-legion:
     rank: S
     name: The Frozen Legion
-    mob: ZOMBIE
-    clue: Search the marked area. All members of this encounter must be defeated.
+    mob: FROSTBITE
+    clue: The legion throws ice over a wall of blades. Move out of the heavy strike and defeat all five.
     xp-multiplier: 2.5
     combat:
-      health: 75
-      attack-damage: 10
-      heavy-attack-damage: 9
+      health: 88
+      attack-damage: 11
+      heavy-attack-damage: 32
       equipment:
         main-hand:
-          material: DIAMOND_SWORD
+          material: ICE_BALL
         helmet:
           material: DIAMOND_HELMET
+      ranged-damage: 7
+      ability-cooldown-seconds: 12
     companions:
       group:
-        name: Legion Soldier
-        mob: STRAY
-        count: 4
+        name: Black Ice Blade
+        mob: WITHER_SKELETON
+        count: 1
         combat:
-          health: 38
+          health: 42
           attack-damage: 8
-          ranged-damage: 5
+          heavy-attack-damage: 0
+      group-2:
+        name: Legion Soldier
+        mob: ZOMBIE
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          heavy-attack-damage: 0
+      group-3:
+        name: Pass Hunter
+        mob: PILLAGER
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          ranged-damage: 6
+          heavy-attack-damage: 0
+      group-4:
+        name: Legion Archer
+        mob: SKELETON
+        count: 1
+        combat:
+          health: 42
+          attack-damage: 8
+          ranged-damage: 6
           heavy-attack-damage: 0
     rewards:
       - EMERALD 48

@@ -26,7 +26,7 @@ penny-jory:
 wickpin-nell:
   rank: D
   name: Wickpin Nell
-  mob: ZOMBIE
+  mob: SKELETON
   clue: Nell billed the beacon for a year's wick and fitted a finger's length. The keeper marked her last
     delivery.
   combat:
@@ -37,8 +37,9 @@ wickpin-nell:
       chestplate: {material: LEATHER_CHESTPLATE}
       leggings: {material: AIR}
       boots: {material: AIR}
-      main-hand: {material: WOODEN_SWORD}
+      main-hand: {material: BOW}
       off-hand: {material: AIR}
+    ranged-damage: 3
   rewards:
     - IRON_INGOT 8
     - EMERALD 4
@@ -65,7 +66,7 @@ til-sixeye:
 bess-butterweight:
   rank: D
   name: Bess Butterweight
-  mob: ZOMBIE
+  mob: HUSK
   clue: Bess sells fish by the pound with a hollow brass weight. The porters have circled where she takes
     her cut.
   combat:
@@ -124,7 +125,7 @@ quill-arret:
 rusk-halfhitch:
   rank: D
   name: Rusk Halfhitch
-  mob: ZOMBIE
+  mob: HUSK
   clue: Rusk sold the same coil of rescue line to six skippers. A rigger marked his pitch.
   combat:
     health: 25
@@ -181,7 +182,7 @@ len-gullcall:
 kit-waxthumb:
   rank: D
   name: Kit Waxthumb
-  mob: ZOMBIE
+  mob: PILLAGER
   clue: Kit lifted a fresh seal from the purser's letter. Meet the forger on firm ground inside the mark.
   combat:
     health: 26
@@ -191,8 +192,9 @@ kit-waxthumb:
       chestplate: {material: LEATHER_CHESTPLATE}
       leggings: {material: AIR}
       boots: {material: AIR}
-      main-hand: {material: WOODEN_SWORD}
+      main-hand: {material: CROSSBOW}
       off-hand: {material: AIR}
+    ranged-damage: 3
   rewards:
     - IRON_INGOT 8
     - EMERALD 4
@@ -224,7 +226,7 @@ tavia-red-quill:
 morn-glasswick:
   rank: C
   name: Morn Glasswick
-  mob: SKELETON
+  mob: PILLAGER
   clue: Morn shot out the light that guides our late shift home. The keeper marked where the shot came
     from.
   combat:
@@ -235,11 +237,9 @@ morn-glasswick:
       chestplate: {material: CHAINMAIL_CHESTPLATE}
       leggings: {material: AIR}
       boots: {material: AIR}
-      main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 1
+      main-hand: {material: CROSSBOW}
       off-hand: {material: AIR}
+    ranged-damage: 4
   rewards:
     - EMERALD 8
     - GOLD_INGOT 8
@@ -269,7 +269,7 @@ orris-kite:
 sidra-long-loan:
   rank: C
   name: Sidra Long Loan
-  mob: SKELETON
+  mob: PILLAGER
   clue: Sidra gives debtors a running start of one bowshot. The sailmakers' clerk has marked her collection
     round.
   combat:
@@ -280,11 +280,9 @@ sidra-long-loan:
       chestplate: {material: CHAINMAIL_CHESTPLATE}
       leggings: {material: AIR}
       boots: {material: AIR}
-      main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 1
+      main-hand: {material: CROSSBOW}
       off-hand: {material: AIR}
+    ranged-damage: 4
   rewards:
     - EMERALD 8
     - GOLD_INGOT 8
@@ -334,7 +332,7 @@ grell-nock:
 mara-underseal:
   rank: C
   name: Mara Underseal
-  mob: ZOMBIE
+  mob: HUSK
   clue: Mara stamps sound casks as leakers, then buys them for scrap. A cooper saw her take the inland
     route.
   combat:
@@ -377,7 +375,7 @@ vesper-crookline:
 hob-sweetbrine:
   rank: C
   name: Hob Sweetbrine
-  mob: ZOMBIE
+  mob: PILLAGER
   clue: Hob bottled brine as fresh water for a long crossing. The crew caught up with him ashore and called
     the guild.
   combat:
@@ -388,8 +386,9 @@ hob-sweetbrine:
       chestplate: {material: CHAINMAIL_CHESTPLATE}
       leggings: {material: AIR}
       boots: {material: AIR}
-      main-hand: {material: STONE_SWORD}
+      main-hand: {material: CROSSBOW}
       off-hand: {material: AIR}
+    ranged-damage: 4
   rewards:
     - EMERALD 8
     - GOLD_INGOT 8
@@ -506,7 +505,7 @@ gavren-dryscale:
 ina-broadpalm:
   rank: B
   name: Ina Broadpalm
-  mob: ZOMBIE
+  mob: VINDICATOR
   clue: A tally of twelve dockhands bears one thumbprint. The clerk who paid Ina twelve wages marked where
     she went to ground.
   combat:
@@ -517,7 +516,7 @@ ina-broadpalm:
       chestplate: {material: IRON_CHESTPLATE}
       leggings: {material: IRON_LEGGINGS}
       boots: {material: AIR}
-      main-hand: {material: IRON_SWORD}
+      main-hand: {material: IRON_AXE}
       off-hand: {material: AIR}
   rewards:
     - EMERALD 12
@@ -546,7 +545,7 @@ orlo-adze:
 petrel-knox:
   rank: B
   name: Petrel Knox
-  mob: ZOMBIE
+  mob: HUSK
   clue: Knox insured a salt cargo twice, then sank it. Both assessors tracked the same ironclad figure
     onto marked ground.
   combat:
@@ -627,7 +626,7 @@ daro-last-inch:
 corren-halfmast:
   rank: B
   name: Corren Halfmast
-  mob: SKELETON
+  mob: BOGGED
   clue: Corren lowered the relief flag one arrow at a time. Its last eyelet still holds his iron-tipped
     shaft.
   combat:
@@ -638,11 +637,9 @@ corren-halfmast:
       chestplate: {material: IRON_CHESTPLATE}
       leggings: {material: IRON_LEGGINGS}
       boots: {material: AIR}
-      main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 2
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
       off-hand: {material: AIR}
+    ranged-damage: 4.5
   rewards:
     - EMERALD 12
     - DIAMOND 2
@@ -650,7 +647,7 @@ corren-halfmast:
 varda-tarboot:
   rank: B
   name: Varda Tarboot
-  mob: ZOMBIE
+  mob: PILLAGER
   clue: Varda sold beacon oil to wreckers and sent tar to the keeper. The lamp tender marked where she
     went to collect.
   combat:
@@ -661,8 +658,9 @@ varda-tarboot:
       chestplate: {material: IRON_CHESTPLATE}
       leggings: {material: IRON_LEGGINGS}
       boots: {material: AIR}
-      main-hand: {material: IRON_SWORD}
+      main-hand: {material: CROSSBOW}
       off-hand: {material: AIR}
+    ranged-damage: 5.5
   rewards:
     - EMERALD 12
     - DIAMOND 2
@@ -744,14 +742,13 @@ the-bell-buoy-syndicate:
         heavy-attack-damage: 0
     heffa-ironlug:
       name: Heffa Ironlug
-      mob: ZOMBIE
+      mob: HUSK
       count: 1
       combat:
         health: 24
         attack-damage: 5
         heavy-attack-damage: 0
-        abilities:
-          - SHIELD
+        abilities: [SHIELD]
         ability-cooldown-seconds: 14
     yarrow-peal:
       name: Yarrow Peal
@@ -774,8 +771,8 @@ captain-ossa-flint:
   clue: Ossa used the wreck fund to armor her collectors. Look for her diamond coat and expect help when
     she falters.
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
@@ -790,19 +787,20 @@ captain-ossa-flint:
 aldren-four-bells:
   rank: A
   name: Aldren Four Bells
-  mob: HUSK
+  mob: PILLAGER
   clue: Aldren sold the pilots an extra hour of tide. The only honest entry in his log is the muster point
     on your map.
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
-      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      main-hand: {material: CROSSBOW, enchantments: {'minecraft:quick_charge': 1}}
       off-hand: {material: AIR}
+    ranged-damage: 7.5
   rewards:
     - DIAMOND 5
     - EMERALD 20
@@ -810,11 +808,11 @@ aldren-four-bells:
 helka-sounding-lead:
   rank: A
   name: Helka Sounding Lead
-  mob: ZOMBIE
+  mob: VINDICATOR
   clue: Helka marked false depths on the guild charts. Step clear when the armored pilot signals a slam.
   combat:
-    health: 67
-    attack-damage: 8.5
+    health: 74
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
@@ -822,10 +820,9 @@ helka-sounding-lead:
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
-    abilities:
-      - GROUND_SLAM
-      - REINFORCEMENTS
-    ability-cooldown-seconds: 16
+    abilities: [GROUND_SLAM, REINFORCEMENTS]
+    ability-cooldown-seconds: 12
+    ground-slam-damage: 14
   rewards:
     - DIAMOND 5
     - EMERALD 20
@@ -837,8 +834,8 @@ reeve-ferran-holt:
   clue: Holt claims even the widows' fuel money as harbor dues. His collectors rally when their reeve
     is hurt.
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
@@ -853,19 +850,19 @@ reeve-ferran-holt:
 sable-cresset:
   rank: A
   name: Sable Cresset
-  mob: ZOMBIE
-  clue: Sable charged captains good silver to flash clear water over a shoal. Her signal crew rallies
-    around the diamond coat.
+  mob: FROSTBITE
+  clue: Sable charged captains good silver to flash clear water over a shoal. Take cover between ice balls until her signal crew rallies.
   combat:
-    health: 71
+    health: 78
     attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
-      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      main-hand: {material: ICE_BALL}
       off-hand: {material: AIR}
+    ranged-damage: 5.5
   rewards:
     - DIAMOND 5
     - EMERALD 20
@@ -877,18 +874,16 @@ nera-yardsight:
   clue: Nera lodged an arrow in every plank of the pilot examiner's door. Keep cover handy inside the
     mark.
   combat:
-    health: 73
-    attack-damage: 8.5
+    health: 80
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
-      main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 2
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
       off-hand: {material: AIR}
+    ranged-damage: 7.5
   rewards:
     - DIAMOND 5
     - EMERALD 20
@@ -900,8 +895,8 @@ warden-rosk-bale:
   clue: Rosk held back the rescue ropes until each family paid. Stay just outside the sweep of the warden's
     axe.
   combat:
-    health: 68
-    attack-damage: 7.5
+    health: 75
+    attack-damage: 8
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
@@ -916,18 +911,18 @@ warden-rosk-bale:
 asta-hammerlock:
   rank: A
   name: Asta Hammerlock
-  mob: ZOMBIE
+  mob: PIGLIN_BRUTE
   clue: Asta seized the guild's last grain cargo under a forged warrant. The carters marked where her
     escort turned inland.
   combat:
-    health: 70
-    attack-damage: 8.5
+    health: 77
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
-      main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+      main-hand: {material: GOLDEN_AXE, enchantments: {'minecraft:sharpness': 1}}
       off-hand: {material: AIR}
   rewards:
     - DIAMOND 5
@@ -940,7 +935,7 @@ ysra-dead-reckoning:
   clue: Ysra still claims salvage from crews she led aground a century ago. The last survivor marked her
     landfall.
   combat:
-    health: 72
+    health: 79
     attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
@@ -956,19 +951,20 @@ ysra-dead-reckoning:
 tovan-black-draft:
   rank: A
   name: Tovan Black Draft
-  mob: ZOMBIE
+  mob: PILLAGER
   clue: Tovan forged the pilots' signatures so an overloaded ship could sail. Find the armored signatory
     on the marked ground.
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
-      main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+      main-hand: {material: CROSSBOW, enchantments: {'minecraft:quick_charge': 1}}
       off-hand: {material: AIR}
+    ranged-damage: 7.5
   rewards:
     - DIAMOND 5
     - EMERALD 20
@@ -978,40 +974,43 @@ tovan-black-draft:
 the-leeward-auction:
   rank: A
   name: The Leeward Auction
-  mob: HUSK
+  mob: VINDICATOR
   clue: The auctioneer sold the wreck before the crew came home. Three hired crossbows stand between him
     and the guild.
   xp-multiplier: 2
   combat:
-    health: 52
-    attack-damage: 8.5
+    health: 59
+    attack-damage: 9
     equipment:
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+    abilities: [CHARGE]
+    ability-cooldown-seconds: 13
+    charge-damage: 11
   companions:
     caro-lotmark:
       name: Caro Lotmark
       mob: PILLAGER
       count: 1
       combat:
-        health: 32
+        health: 35
         attack-damage: 6.5
-        ranged-damage: 5.5
+        ranged-damage: 6
     verne-gavel:
       name: Verne Gavel
       mob: PILLAGER
       count: 1
       combat:
-        health: 32
+        health: 35
         attack-damage: 6.5
-        ranged-damage: 5.5
+        ranged-damage: 6
     linn-outbid:
       name: Linn Outbid
       mob: PILLAGER
       count: 1
       combat:
-        health: 32
+        health: 35
         attack-damage: 6.5
-        ranged-damage: 5.5
+        ranged-damage: 6
   rewards:
     - EMERALD 32
     - DIAMOND 4
@@ -1019,16 +1018,14 @@ the-leeward-auction:
 the-gannet-articles:
   rank: A
   name: The Gannet Articles
-  mob: ZOMBIE
-  clue: Five wreckers signed the Gannet's charter in lampblack. Watch your footing when their captain
-    calls the muster.
+  mob: VINDICATOR
+  clue: Five wreckers signed the articles in lampblack. Dodge the guard's slam and watch the flanks when the captain calls the muster.
   xp-multiplier: 2.5
   combat:
-    health: 69
+    health: 77
     attack-damage: 9
-    abilities:
-      - REINFORCEMENTS
-    ability-cooldown-seconds: 12
+    abilities: [REINFORCEMENTS]
+    ability-cooldown-seconds: 13
     equipment:
       main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
   companions:
@@ -1037,34 +1034,34 @@ the-gannet-articles:
       mob: ZOMBIE
       count: 1
       combat:
-        health: 34
+        health: 37
         attack-damage: 7.5
         heavy-attack-damage: 0
     mossel-pike:
       name: Mossel Pike
-      mob: ZOMBIE
+      mob: HUSK
       count: 1
       combat:
-        health: 34
+        health: 37
         attack-damage: 7.5
         heavy-attack-damage: 0
-        abilities:
-          - GROUND_SLAM
+        abilities: [GROUND_SLAM]
         ability-cooldown-seconds: 12
+        ground-slam-damage: 14
     jem-gallnut:
       name: Jem Gallnut
-      mob: SKELETON
+      mob: PILLAGER
       count: 1
       combat:
-        health: 30
-        ranged-damage: 6.5
+        health: 33
+        ranged-damage: 7
         heavy-attack-damage: 0
     fara-parchment:
       name: Fara Parchment
-      mob: SKELETON
+      mob: STRAY
       count: 1
       combat:
-        health: 30
+        health: 33
         ranged-damage: 6.5
         heavy-attack-damage: 0
   rewards:
@@ -1076,20 +1073,23 @@ the-gannet-articles:
 admiral-senn-ashwake:
   rank: S
   name: Admiral Senn Ashwake
-  mob: WITHER_SKELETON
+  mob: PIGLIN_BRUTE
   clue: Senn paid wreckers by the mast and kept their account in ash. Move when the ground beneath you
     flares.
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      main-hand: {material: GOLDEN_AXE}
       off-hand: {material: AIR}
+    abilities: [GROUND_SLAM, CHARGE]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1098,20 +1098,21 @@ admiral-senn-ashwake:
 ilva-last-light:
   rank: S
   name: Ilva Last Light
-  mob: WITHER_SKELETON
-  clue: Ilva put out seven beacon fires for seven purses of gold. A keeper marked where she came ashore
-    to collect.
+  mob: FROSTBITE
+  clue: Ilva put out seven beacon fires for seven purses of gold. Keep moving between ice balls and leave the heavy strike ring.
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      main-hand: {material: ICE_BALL}
       off-hand: {material: AIR}
+    ranged-damage: 7
+    ability-cooldown-seconds: 11
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1124,9 +1125,8 @@ morcant-tithebone:
   clue: Morcant still takes a death duty from every missing pilot's family. Stay mobile when his warning
     appears.
   combat:
-    health: 88
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 103
+    attack-damage: 11
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
@@ -1134,6 +1134,9 @@ morcant-tithebone:
       boots: {material: DIAMOND_BOOTS}
       main-hand: {material: DIAMOND_SWORD}
       off-hand: {material: AIR}
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1146,9 +1149,8 @@ jarl-caulker:
   clue: Jarl drove his axe into the treaty plank and claimed every salvage share. Step wide when he bears
     down.
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
@@ -1156,10 +1158,9 @@ jarl-caulker:
       boots: {material: DIAMOND_BOOTS}
       main-hand: {material: DIAMOND_AXE}
       off-hand: {material: AIR}
-    abilities:
-      - CHARGE
-      - SHIELD
-    ability-cooldown-seconds: 14
+    abilities: [CHARGE, SHIELD]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1168,20 +1169,23 @@ jarl-caulker:
 pelra-the-red-pennant:
   rank: S
   name: Pelra the Red Pennant
-  mob: WITHER_SKELETON
+  mob: PILLAGER
   clue: Pelra flew a pilot's welcome over a condemned approach. Survivors marked her position well back
     from the water.
   combat:
-    health: 92
-    attack-damage: 11
-    heavy-attack-damage: 9
+    health: 107
+    attack-damage: 12
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      main-hand: {material: CROSSBOW, enchantments: {'minecraft:quick_charge': 1}}
       off-hand: {material: AIR}
+    ranged-damage: 9.5
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1194,9 +1198,9 @@ odran-stormbond:
   clue: Odran took the breakwater levy and left the stones unpaid for. Give his axe room when the ground
     lights up.
   combat:
-    health: 94
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 109
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
@@ -1204,6 +1208,7 @@ odran-stormbond:
       boots: {material: DIAMOND_BOOTS}
       main-hand: {material: DIAMOND_AXE}
       off-hand: {material: AIR}
+    ability-cooldown-seconds: 11
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1216,19 +1221,18 @@ evin-white-fletch:
   clue: Evin shot the bell ropes as the rescue crews mustered. Close under cover before his next arrow
     flies.
   combat:
-    health: 89
-    attack-damage: 9
-    heavy-attack-damage: 9
+    health: 104
+    attack-damage: 10
+    heavy-attack-damage: 30
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 3
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 3}}
       off-hand: {material: AIR}
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1237,20 +1241,22 @@ evin-white-fletch:
 tasmin-the-ninth-toll:
   rank: S
   name: Tasmin the Ninth Toll
-  mob: WITHER_SKELETON
+  mob: STRAY
   clue: Eight tolls buy safe passage. Tasmin collects a ninth from the pilots themselves. Face her where
     the surveyor marked.
   combat:
-    health: 91
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 106
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      main-hand: {material: BOW, enchantments: {'minecraft:power': 3}}
       off-hand: {material: AIR}
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1259,24 +1265,22 @@ tasmin-the-ninth-toll:
 borel-holdfast:
   rank: S
   name: Borel Holdfast
-  mob: ZOMBIE
+  mob: PIGLIN_BRUTE
   clue: Borel wore diamond plate bought with the lifeboat fund to its own inquiry. Keep moving if he braces
     for a charge.
   combat:
-    health: 93
-    attack-damage: 11
-    heavy-attack-damage: 9
+    health: 108
+    attack-damage: 12
     equipment:
       helmet: {material: DIAMOND_HELMET}
       chestplate: {material: DIAMOND_CHESTPLATE}
       leggings: {material: DIAMOND_LEGGINGS}
       boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      main-hand: {material: GOLDEN_AXE}
       off-hand: {material: AIR}
-    abilities:
-      - CHARGE
-      - HEAL
-    ability-cooldown-seconds: 14
+    abilities: [CHARGE, HEAL]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1285,20 +1289,19 @@ borel-holdfast:
 vara-widowglass:
   rank: S
   name: Vara Widowglass
-  mob: WITHER_SKELETON
+  mob: WITCH
   clue: Vara sold the beacon's focusing glass by the shard. The glazier marked where the last buyer met
     her inland.
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 103
     equipment:
-      helmet: {material: DIAMOND_HELMET}
-      chestplate: {material: DIAMOND_CHESTPLATE}
-      leggings: {material: DIAMOND_LEGGINGS}
-      boots: {material: DIAMOND_BOOTS}
-      main-hand: {material: DIAMOND_SWORD}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      main-hand: {material: AIR}
       off-hand: {material: AIR}
+    abilities: [GROUND_SLAM]
+    ability-cooldown-seconds: 12
+    ground-slam-damage: 16
   rewards:
     - DIAMOND 10
     - EMERALD 32
@@ -1309,50 +1312,56 @@ vara-widowglass:
 the-keelhaul-court:
   rank: S
   name: The Keelhaul Court
-  mob: ZOMBIE
-  clue: Five drowned magistrates sit in judgment on dry land. Give their diamond-clad judge room when
-    the ground flares.
+  mob: HUSK
+  clue: Five magistrates judge the shipwrecked. Draw the slinger out of cover and clear the judge's heavy strike.
   xp-multiplier: 2.5
   combat:
-    health: 75
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 88
+    attack-damage: 11
+    heavy-attack-damage: 32
     equipment:
       main-hand: {material: DIAMOND_SWORD}
       helmet: {material: DIAMOND_HELMET}
+    ability-cooldown-seconds: 12
   companions:
     ansel-tidemark:
       name: Ansel Tidemark
       mob: ZOMBIE
       count: 1
       combat:
-        health: 38
+        health: 42
         attack-damage: 8
         heavy-attack-damage: 0
     doss-the-crier:
       name: Doss the Crier
-      mob: ZOMBIE
+      mob: FROSTBITE
       count: 1
       combat:
-        health: 38
+        health: 42
         attack-damage: 8
         heavy-attack-damage: 0
+        equipment:
+          main-hand:
+            material: ICE_BALL
+        ranged-damage: 4.5
     sabin-greywrit:
       name: Sabin Greywrit
-      mob: ZOMBIE
+      mob: PILLAGER
       count: 1
       combat:
-        health: 38
+        health: 42
         attack-damage: 8
         heavy-attack-damage: 0
+        ranged-damage: 6
     pella-crossgrain:
       name: Pella Crossgrain
-      mob: ZOMBIE
+      mob: SKELETON
       count: 1
       combat:
-        health: 38
+        health: 42
         attack-damage: 8
         heavy-attack-damage: 0
+        ranged-damage: 6
   rewards:
     - EMERALD 48
     - DIAMOND 8
@@ -1360,41 +1369,39 @@ the-keelhaul-court:
 the-admiralty-of-cinders:
   rank: S
   name: The Admiralty of Cinders
-  mob: WITHER_SKELETON
+  mob: VINDICATOR
   clue: Six officers burned the rescue fleet for its insurance. Break their admiral's guard before she
     can mend her wounds.
   xp-multiplier: 3
   combat:
-    health: 100
+    health: 116
     attack-damage: 12
-    abilities:
-      - GROUND_SLAM
-      - SHIELD
-      - HEAL
+    abilities: [GROUND_SLAM, SHIELD, HEAL]
     ability-cooldown-seconds: 12
     equipment:
       main-hand:
-        material: DIAMOND_SWORD
+        material: DIAMOND_AXE
         enchantments:
-          sharpness: 2
+          minecraft:sharpness: 2
+    ground-slam-damage: 18
   companions:
     olin-coalstamp:
       name: Olin Coalstamp
-      mob: ZOMBIE
+      mob: HUSK
       count: 1
       combat:
-        health: 45
+        health: 50
         attack-damage: 8
         heavy-attack-damage: 0
-        abilities:
-          - CHARGE
+        abilities: [CHARGE]
         ability-cooldown-seconds: 12
+        charge-damage: 13
     merrit-char:
       name: Merrit Char
-      mob: ZOMBIE
+      mob: PIGLIN_BRUTE
       count: 1
       combat:
-        health: 45
+        health: 50
         attack-damage: 8
         heavy-attack-damage: 0
     joan-sparblack:
@@ -1402,24 +1409,24 @@ the-admiralty-of-cinders:
       mob: ZOMBIE
       count: 1
       combat:
-        health: 45
+        health: 50
         attack-damage: 8
         heavy-attack-damage: 0
     rhea-sootlace:
       name: Rhea Sootlace
-      mob: SKELETON
+      mob: PILLAGER
       count: 1
       combat:
-        health: 36
-        ranged-damage: 8
+        health: 40
+        ranged-damage: 8.5
         heavy-attack-damage: 0
     vale-scorch:
       name: Vale Scorch
       mob: SKELETON
       count: 1
       combat:
-        health: 36
-        ranged-damage: 8
+        health: 40
+        ranged-damage: 8.5
         heavy-attack-damage: 0
   rewards:
     - EMERALD 56

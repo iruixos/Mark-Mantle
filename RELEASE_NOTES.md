@@ -1,3 +1,9 @@
+# Mark & Mantle 1.1.2
+
+[Release notes](RELEASE-NOTES-1.1.2.md) · [Bounty roster and damage tables](docs/BOUNTY_BALANCE.md)
+
+Tougher A and S bounties, six new enemy types, clearer attack warnings and a one-time update for unchanged contract defaults. Existing hunts retain their issued combat settings.
+
 # Mark & Mantle 1.1.1
 
 [Signed release](RELEASE-NOTES-1.1.1.md) with the same gameplay and settings as 1.1.0.

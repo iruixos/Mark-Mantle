@@ -1,20 +1,20 @@
 # Building and checking Mark & Mantle
 
-Use JDK 25, Maven and Python 3.10 or newer. Run commands from the project root on a POSIX filesystem. The Maven build includes JUnit tests for guild and hall persistence, progression, migration backups and restoration.
+Use JDK 25, Maven and Python 3.10 or newer. Run commands from the project root on a POSIX filesystem. The Maven build includes JUnit tests for guild and hall persistence, progression, migration backups, restoration, special attack damage and saved party scaling.
 
 ```sh
 mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.1.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.2.jar`.
 
 ## Prepare a main release
 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.1.1 --build
+python3 tools/verify-release.py --tag release-1.1.2 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 
@@ -41,13 +41,14 @@ These exercise contract parsing, defaults and migrations, wilderness searches, g
 
 Set the variables below to absolute paths to your own test inputs. RC and beta variables refer to the corresponding archived MarkAndMantle 1.0.0 builds.
 
+- `PREVIOUS` points to the original 1.1.1 JAR. This test compares upgraded and fresh catalogues, then checks custom values, deleted contracts, comments, backups and a second start.
 - `PAPER_GAME` is the patched Paper 26.4.1 game JAR containing vanilla data.
 - `GAME_CP` points to a text file with a colon-separated classpath of the unmodified Minecraft 26.4.1 server and its runtime libraries. Use absolute paths. The lighting fixture uses the vanilla lighting engine.
 - `TRADER_CP` points to a second classpath file for Paper 26.4.1 and its libraries, Mockito Core 5.20.0 and its dependencies. Set `MOCKITO` to that Mockito Core JAR.
 - `CORE`, `DUCK` and `SQLITE` are the CoreProtect plugin and corresponding DuckDB and SQLite JDBC JARs. The 26.4.1 test used the local `25.0+local.060d4da.mc26.4.1` build with DuckDB 2.0.1.0 and SQLite 3.49.1.0. The separate historical test used CoreProtect 24.1 and DuckDB 1.4.5.0.
 
 ```sh
-python3 tools/catalogues/check.py --rc1 "$RC1" --rc2 "$RC2" --rc21 "$RC21"
+python3 tools/catalogues/check.py --rc1 "$RC1" --rc2 "$RC2" --rc21 "$RC21" --previous "$PREVIOUS"
 python3 tools/milestones/check.py --minecraft "$PAPER_GAME" --previous "$RC7"
 python3 tools/recycling/check.py --previous "$RC12" --split "$RC13"
 python3 tools/roof-lighting/check.py --legacy "$RC16" --game-classpath "$GAME_CP"
@@ -57,7 +58,7 @@ python3 tools/coreprotect/check.py --coreprotect "$CORE24" --duckdb "$DUCK24" --
   --rc16 "$RC16" --baseline "$BETA1" --previous "$BETA1_1"
 ```
 
-Test on a separate Paper server before rollout. Include a restricted player, one existing hall, a pack hunt, a shop reload, a reward claim and a restart. Never run staging probes on a production world.
+Test on a separate Paper server before rollout. Include a restricted player, one existing hall, a pack hunt, a shop reload, a reward claim and a restart. Never run staging probes on a production world. For [the 1.1.2 combat checks](../docs/BOUNTY_BALANCE.md), verify a stationary hit, a sidestep and a line-of-sight break. Check repeated Frostbite fire after a restart and competing offers for the Court Hexer.
 
 ## Optional operator bundle
 

@@ -35,7 +35,10 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.EvokerFangs;
+import org.bukkit.entity.IceBall;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.PiglinBrute;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Raider;
@@ -49,8 +52,10 @@ import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPortalEvent;
+import org.bukkit.event.entity.EntitySpellCastEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
@@ -644,7 +649,7 @@ final class Encounters implements Listener {
       zombie.setCanBreakDoors(false);
       suppressNativeReinforcements(zombie);
     }
-    if (target instanceof Raider raider) raider.setCanJoinRaid(false);
+    protectSpecies(target);
     if (target instanceof org.bukkit.entity.Wolf wolf) {
       wolf.setAdult();
       wolf.setTamed(false);
@@ -652,6 +657,11 @@ final class Encounters implements Listener {
       if (player != null) wolf.setTarget(player);
     }
     applyLoadout(target, spec.combat(), rank);
+  }
+
+  private static void protectSpecies(Entity target) {
+    if (target instanceof PiglinBrute brute) brute.setImmuneToZombification(true);
+    if (target instanceof Raider raider) raider.setCanJoinRaid(false);
   }
 
   private static void applyLoadout(Mob target, CombatLoadout loadout, Rank rank) {
@@ -751,53 +761,70 @@ final class Encounters implements Listener {
     }
   }
 
-  private void warnOfStrike(Player player, Hunt hunt, Mob target, double damage) {
-    Location mark = player.getLocation().clone();
-    World world = mark.getWorld();
-    world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.65f, 0.9f);
-    Set<UUID> warned = warnNearby(player, mark, "Heavy strike incoming. Move!");
-    warnArea(player, hunt, target, mark);
-    Bukkit.getScheduler()
-        .runTaskLater(
-            plugin,
-            () -> {
-              if (!active(player, hunt, target)) {
-                return;
-              }
-              world.spawnParticle(Particle.EXPLOSION, mark, 1);
-              world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.75f, 1.2f);
-              for (Player nearby : world.getNearbyPlayers(mark, 3)) {
-                if (warned.contains(nearby.getUniqueId())
-                    && eligible(nearby, world)
-                    && nearby.getLocation().distanceSquared(mark) <= 9) {
-                  nearby.damage(damage, target);
-                }
-              }
-            },
-            30);
-  }
+  private static final int WIND_UP_TICKS = 30;
+  private static final int HEAVY_WIND_UP_TICKS = 40;
+  private static final double AREA_RADIUS = 3;
+  private static final double CHARGE_RADIUS = 2.5;
 
-  private void warnArea(Player player, Hunt hunt, Mob target, Location mark) {
+  // Only ground effects mark a danger circle. Dashes show their approach to the locked
+  // position. A heal, shield or call for help is telegraphed at the caster instead.
+  private void telegraph(
+      Player player,
+      Hunt hunt,
+      Mob target,
+      Location mark,
+      CombatLoadout.Ability ability,
+      boolean heavy,
+      int windUp) {
     World world = mark.getWorld();
     Runnable pulse =
         () -> {
           if (!active(player, hunt, target)) return;
-          for (int i = 0; i < 16; i++) {
-            double angle = i * Math.PI / 8;
-            world.spawnParticle(
-                Particle.FLAME,
-                mark.getX() + Math.cos(angle) * 3,
-                mark.getY() + 0.15,
-                mark.getZ() + Math.sin(angle) * 3,
-                1,
-                0,
-                0,
-                0,
-                0);
+          Location from = target.getLocation();
+          switch (ability) {
+            case GROUND_SLAM, SPLASH_POTION -> {
+              Particle particle =
+                  ability == CombatLoadout.Ability.SPLASH_POTION
+                      ? Particle.WITCH
+                      : heavy ? Particle.SOUL_FIRE_FLAME : Particle.FLAME;
+              for (int i = 0; i < 16; i++) {
+                double angle = i * Math.PI / 8;
+                world.spawnParticle(
+                    particle,
+                    mark.getX() + Math.cos(angle) * AREA_RADIUS,
+                    mark.getY() + 0.15,
+                    mark.getZ() + Math.sin(angle) * AREA_RADIUS,
+                    1, 0, 0, 0, 0);
+              }
+            }
+            case CHARGE -> {
+              var step = mark.toVector().subtract(from.toVector()).multiply(1.0 / 12);
+              from.add(0, 0.25, 0);
+              for (int i = 0; i < 12; i++)
+                world.spawnParticle(Particle.CRIT, from.add(step), 1, 0, 0, 0, 0);
+            }
+            case HEAL, SHIELD, REINFORCEMENTS -> {
+              Particle effect =
+                  switch (ability) {
+                    case HEAL -> Particle.HEART;
+                    case SHIELD -> Particle.ENCHANT;
+                    default -> Particle.CLOUD;
+                  };
+              world.spawnParticle(effect, from.add(0, 1.5, 0), 5, 0.4, 0.4, 0.4, 0.02);
+            }
           }
         };
-    for (int delay = 0; delay < 30; delay += 5)
+    for (int delay = 0; delay < windUp; delay += 5)
       Bukkit.getScheduler().runTaskLater(plugin, pulse, delay);
+    if (heavy)
+      Bukkit.getScheduler()
+          .runTaskLater(
+              plugin,
+              () -> {
+                if (active(player, hunt, target))
+                  world.playSound(mark, Sound.BLOCK_ANVIL_PLACE, 0.8f, 0.75f);
+              },
+              windUp - 10);
   }
 
   private Set<UUID> warnNearby(Player driver, Location mark, String message) {
@@ -821,7 +848,7 @@ final class Encounters implements Listener {
   }
 
   private static boolean hasAttack(CombatLoadout combat, Rank rank) {
-    return !combat.abilities().isEmpty() || combat.heavyAttackDamageFor(rank) > 0;
+    return !combat.abilities().isEmpty() || combat.usesHeavyStrike(rank);
   }
 
   private boolean attackReady(Hunt hunt, long now) {
@@ -832,29 +859,41 @@ final class Encounters implements Listener {
     if (!mob.isValid() || !mob.getWorld().equals(player.getWorld())) return false;
     Hunt current = data.hunts.get(data.leaderOf(player.getUniqueId()));
     if (current == null || current.complete() || !current.id().equals(hunt.id())) return false;
-    if (combat.abilities().isEmpty()) {
-      nextStrikes.put(hunt.id(), now + 12_000_000_000L);
-      warnOfStrike(player, hunt, mob, combat.heavyAttackDamageFor(hunt.rank()));
-      return true;
+    boolean heavy = combat.usesHeavyStrike(hunt.rank());
+    CombatLoadout.Ability ability;
+    if (heavy) {
+      if (!mob.hasLineOfSight(player)) return false;
+      ability = CombatLoadout.Ability.GROUND_SLAM;
+    } else {
+      var available =
+          combat.abilities().stream()
+              .filter(a -> a != CombatLoadout.Ability.REINFORCEMENTS || !current.reinforcements())
+              .filter(
+                  a ->
+                      a != CombatLoadout.Ability.HEAL
+                          || mob.getHealth()
+                              < mob.getAttribute(Attribute.MAX_HEALTH).getValue() * 0.8)
+              .toList();
+      if (available.isEmpty()) return false;
+      ability = available.get(ThreadLocalRandom.current().nextInt(available.size()));
     }
-    var available =
-        combat.abilities().stream()
-            .filter(a -> a != CombatLoadout.Ability.REINFORCEMENTS || !current.reinforcements())
-            .filter(
-                a ->
-                    a != CombatLoadout.Ability.HEAL
-                        || mob.getHealth()
-                            < mob.getAttribute(Attribute.MAX_HEALTH).getValue() * 0.8)
-            .toList();
-    if (available.isEmpty()) return false;
-    var ability = available.get(ThreadLocalRandom.current().nextInt(available.size()));
     nextStrikes.put(hunt.id(), now + combat.abilityCooldown() * 1_000_000_000L);
     Location mark = player.getLocation().clone();
     World world = mark.getWorld();
-    String label = ability.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
-    Set<UUID> warned = warnNearby(player, mark, "Incoming " + label + "!");
-    world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.5f, 1.25f);
-    warnArea(player, hunt, mob, mark);
+    String warning =
+        switch (ability) {
+          case GROUND_SLAM ->
+              heavy ? "Heavy strike! Leave the ring or take cover!" : "Ground slam! Leave the ring!";
+          case CHARGE -> "Charge! Dodge sideways!";
+          case SPLASH_POTION -> "Slowing potion! Leave the ring!";
+          case HEAL -> "Target is preparing to heal!";
+          case SHIELD -> "Target is raising a shield!";
+          case REINFORCEMENTS -> "Target is calling for help!";
+        };
+    Set<UUID> warned = warnNearby(player, mark, warning);
+    world.playSound(mark, Sound.ENTITY_WITHER_AMBIENT, 0.5f, heavy ? 0.9f : 1.25f);
+    int windUp = heavy ? HEAVY_WIND_UP_TICKS : WIND_UP_TICKS;
+    telegraph(player, hunt, mob, mark, ability, heavy, windUp);
     Bukkit.getScheduler()
         .runTaskLater(
             plugin,
@@ -864,11 +903,14 @@ final class Encounters implements Listener {
                 case GROUND_SLAM -> {
                   world.spawnParticle(Particle.EXPLOSION, mark, 1);
                   world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.75f, 1.2f);
-                  for (Player ally : world.getNearbyPlayers(mark, 3))
-                    if (warned.contains(ally.getUniqueId())
-                        && eligible(ally, world)
-                        && ally.getLocation().distanceSquared(mark) <= 9)
-                      ally.damage(combat.attackDamageFor(hunt.rank()) * 1.25, mob);
+                  double damage =
+                      heavy
+                          ? combat.heavyAttackDamageFor(hunt.rank())
+                          : combat.groundSlamDamageFor(hunt.rank());
+                  if (damage > 0)
+                    for (Player ally : world.getNearbyPlayers(mark, AREA_RADIUS))
+                      if (inRange(ally, warned, mark, AREA_RADIUS)
+                          && (!heavy || mob.hasLineOfSight(ally))) ally.damage(damage, mob);
                 }
                 case CHARGE -> {
                   var direction = mark.toVector().subtract(mob.getLocation().toVector()).setY(0);
@@ -880,19 +922,22 @@ final class Encounters implements Listener {
                           plugin,
                           () -> {
                             if (!active(player, hunt, mob)) return;
-                            for (Player ally : world.getNearbyPlayers(mob.getLocation(), 2.5))
-                              if (warned.contains(ally.getUniqueId()) && eligible(ally, world))
-                                ally.damage(combat.attackDamageFor(hunt.rank()), mob);
+                            double damage = combat.chargeDamageFor(hunt.rank());
+                            if (damage <= 0) return;
+                            Location end = mob.getLocation();
+                            for (Player ally : world.getNearbyPlayers(end, CHARGE_RADIUS))
+                              if (inRange(ally, warned, end, CHARGE_RADIUS)
+                                  && mob.hasLineOfSight(ally)) {
+                                ally.damage(damage, mob);
+                              }
                           },
                           8);
                 }
                 case SPLASH_POTION -> {
                   world.spawnParticle(Particle.WITCH, mark, 35, 1, 0.5, 1, 0.05);
                   world.playSound(mark, Sound.ENTITY_SPLASH_POTION_BREAK, 0.8f, 1);
-                  for (Player ally : world.getNearbyPlayers(mark, 3))
-                    if (warned.contains(ally.getUniqueId())
-                        && eligible(ally, world)
-                        && ally.getLocation().distanceSquared(mark) <= 9)
+                  for (Player ally : world.getNearbyPlayers(mark, AREA_RADIUS))
+                    if (inRange(ally, warned, mark, AREA_RADIUS))
                       ally.addPotionEffect(
                           new org.bukkit.potion.PotionEffect(
                               org.bukkit.potion.PotionEffectType.SLOWNESS, 100, 0));
@@ -920,8 +965,14 @@ final class Encounters implements Listener {
                 }
               }
             },
-            30);
+            windUp);
     return true;
+  }
+
+  private static boolean inRange(Player player, Set<UUID> warned, Location center, double radius) {
+    return warned.contains(player.getUniqueId())
+        && eligible(player, center.getWorld())
+        && player.getLocation().distanceSquared(center) <= radius * radius;
   }
 
   private boolean active(Player player, Hunt hunt, Mob target) {
@@ -1278,6 +1329,7 @@ final class Encounters implements Listener {
   }
 
   private static Entity damageActor(Entity direct, Entity causing) {
+    if (direct instanceof EvokerFangs fangs && fangs.getOwner() != null) return fangs.getOwner();
     if (direct instanceof Projectile projectile
         && projectile.getShooter() instanceof Entity shooter) return shooter;
     return causing == null ? direct : causing;
@@ -1307,13 +1359,52 @@ final class Encounters implements Listener {
   }
 
   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-  public void stopFriendlyArrow(ProjectileHitEvent event) {
-    if (event.getHitEntity() instanceof Mob mob
-        && event.getEntity() instanceof AbstractArrow arrow
-        && sameHunt(mob, damageActor(arrow, null))) {
+  public void protectProjectileImpact(ProjectileHitEvent event) {
+    Projectile shot = event.getEntity();
+    Entity hit = event.getHitEntity();
+    if (hit == null || !(shot instanceof AbstractArrow || shot instanceof IceBall)) return;
+    Entity shooter = damageActor(shot, null);
+    // Stop tipped arrows and ice balls before impact effects are applied. An unloaded
+    // shooter cannot authorize another hit on a player or pet.
+    if ((hit instanceof Mob mob && sameHunt(mob, shooter))
+        || blocksCombat(shooter, hit, true)
+        || (shooter == shot && shot.getPersistentDataContainer().has(huntKey)
+            && playerId(hit) != null)) {
       event.setCancelled(true);
-      arrow.remove();
+      shot.remove();
     }
+  }
+
+  @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void protectFromSplash(PotionSplashEvent event) {
+    var potion = event.getEntity();
+    if (!(potion.getShooter() instanceof Mob caster) || owner(caster) == null) {
+      if (potion.getPersistentDataContainer().has(huntKey)) event.setCancelled(true);
+      return;
+    }
+    // Damage events alone miss poison, weakness, and slowness. Limit the entire splash
+    // to valid opponents, including after the Witch has left the encounter.
+    Hunt hunt = data.hunts.get(owner(caster));
+    if (hunt == null || hunt.complete() || !hunt.tracks(caster.getUniqueId())) {
+      event.setCancelled(true);
+      return;
+    }
+    for (var hit : List.copyOf(event.getAffectedEntities()))
+      if (playerId(hit) == null || blocksCombat(caster, hit, true)) event.setIntensity(hit, 0);
+  }
+
+  @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void restrictSpells(EntitySpellCastEvent event) {
+    if (owner(event.getEntity()) != null
+        && event.getSpell() != org.bukkit.entity.Spellcaster.Spell.FANGS) {
+      event.setCancelled(true);
+    }
+  }
+
+  @EventHandler(ignoreCancelled = true)
+  public void protectBogged(org.bukkit.event.player.PlayerShearEntityEvent event) {
+    if (event.getEntity() instanceof org.bukkit.entity.Bogged && owner(event.getEntity()) != null)
+      event.setCancelled(true);
   }
 
   private boolean blocksCombat(Entity marked, Entity opponent, boolean outgoing) {
@@ -1496,6 +1587,7 @@ final class Encounters implements Listener {
       } else {
         if (entity instanceof Mob mob && blocksCombat(mob, mob.getTarget(), true))
           mob.setTarget(nearestHunter(mob));
+        protectSpecies(entity);
         if (entity instanceof Zombie zombie) suppressNativeReinforcements(zombie);
         if (entity.getPersistentDataContainer().has(helperKey)) {
           var ids = helpers.computeIfAbsent(hunt.id(), ignored -> new ArrayList<>());

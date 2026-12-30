@@ -108,7 +108,7 @@ saltflat-pilferer:
 drygulch-runner:
   rank: D
   name: The Drygulch Runner
-  mob: HUSK
+  mob: ZOMBIE
   combat:
     health: 28
     attack-damage: 5
@@ -160,7 +160,7 @@ red-sand-lookout:
 cinder-trail-thief:
   rank: D
   name: The Cinder Trail Thief
-  mob: HUSK
+  mob: PILLAGER
   combat:
     health: 25
     attack-damage: 3
@@ -174,9 +174,10 @@ cinder-trail-thief:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Caravan guards filed this report. Search the marked area. The target is a
     lone opportunist who avoids the beaten path.
   rewards:
@@ -238,7 +239,7 @@ claybank-scout:
 cracked-road-bandit:
   rank: D
   name: The Cracked Road Bandit
-  mob: HUSK
+  mob: SKELETON
   combat:
     health: 26
     attack-damage: 4
@@ -252,9 +253,10 @@ cracked-road-bandit:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: BOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Caravan guards filed this report. Search the marked area. The target is a
     lone opportunist who avoids the beaten path.
   rewards:
@@ -264,7 +266,7 @@ cracked-road-bandit:
 sunken-marksman:
   rank: C
   name: The Sunken Marksman
-  mob: SKELETON
+  mob: PARCHED
   combat:
     health: 34
     attack-damage: 5
@@ -283,6 +285,7 @@ sunken-marksman:
           minecraft:power: 1
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Check the open ground near the outer edge of the marked area. Bring cover
     for ranged attacks.
   rewards:
@@ -402,7 +405,7 @@ copper-ridge-marksman:
 ochre-sentry:
   rank: C
   name: The Ochre Sentry
-  mob: HUSK
+  mob: PILLAGER
   combat:
     health: 38
     attack-damage: 5
@@ -416,9 +419,10 @@ ochre-sentry:
       boots:
         material: AIR
       main-hand:
-        material: STONE_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Caravan guards filed this report. Survey the marked area carefully. Watch
     for ambushes and use nearby cover.
   rewards:
@@ -428,7 +432,7 @@ ochre-sentry:
 droughtwatch-bow:
   rank: C
   name: The Droughtwatch Bow
-  mob: SKELETON
+  mob: PARCHED
   combat:
     health: 33
     attack-damage: 4
@@ -447,6 +451,7 @@ droughtwatch-bow:
           minecraft:power: 1
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Caravan guards filed this report. Survey the marked area carefully. Watch
     for ambushes and use nearby cover.
   rewards:
@@ -510,7 +515,7 @@ emberwash-scout:
 saltbone-skirmisher:
   rank: C
   name: The Saltbone Skirmisher
-  mob: SKELETON
+  mob: PILLAGER
   combat:
     health: 34
     attack-damage: 5
@@ -524,11 +529,10 @@ saltbone-skirmisher:
       boots:
         material: AIR
       main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 1
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Caravan guards filed this report. Survey the marked area carefully. Watch
     for ambushes and use nearby cover.
   rewards:
@@ -590,7 +594,7 @@ mesa-enforcer:
 rust-canyon-reaver:
   rank: B
   name: The Rust Canyon Reaver
-  mob: HUSK
+  mob: VINDICATOR
   combat:
     health: 46
     attack-damage: 7
@@ -604,7 +608,7 @@ rust-canyon-reaver:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: IRON_AXE
       off-hand:
         material: AIR
   clue: Caravan guards filed this report. The target is an experienced fighter. Bring
@@ -642,7 +646,7 @@ copperjaw-enforcer:
 saffron-ridge-hunter:
   rank: B
   name: The Saffron Ridge Hunter
-  mob: SKELETON
+  mob: PARCHED
   combat:
     health: 50
     attack-damage: 8
@@ -661,6 +665,7 @@ saffron-ridge-hunter:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 5.5
   clue: Caravan guards filed this report. The target is an experienced fighter. Bring
     suitable armour and keep your guard up.
   rewards:
@@ -722,7 +727,7 @@ dunecrest-duelist:
 clayplate-sentinel:
   rank: B
   name: The Clayplate Sentinel
-  mob: HUSK
+  mob: PILLAGER
   combat:
     health: 49
     attack-damage: 7
@@ -736,9 +741,10 @@ clayplate-sentinel:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 5.5
   clue: Caravan guards filed this report. The target is an experienced fighter. Bring
     suitable armour and keep your guard up.
   rewards:
@@ -748,7 +754,7 @@ clayplate-sentinel:
 sunscar-sharpshot:
   rank: B
   name: The Sunscar Sharpshot
-  mob: SKELETON
+  mob: PARCHED
   combat:
     health: 51
     attack-damage: 8
@@ -767,6 +773,7 @@ sunscar-sharpshot:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 5.5
   clue: Caravan guards filed this report. The target is an experienced fighter. Bring
     suitable armour and keep your guard up.
   rewards:
@@ -804,8 +811,8 @@ canyon-captain:
   name: The Canyon Captain
   mob: VINDICATOR
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -835,8 +842,8 @@ watch-breaker:
   name: The Watch Breaker
   mob: HUSK
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -864,10 +871,10 @@ watch-breaker:
 ochre-banner-captain:
   rank: A
   name: The Ochre Banner Captain
-  mob: VINDICATOR
+  mob: PILLAGER
   combat:
-    health: 67
-    attack-damage: 8.5
+    health: 74
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -882,11 +889,12 @@ ochre-banner-captain:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_AXE
+        material: CROSSBOW
         enchantments:
-          minecraft:sharpness: 1
+          minecraft:quick_charge: 1
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -896,10 +904,10 @@ ochre-banner-captain:
 bloodmesa-commander:
   rank: A
   name: The Bloodmesa Commander
-  mob: HUSK
+  mob: PIGLIN_BRUTE
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -914,7 +922,7 @@ bloodmesa-commander:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
         enchantments:
           minecraft:sharpness: 1
       off-hand:
@@ -930,7 +938,7 @@ sunspire-lieutenant:
   name: The Sunspire Lieutenant
   mob: VINDICATOR
   combat:
-    health: 71
+    health: 78
     attack-damage: 9
     equipment:
       helmet:
@@ -960,10 +968,10 @@ sunspire-lieutenant:
 saltwind-huntmaster:
   rank: A
   name: The Saltwind Huntmaster
-  mob: SKELETON
+  mob: PARCHED
   combat:
-    health: 73
-    attack-damage: 8.5
+    health: 80
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -983,6 +991,7 @@ saltwind-huntmaster:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -992,10 +1001,10 @@ saltwind-huntmaster:
 cinder-canyon-breaker:
   rank: A
   name: The Cinder Canyon Breaker
-  mob: HUSK
+  mob: PIGLIN_BRUTE
   combat:
-    health: 68
-    attack-damage: 7.5
+    health: 75
+    attack-damage: 8
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1010,7 +1019,7 @@ cinder-canyon-breaker:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
         enchantments:
           minecraft:sharpness: 1
       off-hand:
@@ -1026,8 +1035,8 @@ rustgate-executioner:
   name: The Rustgate Executioner
   mob: VINDICATOR
   combat:
-    health: 70
-    attack-damage: 8.5
+    health: 77
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1056,9 +1065,9 @@ rustgate-executioner:
 duststorm-warden:
   rank: A
   name: The Duststorm Warden
-  mob: HUSK
+  mob: PARCHED
   combat:
-    health: 72
+    health: 79
     attack-damage: 9
     equipment:
       helmet:
@@ -1074,11 +1083,12 @@ duststorm-warden:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: BOW
         enchantments:
-          minecraft:sharpness: 1
+          minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Caravan guards filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -1090,8 +1100,8 @@ redstone-castellan:
   name: The Redstone Castellan
   mob: WITHER_SKELETON
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1122,9 +1132,9 @@ ashen-marshal:
   name: The Ashen Marshal
   mob: WITHER_SKELETON
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1138,6 +1148,7 @@ ashen-marshal:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
+    ability-cooldown-seconds: 11
   clue: Bring your best gear. Watch the ground and move when the target prepares a
     heavy strike.
   rewards:
@@ -1148,11 +1159,10 @@ ashen-marshal:
 red-mesa-warlord:
   rank: S
   name: The Red Mesa Warlord
-  mob: HUSK
+  mob: PIGLIN_BRUTE
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1163,11 +1173,14 @@ red-mesa-warlord:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
       off-hand:
         material: AIR
-  clue: Bring your best gear. Watch the ground and move when the target prepares a
-    heavy strike.
+    abilities: [CHARGE, GROUND_SLAM]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
+  clue: The warlord split a cart with a single rush. Move sideways on the charge and clear the slam ring.
   rewards:
   - DIAMOND 10
   - EMERALD 32
@@ -1176,207 +1189,10 @@ red-mesa-warlord:
 ember-dune-sultan:
   rank: S
   name: The Ember Dune Sultan
-  mob: HUSK
+  mob: PARCHED
   combat:
-    health: 88
-    attack-damage: 10
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_SWORD
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-copper-crown-tyrant:
-  rank: S
-  name: The Copper Crown Tyrant
-  mob: VINDICATOR
-  combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_AXE
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-scorched-sun-regent:
-  rank: S
-  name: The Scorched Sun Regent
-  mob: WITHER_SKELETON
-  combat:
-    health: 92
+    health: 103
     attack-damage: 11
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_SWORD
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-obsidian-mesa-warden:
-  rank: S
-  name: The Obsidian Mesa Warden
-  mob: WITHER_SKELETON
-  combat:
-    health: 94
-    attack-damage: 10
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_SWORD
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-dustveil-sovereign:
-  rank: S
-  name: The Dustveil Sovereign
-  mob: HUSK
-  combat:
-    health: 89
-    attack-damage: 9
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_SWORD
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-last-oasis-conqueror:
-  rank: S
-  name: The Last Oasis Conqueror
-  mob: VINDICATOR
-  combat:
-    health: 91
-    attack-damage: 10
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_AXE
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-sunken-citadel-revenant:
-  rank: S
-  name: The Sunken Citadel Revenant
-  mob: WITHER_SKELETON
-  combat:
-    health: 93
-    attack-damage: 11
-    heavy-attack-damage: 9
-    equipment:
-      helmet:
-        material: DIAMOND_HELMET
-      chestplate:
-        material: DIAMOND_CHESTPLATE
-      leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
-      main-hand:
-        material: DIAMOND_SWORD
-      off-hand:
-        material: AIR
-  clue: Caravan guards filed this report. Search the marked area for a fortified position.
-    Bring your best gear and watch for heavy strikes.
-  rewards:
-  - DIAMOND 10
-  - EMERALD 32
-  - ECHO_SHARD 2
-
-crimson-sand-monarch:
-  rank: S
-  name: The Crimson Sand Monarch
-  mob: SKELETON
-  combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1392,6 +1208,214 @@ crimson-sand-monarch:
           minecraft:power: 3
       off-hand:
         material: AIR
+    ranged-damage: 9.5
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
+  clue: The sultan's arrows drain your strength. Use the ridgeline for cover and move when the ground flares.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+copper-crown-tyrant:
+  rank: S
+  name: The Copper Crown Tyrant
+  mob: VINDICATOR
+  combat:
+    health: 105
+    attack-damage: 11
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+    abilities: [CHARGE, SHIELD]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+  clue: The tyrant charges under a copper ward. Give the axe room and close in when the ward fades.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+scorched-sun-regent:
+  rank: S
+  name: The Scorched Sun Regent
+  mob: PILLAGER
+  combat:
+    health: 107
+    attack-damage: 12
+    heavy-attack-damage: 30
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: CROSSBOW
+        enchantments:
+          minecraft:quick_charge: 1
+      off-hand:
+        material: AIR
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+obsidian-mesa-warden:
+  rank: S
+  name: The Obsidian Mesa Warden
+  mob: PIGLIN_BRUTE
+  combat:
+    health: 109
+    attack-damage: 11
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: GOLDEN_AXE
+      off-hand:
+        material: AIR
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
+  clue: A gilded axe marks the warden. Draw the slam away from cover before the ward goes up.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+dustveil-sovereign:
+  rank: S
+  name: The Dustveil Sovereign
+  mob: WITCH
+  combat:
+    health: 102
+    equipment:
+      chestplate:
+        material: IRON_CHESTPLATE
+      leggings:
+        material: IRON_LEGGINGS
+      main-hand:
+        material: AIR
+      off-hand:
+        material: AIR
+    abilities: [GROUND_SLAM]
+    ability-cooldown-seconds: 12
+    ground-slam-damage: 16
+  clue: Bottles from the last caravan litter the pass. Dodge the brew and clear the fire ring before the slam.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+last-oasis-conqueror:
+  rank: S
+  name: The Last Oasis Conqueror
+  mob: VINDICATOR
+  combat:
+    health: 106
+    attack-damage: 11
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_AXE
+      off-hand:
+        material: AIR
+    abilities: [CHARGE, GROUND_SLAM]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
+  clue: The conqueror flattened the well house. Sidestep the rush and run beyond the slam ring.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+sunken-citadel-revenant:
+  rank: S
+  name: The Sunken Citadel Revenant
+  mob: WITHER_SKELETON
+  combat:
+    health: 108
+    attack-damage: 12
+    heavy-attack-damage: 30
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: DIAMOND_SWORD
+      off-hand:
+        material: AIR
+    ability-cooldown-seconds: 11
+  clue: Caravan guards filed this report. Search the marked area for a fortified position.
+    Bring your best gear and watch for heavy strikes.
+  rewards:
+  - DIAMOND 10
+  - EMERALD 32
+  - ECHO_SHARD 2
+
+crimson-sand-monarch:
+  rank: S
+  name: The Crimson Sand Monarch
+  mob: PARCHED
+  combat:
+    health: 105
+    attack-damage: 11
+    heavy-attack-damage: 30
+    equipment:
+      helmet:
+        material: DIAMOND_HELMET
+      chestplate:
+        material: DIAMOND_CHESTPLATE
+      leggings:
+        material: DIAMOND_LEGGINGS
+      boots:
+        material: DIAMOND_BOOTS
+      main-hand:
+        material: BOW
+        enchantments:
+          minecraft:power: 3
+      off-hand:
+        material: AIR
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   clue: Caravan guards filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:

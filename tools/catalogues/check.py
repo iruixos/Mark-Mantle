@@ -36,7 +36,7 @@ def files(directory):
             for p in directory.rglob("*") if p.is_file() and not p.is_symlink()}
 
 
-def check_release(work, rc1, rc2, rc21):
+def check_release(work, rc1, rc2, rc21, previous):
     classes = work / "classes"
     classes.mkdir()
     paper = os.environ.get("PAPER_CP") or (ROOT / "target/protection-classpath").read_text().strip()
@@ -68,7 +68,9 @@ def check_release(work, rc1, rc2, rc21):
     with ZipFile(CURRENT) as archive:
         assert not any(name.endswith("/DevelopmentHud.class") for name in archive.namelist())
     assert "348 contracts" in start(fresh)
-    assert "72 A-rank contracts" in start(fresh, CURRENT, "balance")
+    balance = start(fresh, CURRENT, "balance")
+    assert "72 A-rank contracts" in balance and "498 required enemies" in balance
+    print(balance.strip())
     assert not list(fresh.glob(".*"))
     before = files(fresh)
     start(fresh)
@@ -90,17 +92,98 @@ def check_release(work, rc1, rc2, rc21):
     debug.mkdir()
     print(start(debug, CURRENT, "debug").strip())
 
-    def check_older_catalogue(path, content):
+    def check_older_catalogue(path, content, suffix="rc22"):
         before, after = yaml.safe_load(content), read(path)
         assert before.keys() == after.keys()
         for contract_id, old_entry in before.items():
             new_entry = after[contract_id]
-            if old_entry["rank"] != "A":
-                assert new_entry == old_entry
-            else:
-                assert {k:v for k,v in old_entry.items() if k not in ("combat","companions")} == {
-                    k:v for k,v in new_entry.items() if k not in ("combat","companions")}
-        assert Path(str(path) + ".pre-rc22.bak").read_bytes() == content
+            # Only combat, species, clues and the composition of packs may change.
+            immutable = lambda e: {k: v for k, v in e.items() if k not in ("combat", "companions", "mob", "clue")}
+            size = lambda e: sum(m.get("count", 1) for m in e.get("companions", {}).values())
+            assert immutable(old_entry) == immutable(new_entry) and size(new_entry) == size(old_entry), contract_id
+            if old_entry["rank"] in ("B", "C", "D"):
+                assert old_entry["combat"]["health"] == new_entry["combat"]["health"], contract_id
+        assert Path(str(path) + f".pre-{suffix}.bak").read_bytes() == content
+
+    if previous is not None:
+        baseline, reference = work / "previous", work / "reference"
+        for directory, jar in ((baseline, previous), (reference, CURRENT)):
+            install_config(jar, directory)
+            config = read(directory / "config.yml")
+            config["profiles"]["custom"] = {}
+            write(directory / "config.yml", config)
+            assert "398 contracts" in start(directory, jar)
+        custom = work / "admin"
+        copytree(baseline, custom)
+        old = {p.name: p.read_bytes() for p in baseline.glob("contracts-*.yml")}
+        assert "398 contracts" in start(baseline)
+        for name, content in old.items():
+            path = baseline / name
+            expected, actual = read(reference / name), read(path)
+            for key in expected:
+                assert actual[key] == expected[key], (name, key, actual[key], expected[key])
+            check_older_catalogue(path, content, "1.1.2")
+        before = files(baseline)
+        start(baseline)
+        assert files(baseline) == before
+        print("PASS 1.1.1 to 1.1.2, 398 contracts equal to fresh, original backups, rewards and repeat startup")
+
+        path = custom / "contracts-frontier.yml"
+        entries = read(path)
+        entries["ravine-captain"]["combat"]["health"] = 61
+        entries["ravine-captain"]["rewards"] = ["GOLD_INGOT 1"]
+        entries["ashen-marshal"]["combat"]["heavy-attack-damage"] = 21
+        entries["ashen-marshal"]["clue"] = "My old clue"
+        entries["hollow-king"]["combat"]["ability-cooldown-seconds"] = 24
+        entries["hollowpath-commander"]["combat"]["equipment"]["main-hand"] = {"material": "IRON_AXE"}
+        del entries["greenmantle-breaker"]["combat"]["equipment"]["main-hand"]
+        entries["blackwood-huntmaster"]["mob"] = "STRAY"
+        entries["dev9-elite-host"]["companions"]["melee"]["count"] = 1
+        del entries["dev9-banner-company"]["companions"]["ranged"]
+        entries["my-own"] = entries.pop("old-watch-revenant")
+        del entries["watch-breaker"]
+        write(path, entries)
+        content = b"# My custom header\n" + path.read_bytes().replace(b"health: 61\n", b"health: 61  # Boss tuning\n")
+        path.write_bytes(content)
+        backup = Path(str(path) + ".pre-1.1.2.bak")
+        backup.write_bytes(b"prior backup")
+        cfg = custom / "config.yml"
+        settings = read(cfg)
+        settings["bounties"]["parties"]["scaling"]["damage-per-member"] = 0.25
+        write(cfg, settings)
+        original_config = cfg.read_bytes()
+        extras = custom / "contracts-coast.yml"
+        named = read(extras)
+        named["the-gannet-articles"]["companions"]["mossel-pike"]["combat"]["health"] = 29
+        write(extras, named)
+        start(custom)
+        edited = read(path)
+        assert backup.read_bytes() == b"prior backup" and Path(str(path) + ".pre-1.1.2.1.bak").read_bytes() == content
+        assert cfg.read_bytes() == original_config and "# My custom header" in path.read_text() and "# Boss tuning" in path.read_text()
+        assert edited["ravine-captain"]["rewards"] == ["GOLD_INGOT 1"]
+        combat = edited["ravine-captain"]["combat"]
+        assert combat["health"] == 61 and combat["attack-damage"] == 9
+        marshal = edited["ashen-marshal"]
+        assert marshal["combat"]["heavy-attack-damage"] == 21 and "abilities" not in marshal["combat"]
+        assert marshal["clue"] == "My old clue" and marshal["combat"]["health"] == 105
+        assert edited["hollow-king"]["combat"]["ability-cooldown-seconds"] == 24
+        assert edited["hollow-king"]["combat"]["ground-slam-damage"] == 16
+        assert edited["blackwood-huntmaster"] == entries["blackwood-huntmaster"]
+        assert edited["my-own"] == entries["my-own"] and "old-watch-revenant" not in edited and "watch-breaker" not in edited
+        for key in ("greenmantle-breaker", "hollowpath-commander"):
+            assert edited[key]["mob"] == "ZOMBIE"
+            assert edited[key]["combat"]["equipment"] == entries[key]["combat"]["equipment"]
+        for key in ("dev9-elite-host", "dev9-banner-company"):
+            assert edited[key]["companions"] == entries[key]["companions"]
+            assert edited[key]["clue"] == entries[key]["clue"]
+        escort = read(extras)["the-gannet-articles"]["companions"]["mossel-pike"]["combat"]
+        assert escort["health"] == 29 and escort["ground-slam-damage"] == 14
+        edited["ravine-captain"]["combat"]["health"] = 69
+        write(path, edited)
+        before = files(custom)
+        start(custom)
+        assert files(custom) == before
+        print("PASS per-field overrides, custom species and equipment, new/deleted entries, pack edits, comments, old backups and idempotence")
 
     if rc21 is not None:
         stock, reference = work / "rc21", work / "rc22-reference"
@@ -137,7 +220,7 @@ def check_release(work, rc1, rc2, rc21):
         start(edited_dir)
         edited = read(path)
         combat = edited["ravine-captain"]["combat"]
-        assert combat["health"] == 61 and combat["attack-damage"] == 8.5
+        assert combat["health"] == 61 and combat["attack-damage"] == 9
         assert combat["equipment"]["chestplate"] == custom_chest and combat["equipment"]["off-hand"] == {"material":"SHIELD"}
         assert "boots" not in combat["equipment"] and combat["equipment"]["main-hand"]["material"] == "DIAMOND_AXE"
         escort = edited[pack]["companions"]["ranged"]["combat"]
@@ -147,7 +230,7 @@ def check_release(work, rc1, rc2, rc21):
         before = files(edited_dir)
         start(edited_dir)
         assert files(edited_dir) == before
-        print("PASS actual RC21 upgrade matches fresh RC22 in six stock and one starter catalogue, custom stats, slots, companions and deletions survive")
+        print("PASS actual RC21 upgrade matches fresh 1.1.2 in six stock and one starter catalogue, custom stats, slots, companions and deletions survive")
     if rc2 is not None:
         upgrade = work / "rc2"
         install_config(rc2, upgrade)
@@ -276,7 +359,9 @@ if __name__ == "__main__":
     parser.add_argument("--rc1", type=Path, help="also build and upgrade a data directory with the RC1 plugin JAR")
     parser.add_argument("--rc2", type=Path, help="also upgrade an RC2 installation with edited contracts")
     parser.add_argument("--rc21", type=Path, help="also verify fresh and customised RC21 catalogue upgrades")
+    parser.add_argument("--previous", type=Path, help="also test the 1.1.1 stock and edited catalogues")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="mam-catalogues-") as tmp:
         check_release(Path(tmp), args.rc1.resolve(strict=True) if args.rc1 else None,
-                      args.rc2.resolve(strict=True) if args.rc2 else None, args.rc21.resolve(strict=True) if args.rc21 else None)
+                      args.rc2.resolve(strict=True) if args.rc2 else None, args.rc21.resolve(strict=True) if args.rc21 else None,
+                      args.previous.resolve(strict=True) if args.previous else None)

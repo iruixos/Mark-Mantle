@@ -58,7 +58,7 @@ lost-patrolman:
 wandering-cutpurse:
   rank: D
   name: The Wandering Cutpurse
-  mob: ZOMBIE
+  mob: HUSK
   combat:
     health: 28
     attack-damage: 5
@@ -136,7 +136,7 @@ tattered-deserter:
 roadside-sneak:
   rank: D
   name: The Roadside Sneak
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
     health: 27
     attack-damage: 4
@@ -150,9 +150,10 @@ roadside-sneak:
       boots:
         material: AIR
       main-hand:
-        material: WOODEN_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 3
   clue: Guild scouts filed this report. Search the marked area. The target is a lone
     opportunist who avoids the beaten path.
   rewards:
@@ -346,7 +347,7 @@ greycloak-outlaw:
 distant-marksman:
   rank: C
   name: The Distant Marksman
-  mob: SKELETON
+  mob: PARCHED
   combat:
     health: 38
     attack-damage: 5
@@ -365,6 +366,7 @@ distant-marksman:
           minecraft:power: 1
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
     ambushes and use nearby cover.
   rewards:
@@ -374,7 +376,7 @@ distant-marksman:
 old-guard-deserter:
   rank: C
   name: The Old Guard Deserter
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
     health: 33
     attack-damage: 4
@@ -388,9 +390,10 @@ old-guard-deserter:
       boots:
         material: AIR
       main-hand:
-        material: STONE_SWORD
+        material: CROSSBOW
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Guild scouts filed this report. Survey the marked area carefully. Watch for
     ambushes and use nearby cover.
   rewards:
@@ -588,7 +591,7 @@ wandering-reaver:
 fallen-guard:
   rank: B
   name: The Fallen Guard
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
     health: 50
     attack-damage: 8
@@ -602,9 +605,10 @@ fallen-guard:
       boots:
         material: AIR
       main-hand:
-        material: IRON_SWORD
+        material: ICE_BALL
       off-hand:
         material: AIR
+    ranged-damage: 4
   clue: Guild scouts filed this report. The target is an experienced fighter. Bring
     suitable armour and keep your guard up.
   rewards:
@@ -774,7 +778,7 @@ oathless-sentry:
 ironcloak-hunter:
   rank: B
   name: The Ironcloak Hunter
-  mob: SKELETON
+  mob: BOGGED
   combat:
     health: 46
     attack-damage: 8
@@ -793,6 +797,7 @@ ironcloak-hunter:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 4.5
   clue: Guild scouts filed this report. The target is an experienced fighter. Bring
     suitable armour and keep your guard up.
   rewards:
@@ -804,8 +809,8 @@ lost-company-captain:
   name: The Lost Company Captain
   mob: VINDICATOR
   combat:
-    health: 67
-    attack-damage: 8.5
+    health: 74
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -834,10 +839,10 @@ lost-company-captain:
 wandering-commander:
   rank: A
   name: The Wandering Commander
-  mob: HUSK
+  mob: PIGLIN_BRUTE
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -852,7 +857,7 @@ wandering-commander:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
         enchantments:
           minecraft:sharpness: 1
       off-hand:
@@ -866,9 +871,9 @@ wandering-commander:
 rogue-huntmaster:
   rank: A
   name: The Rogue Huntmaster
-  mob: SKELETON
+  mob: BOGGED
   combat:
-    health: 71
+    health: 78
     attack-damage: 9
     equipment:
       helmet:
@@ -889,6 +894,7 @@ rogue-huntmaster:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 6.5
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -900,8 +906,8 @@ broken-standard:
   name: The Broken Standard
   mob: VINDICATOR
   combat:
-    health: 73
-    attack-damage: 8.5
+    health: 80
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -930,10 +936,10 @@ broken-standard:
 forsaken-lieutenant:
   rank: A
   name: The Forsaken Lieutenant
-  mob: ZOMBIE
+  mob: PILLAGER
   combat:
-    health: 68
-    attack-damage: 7.5
+    health: 75
+    attack-damage: 8
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -948,11 +954,12 @@ forsaken-lieutenant:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
+        material: CROSSBOW
         enchantments:
-          minecraft:sharpness: 1
+          minecraft:quick_charge: 1
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -964,8 +971,8 @@ tarnished-castellan:
   name: The Tarnished Castellan
   mob: WITHER_SKELETON
   combat:
-    health: 70
-    attack-damage: 8.5
+    health: 77
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -996,7 +1003,7 @@ greycloak-warden:
   name: The Greycloak Warden
   mob: STRAY
   combat:
-    health: 72
+    health: 79
     attack-damage: 9
     equipment:
       helmet:
@@ -1017,6 +1024,7 @@ greycloak-warden:
           minecraft:power: 2
       off-hand:
         material: AIR
+    ranged-damage: 7.5
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -1028,8 +1036,8 @@ fallen-executioner:
   name: The Fallen Executioner
   mob: VINDICATOR
   combat:
-    health: 69
-    attack-damage: 8.5
+    health: 76
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1058,10 +1066,10 @@ fallen-executioner:
 last-patrol-chief:
   rank: A
   name: The Last Patrol Chief
-  mob: ZOMBIE
+  mob: FROSTBITE
   combat:
-    health: 71
-    attack-damage: 8.5
+    health: 78
+    attack-damage: 9
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1076,11 +1084,10 @@ last-patrol-chief:
         enchantments:
           minecraft:feather_falling: 1
       main-hand:
-        material: DIAMOND_SWORD
-        enchantments:
-          minecraft:sharpness: 1
+        material: ICE_BALL
       off-hand:
         material: AIR
+    ranged-damage: 5.5
   clue: Guild scouts filed this report. Look for signs of an encampment in the marked
     area. Be prepared for reinforcements.
   rewards:
@@ -1092,7 +1099,7 @@ exiled-sentinel:
   name: The Exiled Sentinel
   mob: HUSK
   combat:
-    health: 67
+    health: 74
     attack-damage: 9
     equipment:
       helmet:
@@ -1122,11 +1129,10 @@ exiled-sentinel:
 forsaken-regent:
   rank: S
   name: The Forsaken Regent
-  mob: WITHER_SKELETON
+  mob: PIGLIN_BRUTE
   combat:
-    health: 88
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 103
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1137,9 +1143,13 @@ forsaken-regent:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: DIAMOND_SWORD
+        material: GOLDEN_AXE
       off-hand:
         material: AIR
+    abilities: [GROUND_SLAM, CHARGE]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1152,9 +1162,8 @@ wandering-sovereign:
   name: The Wandering Sovereign
   mob: VINDICATOR
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1168,6 +1177,9 @@ wandering-sovereign:
         material: DIAMOND_AXE
       off-hand:
         material: AIR
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1178,24 +1190,21 @@ wandering-sovereign:
 fallen-monarch:
   rank: S
   name: The Fallen Monarch
-  mob: WITHER_SKELETON
+  mob: WITCH
   combat:
-    health: 92
-    attack-damage: 11
-    heavy-attack-damage: 9
+    health: 105
     equipment:
-      helmet:
-        material: DIAMOND_HELMET
       chestplate:
-        material: DIAMOND_CHESTPLATE
+        material: IRON_CHESTPLATE
       leggings:
-        material: DIAMOND_LEGGINGS
-      boots:
-        material: DIAMOND_BOOTS
+        material: IRON_LEGGINGS
       main-hand:
-        material: DIAMOND_SWORD
+        material: AIR
       off-hand:
         material: AIR
+    abilities: [GROUND_SLAM]
+    ability-cooldown-seconds: 12
+    ground-slam-damage: 16
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1206,11 +1215,11 @@ fallen-monarch:
 nameless-warden:
   rank: S
   name: The Nameless Warden
-  mob: STRAY
+  mob: FROSTBITE
   combat:
-    health: 94
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 109
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1221,11 +1230,11 @@ nameless-warden:
       boots:
         material: DIAMOND_BOOTS
       main-hand:
-        material: BOW
-        enchantments:
-          minecraft:power: 3
+        material: ICE_BALL
       off-hand:
         material: AIR
+    ranged-damage: 7
+    ability-cooldown-seconds: 11
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1238,9 +1247,9 @@ oathless-marshal:
   name: The Oathless Marshal
   mob: HUSK
   combat:
-    health: 89
-    attack-damage: 9
-    heavy-attack-damage: 9
+    health: 104
+    attack-damage: 10
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1254,6 +1263,7 @@ oathless-marshal:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
+    ability-cooldown-seconds: 11
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1266,9 +1276,9 @@ broken-crown-champion:
   name: The Broken Crown Champion
   mob: ZOMBIE
   combat:
-    health: 91
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 106
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1282,6 +1292,7 @@ broken-crown-champion:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
+    ability-cooldown-seconds: 11
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1294,9 +1305,8 @@ exiled-tyrant:
   name: The Exiled Tyrant
   mob: VINDICATOR
   combat:
-    health: 93
-    attack-damage: 11
-    heavy-attack-damage: 9
+    health: 108
+    attack-damage: 12
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1310,6 +1320,10 @@ exiled-tyrant:
         material: DIAMOND_AXE
       off-hand:
         material: AIR
+    abilities: [GROUND_SLAM, CHARGE]
+    ability-cooldown-seconds: 11
+    charge-damage: 13
+    ground-slam-damage: 16
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1322,9 +1336,8 @@ twilight-revenant:
   name: The Twilight Revenant
   mob: WITHER_SKELETON
   combat:
-    health: 90
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 105
+    attack-damage: 11
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1338,6 +1351,9 @@ twilight-revenant:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
+    abilities: [GROUND_SLAM, SHIELD]
+    ability-cooldown-seconds: 11
+    ground-slam-damage: 16
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1348,11 +1364,11 @@ twilight-revenant:
 last-banner-lord:
   rank: S
   name: The Last Banner Lord
-  mob: STRAY
+  mob: PARCHED
   combat:
-    health: 92
-    attack-damage: 10
-    heavy-attack-damage: 9
+    health: 107
+    attack-damage: 11
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1368,6 +1384,8 @@ last-banner-lord:
           minecraft:power: 3
       off-hand:
         material: AIR
+    ranged-damage: 9.5
+    ability-cooldown-seconds: 11
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:
@@ -1380,9 +1398,9 @@ forgotten-conqueror:
   name: The Forgotten Conqueror
   mob: HUSK
   combat:
-    health: 88
-    attack-damage: 11
-    heavy-attack-damage: 9
+    health: 103
+    attack-damage: 12
+    heavy-attack-damage: 30
     equipment:
       helmet:
         material: DIAMOND_HELMET
@@ -1396,6 +1414,7 @@ forgotten-conqueror:
         material: DIAMOND_SWORD
       off-hand:
         material: AIR
+    ability-cooldown-seconds: 11
   clue: Guild scouts filed this report. Search the marked area for a fortified position.
     Bring your best gear and watch for heavy strikes.
   rewards:

@@ -125,7 +125,13 @@ final class GuildData {
             EntityType.VINDICATOR,
             EntityType.WITHER_SKELETON,
             EntityType.WOLF,
-            EntityType.PILLAGER);
+            EntityType.PILLAGER,
+            EntityType.FROSTBITE,
+            EntityType.BOGGED,
+            EntityType.PARCHED,
+            EntityType.PIGLIN_BRUTE,
+            EntityType.WITCH,
+            EntityType.EVOKER);
 
     List<MemberSpec> members() {
       var members = new ArrayList<MemberSpec>();
@@ -140,6 +146,22 @@ final class GuildData {
 
     int count() {
       return companions.size() + 1;
+    }
+
+    // Indices in a Hunt start with the leader. An Evoker can only fill one escort slot.
+    int evokerSlot() {
+      for (int i = 0; i < companions.size(); i++)
+        if (companions.get(i).mob() == EntityType.EVOKER) return i + 1;
+      return -1;
+    }
+
+    Contract withWitchReserve(int slot) {
+      var escorts = new ArrayList<>(companions);
+      var caster = escorts.get(slot - 1);
+      escorts.set(slot - 1, new MemberSpec(caster.name(), EntityType.WITCH, caster.combat()));
+      return new Contract(
+          name, clue, mob, prizes, combat, id, List.copyOf(escorts), xpMultiplier,
+          minPartySize, equipmentRolls, reinforcementLimit, armouredReinforcements);
     }
 
     Contract scaled(Rank rank, double hp, double damage) {
@@ -217,6 +239,9 @@ final class GuildData {
           for (int i = 0; i < count; i++) companions.add(new MemberSpec(label, type, loadout));
         }
       }
+      long evokers = companions.stream().filter(m -> m.mob() == EntityType.EVOKER).count();
+      if (mob == EntityType.EVOKER || evokers > 1 || (evokers > 0 && !issued && boardRank != Rank.S))
+        throw new IllegalArgumentException("Only one Evoker escort is allowed, in S-rank packs only");
       if (section.contains("xp-multiplier") && !(section.get("xp-multiplier") instanceof Number))
         throw new IllegalArgumentException("xp-multiplier must be numeric");
       double multiplier = section.getDouble("xp-multiplier", 1);
@@ -487,6 +512,13 @@ final class GuildData {
       contributions = Map.copyOf(contributions);
       if (contract.pack() && members.size() != contract.count())
         throw new IllegalArgumentException("Invalid encounter member state");
+      if (rank != Rank.S && contract.evokerSlot() >= 0)
+        throw new IllegalArgumentException("Evoker outside an S-rank pack");
+    }
+
+    boolean reservesEvoker() {
+      int slot = contract.evokerSlot();
+      return !complete && slot >= 0 && !members.get(slot).defeated();
     }
 
     int defeatedCount() {
@@ -1025,7 +1057,9 @@ final class GuildData {
         if (!halls.containsKey(hunt.hall) && !(hunt.complete && REMOVED_HALL.equals(hunt.hall))) {
           throw new IllegalArgumentException("Missing issuing hall for " + player);
         }
-        hunts.put(UUID.fromString(player), hunt);
+        UUID owner = UUID.fromString(player);
+        checkEvokerReservation(owner, hunt);
+        hunts.put(owner, hunt);
       }
     }
     var gearOwners = new java.util.HashSet<UUID>(partyGear.keySet());
@@ -1288,11 +1322,29 @@ final class GuildData {
     }
   }
 
+  // Resolve again immediately before issue on the server thread. A different party may have
+  // accepted while the offer was open. A persisted reservation survives reloads and chunk unloads.
+  Contract encounterFor(UUID player, Contract contract) {
+    int slot = contract.evokerSlot();
+    if (slot < 0) return contract;
+    return evokerAvailable(player) ? contract : contract.withWitchReserve(slot);
+  }
+
+  private boolean evokerAvailable(UUID player) {
+    return roster(player).size() >= 2 && hunts.values().stream().noneMatch(Hunt::reservesEvoker);
+  }
+
+  private void checkEvokerReservation(UUID player, Hunt hunt) {
+    if (hunt.reservesEvoker() && !evokerAvailable(player))
+      throw new IllegalArgumentException("An Evoker requires a party and an unused Evoker slot.");
+  }
+
   void acceptHunt(UUID player, Hunt hunt, long cooldownUntil, BountyRotation.Round round)
       throws IOException {
     flushWrites();
     if (!leaderOf(player).equals(player))
       throw new IllegalArgumentException("Only the party leader may accept");
+    checkEvokerReservation(player, hunt);
     if (lockedMember(player, hunt.contract().id(), round) != null)
       throw new IllegalArgumentException(
           "This contract is locked for your roster until the ledger refreshes.");

@@ -22,7 +22,8 @@ final class CatalogueMigrations {
     ADVANCED("advanced-encounters", ".encounters-dev9-"),
     CAPTAIN("ravine-captain", ".ravine-captain-dev18-1-"),
     GEAR("a-rank-equipment", ".balance-dev18-"),
-    A_COMBAT("a-rank-combat-rc22", null);
+    A_COMBAT("a-rank-combat-rc22", null),
+    BOUNTY_BALANCE("bounty-balance-1-1-2", null);
 
     final String key;
     final String legacyPrefix;
@@ -37,7 +38,7 @@ final class CatalogueMigrations {
         case PACKS, ADVANCED -> ProfileContracts.ORIGINAL_PROFILES.contains(profile);
         case CAPTAIN -> profile.equals("frontier") || profile.equals("frost");
         case GEAR -> !ProfileContracts.DEV23_PROFILES.contains(profile);
-        case A_COMBAT -> true;
+        case A_COMBAT, BOUNTY_BALANCE -> true;
       };
     }
   }
@@ -61,7 +62,8 @@ final class CatalogueMigrations {
       Set<String> profiles = new TreeSet<>();
       completed.put(update, profiles);
       if (!existing) continue;
-      if (update == Update.A_COMBAT && !state.contains(update.key)) continue; // RC21 ledger
+      if ((update == Update.A_COMBAT || update == Update.BOUNTY_BALANCE)
+          && !state.contains(update.key)) continue; // Older ledgers lack later updates.
       if (!(state.get(update.key) instanceof List<?> entries)) {
         throw new InvalidConfigurationException(
             "Expected a profile list for " + update.key + " in " + file);

@@ -21,9 +21,9 @@
 
 Pick up a contract at one of six guild halls and follow your map to a lone mark or a pack. Hunt solo or invite friends, earn promotions from D to S and record your kills in the guild journal. The 348 contracts include A-rank camps and S-rank watchtowers. Back at the hall, trade with the Guild Trader, recycle spare gear and claim milestone rewards.
 
-**Mark & Mantle 1.1.1** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
+**Mark & Mantle 1.1.2** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
 
-[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.1.md)
+[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.2.md)
 
 **Upgrading from 1.0.2 or earlier?** Before restarting, move custom permission grants and denials from `bountyguild.*` to the [corresponding `markandmantle.*` nodes](INSTALL.md#permissions). An old denial alone now leaves guild access open by default.
 
@@ -36,7 +36,9 @@ Pick up a contract at one of six guild halls and follow your map to a lone mark 
 3. **Follow the bright red ring on your map.** The book gives approximate X and Z coordinates. Explore the surface inside the ring in the issuing hall’s world. Defeat the named target or every marked member of a pack. An A-rank site can have a two-tent camp, and an S-rank site can have a stone watchtower.
 4. **Return for payment.** Open your copper reward chest if one appears. At the same hall and rank lectern, choose **Claim reward** for the contract items, raw XP and any unclaimed gear. If your inventory is full, make room and claim again. The issuing lectern also offers **Replace book or map** during an active hunt.
 
-On stock A-rank hunts, the marked enemies wear diamond armour with Protection I on the chestplate and Feather Falling I on the boots. Melee targets carry Sharpness I swords or axes. Archers use Power II bows or Quick Charge I crossbows. Any extra husks the target summons wear plain iron and carry iron swords.
+Watch the ground as well as the target. **Heavy Strike** is the S-rank attack with a blue ring. Step more than three blocks from its centre or get behind solid cover within two seconds. A direct hit can kill a fully armoured hunter. An orange ring signals **Ground Slam**. Leave it within 1½ seconds. Dodge a **Charge** by moving sideways across its approach.
+
+The six halls draw on 14 enemy types. Frostbites keep throwing ice balls, Piglin Brutes retain their axes in the Overworld, and Bogged, Parched and Witches make ranged work more dangerous. Most A-rank marks wear diamond armour. Extra husks called at half health wear iron. On the S-rank *Warden’s Host*, a party may encounter one Evoker. Solo hunters face a Witch in its place. See [the roster, damage tables and server settings](docs/BOUNTY_BALANCE.md).
 
 A stock single-target A-rank bounty awards one piece of equipment, with a 15% chance of Uncommon, 70% Rare and 15% Epic. A stock A-rank pack awards two pieces from its own pool, weighted 65% Rare and 35% Epic.
 
@@ -159,7 +161,7 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 
 ## Requirements and installation
 
-This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.1.1.jar.sig` beside `MarkAndMantle-1.1.1.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
+This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.1.2.jar.sig` beside `MarkAndMantle-1.1.2.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
 
 The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
@@ -168,7 +170,7 @@ The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.1.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.2.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
 **Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
@@ -282,6 +284,8 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 
 In a contract, keep `rank` and `rewards` at the top level and put `abilities` under `combat`. For instance, `abilities: [CHARGE, SHIELD]` gives the target two abilities. The cooldown defaults to 12 seconds. If you set `combat.ability-cooldown-seconds`, use a whole number from 5 to 120.
 
+**Upgrading to 1.1.2** preserves active hunts, reward tables and custom settings. The plugin backs up changed contract files and compares each entry with its previous defaults before applying the new balance. Check [how the catalogue update works](docs/BOUNTY_BALANCE.md#upgrading-a-server) before manually editing a profile.
+
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
 
 For a custom equipment rarity, set `rarities.<id>.recycling-tier` in `equipment-loot.yml` to `common`, `uncommon`, `rare` or `epic`. A custom ID with no tier uses common. For fixed equipment supplied outside those pools, diamond gear uses rare, netherite uses epic, iron, golden and chainmail gear use uncommon, and other equipment uses common.
@@ -389,6 +393,6 @@ mvn clean verify
 python3 tools/verify-release.py
 ```
 
-Install `target/MarkAndMantle-1.1.1.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.1 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
+Install `target/MarkAndMantle-1.1.2.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.2 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
 
 Maintained by **iruixos** · [MIT licence](LICENSE) · [Release history](RELEASE_NOTES.md)

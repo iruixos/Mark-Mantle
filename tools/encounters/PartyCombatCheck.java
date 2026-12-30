@@ -38,6 +38,9 @@ public final class PartyCombatCheck {
     private final Map<UUID,Location> positions = new HashMap<>();
     private final Map<UUID,Integer> warnings = new HashMap<>(), strikes = new HashMap<>(), messages = new HashMap<>();
     private final List<Runnable> tasks = new ArrayList<>();
+    private final Map<UUID, Double> impactDamage = new HashMap<>();
+    private boolean sight = true;
+    private final List<Long> delays = new ArrayList<>();
     private final World world = stub(World.class, (m,a) -> switch (m) {
         case "getUID" -> worldId;
         case "getNearbyPlayers" -> online.values().stream()
@@ -66,6 +69,7 @@ public final class PartyCombatCheck {
 
     PartyCombatCheck() throws Exception {
         var scheduler = stub(BukkitScheduler.class,(m,a) -> {
+            if (m.equals("runTaskLater")) delays.add((long)a[2]);
             if (m.equals("runTask") || m.equals("runTaskLater")) tasks.add((Runnable)a[1]);
             else unexpected(m);
             return null;
@@ -124,7 +128,10 @@ public final class PartyCombatCheck {
             case "isDead" -> false;
             case "getGameMode" -> GameMode.SURVIVAL;
             case "sendActionBar" -> warnings.merge(id,1,Integer::sum);
-            case "damage" -> strikes.merge(id,1,Integer::sum);
+            case "damage" -> {
+                impactDamage.put(id, (double)a[0]);
+                yield strikes.merge(id,1,Integer::sum);
+            }
             case "sendMessage" -> messages.merge(id,1,Integer::sum);
             default -> unexpected(m);
         });
@@ -186,9 +193,12 @@ public final class PartyCombatCheck {
             case "getLocation" -> Encounters.pointLocation(world,home);
             case "getPersistentDataContainer" -> pdc;
             case "isValid" -> true;
+            case "hasLineOfSight" -> sight;
+            case "setVelocity" -> null;
             case "isDead" -> slain.contains(id);
             case "getHealth" -> slain.contains(id)?0d:20d;
             case "getKiller" -> null;
+            case "setCanJoinRaid" -> { check(!(boolean)a[0], "Marked raider joined a raid"); yield null; }
             case "getTarget" -> currentTargets.get(id);
             case "setTarget" -> currentTargets.put(id, (LivingEntity) a[0]);
             default -> unexpected(m);
@@ -263,10 +273,175 @@ public final class PartyCombatCheck {
         }
         void impact(Encounters fights, Entity target, boolean friendly) {
             var event = new ProjectileHitEvent(arrow, target, null, null);
-            fights.stopFriendlyArrow(event);
+            fights.protectProjectileImpact(event);
             check(event.isCancelled() == friendly && removed == friendly, "Wrong allied arrow impact");
         }
     }
+
+    private void capEvokers() throws Exception {
+        var y = new YamlConfiguration();
+        y.set("name","Host"); y.set("clue","Six guards"); y.set("mob","HUSK");
+        y.set("rewards",List.of("EMERALD 1"));
+        y.set("companions.caster.name","Hexer"); y.set("companions.caster.mob","EVOKER");
+        Contract host = Contract.read(y, "frontier/host", Rank.S);
+        for (var rank : List.of(Rank.A, Rank.B, Rank.C, Rank.D))
+            expectInvalid(() -> Contract.read(y, "frontier/host", rank));
+        y.set("companions.caster.count",2);
+        expectInvalid(() -> Contract.read(y, "frontier/host", Rank.S));
+        y.set("companions.caster.count",1);
+        y.set("companions.other.name","Another"); y.set("companions.other.mob","EVOKER");
+        expectInvalid(() -> Contract.read(y, "frontier/host", Rank.S));
+        y.set("companions",null); y.set("mob","EVOKER");
+        expectInvalid(() -> Contract.read(y, "frontier/host", Rank.S));
+        check(data.encounterFor(visitor,host).companions().getFirst().mob()==EntityType.WITCH,"solo reserve");
+        check(data.encounterFor(owner,host) == host,"first party should get the Evoker");
+        var first = new Hunt(UUID.randomUUID(),"hall",Rank.S,host,0,0,100,12,home,null,null,false,false);
+        UUID next = UUID.randomUUID();
+        data.setParty(next,Set.of(next,UUID.randomUUID()));
+        var round = plugin.currentRound(data.halls.get("hall"),Rank.S);
+        data.acceptHunt(owner,first,1L,round);
+        var other = new GuildData(file,profiles);
+        var reserve = other.encounterFor(next,host);
+        check(reserve.evokerSlot()<0 && reserve.companions().getFirst().mob()==EntityType.WITCH
+                && reserve.prizes().equals(host.prizes()) && reserve.count()==host.count(),"reload reservation");
+        try {
+            other.acceptHunt(next,first,1L,round);
+            throw new AssertionError("second live Evoker was allowed");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("Evoker"),expected.toString());
+        }
+        Hunt killed = first.withMember(1,new MemberState(null,null,true),home,Set.of());
+        data.setHunt(owner,killed);
+        check(new GuildData(file,profiles).encounterFor(next,host)==host,"defeated Evoker kept the slot");
+        data.setHunt(owner,null);
+        data.setParty(next,Set.of());
+        System.out.println("PASS Evoker rank, counts, solo fallback, parallel reservations, reload and defeat");
+    }
+
+    private static void expectInvalid(Runnable check) {
+        try { check.run(); throw new AssertionError("forbidden Evoker layout accepted"); }
+        catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("Evoker"),expected.toString());
+        }
+    }
+
+
+    private void nativeEffects() throws Exception {
+        var party = online.get(ally);
+        var stranger = online.get(visitor);
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.S,contract(true),0,0,100,15,home,null,null,false,false);
+        var witch = marked(Witch.class,hunt.id(),false);
+        var caster = (Evoker)marked(Evoker.class,hunt.id(),false);
+        var friend = marked(true);
+        hunt = hunt.withMember(0,new MemberState(witch.getUniqueId(),home,false),home,Set.of())
+                .withMember(1,new MemberState(caster.getUniqueId(),home,false),home,Set.of());
+        data.setHunt(owner,hunt);
+        for (var spell : List.of(Spellcaster.Spell.SUMMON_VEX, Spellcaster.Spell.WOLOLO, Spellcaster.Spell.FANGS)) {
+            var cast = new EntitySpellCastEvent(caster,spell);
+            encounters.restrictSpells(cast);
+            check(cast.isCancelled()==(spell!=Spellcaster.Spell.FANGS), "marked Evoker " + spell);
+            var wild = new EntitySpellCastEvent((Evoker)marked(Evoker.class,null,false),spell);
+            encounters.restrictSpells(wild);
+            check(!wild.isCancelled(),"interfered with wild Evoker");
+        }
+        var fangs = stub(EvokerFangs.class,(m,a) -> m.equals("getOwner")?caster:unexpected(m));
+        hit(fangs,party,true);
+        hit(fangs,stranger,false);
+        hit(fangs,friend,false);
+        var pdc = tags(new HashMap<>());
+        var potion = stub(SplashPotion.class,(m,a) -> switch(m) {
+            case "getShooter" -> witch;
+            case "getPersistentDataContainer" -> pdc;
+            default -> unexpected(m);
+        });
+        var victims = new HashMap<LivingEntity,Double>();
+        for (var target : List.of(party,stranger,caster,friend)) victims.put(target,0.8);
+        var splash = new PotionSplashEvent(potion,party,null,null,victims);
+        encounters.protectFromSplash(splash);
+        check(splash.getIntensity(party)==0.8 && splash.getIntensity(stranger)==0
+                && splash.getIntensity(friend)==0 && splash.getIntensity(caster)==0,"leaking potion effect");
+        for (var target : List.of(party,stranger,friend)) {
+            var ice = stub(IceBall.class,(m,a) -> switch (m) {
+                case "getShooter" -> witch;
+                case "remove" -> null;
+                default -> unexpected(m);
+            });
+            var impact = new ProjectileHitEvent(ice,target,null,null);
+            encounters.protectProjectileImpact(impact);
+            check(impact.isCancelled() == (target != party),"ice splash hit disallowed target");
+        }
+        new Shot(witch).impact(encounters,stranger,true);
+        data.setHunt(owner,null);
+        encounters.protectFromSplash(splash);
+        check(splash.isCancelled(),"potion active after retirement");
+        System.out.println("PASS Witch effects, fangs, Vex prevention, friendly ice and arrows, visitors and unmarked casters");
+    }
+
+
+    private void specialAttacks() throws Exception {
+        hunt = new Hunt(UUID.randomUUID(),"hall",Rank.S,contract(false),0,0,100,14,home,null,null,false,false);
+        var boss = marked(false);
+        hunt = hunt.withTarget(home,boss.getUniqueId());
+        data.setHunt(owner,hunt);
+        var cast = Encounters.class.getDeclaredMethod("castAttack",Player.class,Hunt.class,Mob.class,CombatLoadout.class,long.class);
+        cast.setAccessible(true);
+        var ready = Encounters.class.getDeclaredMethod("attackReady",Hunt.class,long.class);
+        ready.setAccessible(true);
+        var config = new YamlConfiguration();
+        var start = positions.get(ally);
+        config.set("combat.ability-cooldown-seconds",11);
+        config.set("combat.heavy-attack-damage",30);
+        config.set("combat.ground-slam-damage",16);
+        config.set("combat.charge-damage",13);
+        for (String choice : List.of("heavy","ground-slam","charge")) {
+            config.set("combat.abilities",choice.equals("heavy")?List.of():List.of(choice));
+            var combat = CombatLoadout.read(config,false);
+            long at = 100L;
+            delays.clear();
+            check((boolean)cast.invoke(encounters,online.get(owner),hunt,boss,combat,at),choice);
+            check(!(boolean)ready.invoke(encounters,hunt,at+10_999_999_999L)
+                    && (boolean)ready.invoke(encounters,hunt,at+11_000_000_000L), "cooldown " + choice);
+            check(impactDamage.isEmpty(),"no wind-up");
+            check(delays.getLast() == (choice.equals("heavy") ? 40L : 30L), "wrong warning time for " + choice);
+            // The owner stays on the mark. An ally sidesteps. A visitor and a late party
+            // member step inside the area without ever seeing the initial warning.
+            positions.put(ally,start.clone().add(5,0,0));
+            positions.put(late,start);
+            runTasks();
+            if (choice.equals("charge")) {
+                check(impactDamage.isEmpty(),"charge did not wait for movement");
+                runTasks();
+            }
+            double damage = choice.equals("charge") ? 13 : choice.equals("heavy") ? 30 : 16;
+            check(impactDamage.equals(Map.of(owner,damage)),choice+" wrong recipients or damage "+impactDamage);
+            impactDamage.clear();
+            positions.put(ally,start);
+            positions.put(late,start.clone().add(24,0,0));
+        }
+        cast.invoke(encounters,online.get(owner),hunt,boss,CombatLoadout.read(config,false),100L);
+        sight = false;
+        runTasks(); runTasks();
+        sight = true;
+        check(impactDamage.isEmpty(),"charge hit through a wall");
+        config.set("combat.abilities",List.of());
+        var heavy = CombatLoadout.read(config,false);
+        sight = false;
+        check(!(boolean)cast.invoke(encounters,online.get(owner),hunt,boss,heavy,100L),"cast from cover");
+        sight = true;
+        check((boolean)cast.invoke(encounters,online.get(owner),hunt,boss,heavy,100L),"no visible cast");
+        sight = false;
+        runTasks();
+        check(impactDamage.isEmpty(),"heavy hit a hunter behind cover");
+        sight = true;
+        cast.invoke(encounters,online.get(owner),hunt,boss,CombatLoadout.read(config,false),100L);
+        data.setHunt(owner,null);
+        runTasks(); runTasks();
+        check(impactDamage.isEmpty(),"retired hunt hit a player");
+        strikes.clear();
+        warnings.clear();
+        System.out.println("PASS heavy, slam and charge damage, shared cooldown, sidestep, late entry, cover and cancellation");
+    }
+
 
     private void dustroadSkirmishers() throws Exception {
         var yaml = new YamlConfiguration();
@@ -338,6 +513,9 @@ public final class PartyCombatCheck {
     }
 
     private void run() throws Exception {
+        capEvokers();
+        nativeEffects();
+        specialAttacks();
         var parties = new Parties(plugin,data,ignored -> false);
         for (var command : List.of("leave","disband","kick","status","menu")) {
             UUID actor = command.equals("leave")?ally:owner;

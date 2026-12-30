@@ -21,6 +21,8 @@ record CombatLoadout(
     Double attackDamage,
     Double rangedDamage,
     Double heavyAttackDamage,
+    Double groundSlamDamage,
+    Double chargeDamage,
     Map<Slot, Gear> equipment,
     java.util.List<Ability> abilities,
     int abilityCooldown,
@@ -45,6 +47,8 @@ record CombatLoadout(
         attackDamage,
         rangedDamage,
         heavyAttackDamage,
+        null,
+        null,
         equipment,
         java.util.List.of(),
         12,
@@ -55,14 +59,21 @@ record CombatLoadout(
     return new CombatLoadout(
         Math.min(1024, healthFor(rank) * hp),
         Math.min(1024, attackDamageFor(rank) * damage),
-        rangedDamage == null ? null : Math.min(1024, rangedDamage * damage),
+        scale(rangedDamage, damage),
         Math.min(1024, heavyAttackDamageFor(rank) * damage),
+        scale(groundSlamDamage, damage),
+        scale(chargeDamage, damage),
         equipment,
         abilities,
         abilityCooldown,
         rangedMultiplier * damage);
   }
 
+  private static Double scale(Double base, double multiplier) {
+    return base == null ? null : Math.min(1024, base * multiplier);
+  }
+
+  // Keep missing fields compatible with issued hunts and operator-defined loadouts.
   static final double DEFAULT_HEAVY_DAMAGE = 9;
   private static final CombatLoadout INHERITED =
       new CombatLoadout(null, null, null, null, Map.of());
@@ -86,7 +97,7 @@ record CombatLoadout(
   // the original defaults for any slots or stats that were omitted when they were issued.
   CombatLoadout withARankDefaults(EntityType mob) {
     Map<Slot, Gear> gear = new EnumMap<>(Slot.class);
-    if (mob == EntityType.WOLF) {
+    if (naturalKit(mob)) {
       for (Slot slot : Slot.values()) gear.put(slot, Gear.EMPTY);
     } else {
       gear.putAll(fullArmour("DIAMOND"));
@@ -98,7 +109,10 @@ record CombatLoadout(
       Gear weapon =
           switch (mob) {
             case PILLAGER -> new Gear(Material.CROSSBOW, Map.of(Enchantment.QUICK_CHARGE, 1));
-            case SKELETON, STRAY -> new Gear(Material.BOW, Map.of(Enchantment.POWER, 2));
+            case SKELETON, STRAY, BOGGED, PARCHED ->
+                new Gear(Material.BOW, Map.of(Enchantment.POWER, 2));
+            case FROSTBITE -> new Gear(Material.ICE_BALL, Map.of());
+            case PIGLIN_BRUTE -> new Gear(Material.GOLDEN_AXE, Map.of(Enchantment.SHARPNESS, 1));
             case VINDICATOR -> new Gear(Material.DIAMOND_AXE, Map.of(Enchantment.SHARPNESS, 1));
             default -> new Gear(Material.DIAMOND_SWORD, Map.of(Enchantment.SHARPNESS, 1));
           };
@@ -110,6 +124,8 @@ record CombatLoadout(
         attackDamage == null ? 8.5 : attackDamage,
         rangedDamage,
         heavyAttackDamage,
+        groundSlamDamage,
+        chargeDamage,
         Map.copyOf(gear),
         abilities,
         abilityCooldown,
@@ -252,6 +268,8 @@ record CombatLoadout(
         attackDamage,
         rangedDamage,
         heavyAttackDamage,
+        readDamage(section, "ground-slam-damage"),
+        readDamage(section, "charge-damage"),
         Map.copyOf(equipment),
         java.util.List.copyOf(abilities),
         cooldown,
@@ -264,10 +282,13 @@ record CombatLoadout(
     section.set("attack-damage", attackDamage);
     section.set("ranged-damage", rangedDamage);
     section.set("heavy-attack-damage", heavyAttackDamage);
+    section.set("ground-slam-damage", groundSlamDamage);
+    section.set("charge-damage", chargeDamage);
     if (!abilities.isEmpty()) {
       section.set("abilities", abilities.stream().map(Enum::name).toList());
-      section.set("ability-cooldown-seconds", abilityCooldown);
     }
+    if (!abilities.isEmpty() || abilityCooldown != 12)
+      section.set("ability-cooldown-seconds", abilityCooldown);
     if (rangedMultiplier != 1) section.set("ranged-multiplier", rangedMultiplier);
     if (!equipment.isEmpty()) {
       ConfigurationSection configured = section.createSection("equipment");
@@ -288,10 +309,22 @@ record CombatLoadout(
     return attackDamage == null ? rank.attack() : attackDamage;
   }
 
+  boolean usesHeavyStrike(Rank rank) {
+    return abilities.isEmpty() && heavyAttackDamageFor(rank) > 0;
+  }
+
   double heavyAttackDamageFor(Rank rank) {
     return rank == Rank.S
         ? (heavyAttackDamage == null ? DEFAULT_HEAVY_DAMAGE : heavyAttackDamage)
         : 0;
+  }
+
+  double groundSlamDamageFor(Rank rank) {
+    return groundSlamDamage == null ? attackDamageFor(rank) * 1.25 : groundSlamDamage;
+  }
+
+  double chargeDamageFor(Rank rank) {
+    return chargeDamage == null ? attackDamageFor(rank) : chargeDamage;
   }
 
   private static Double readDamage(ConfigurationSection section, String key) {
@@ -328,7 +361,7 @@ record CombatLoadout(
           case S -> "DIAMOND";
         };
     Map<Slot, Gear> equipment = new EnumMap<>(Slot.class);
-    if (mob == EntityType.WOLF) {
+    if (naturalKit(mob)) {
       for (Slot slot : Slot.values()) equipment.put(slot, Gear.EMPTY);
       return new CombatLoadout(rank.health(), rank.attack(), null, null, Map.copyOf(equipment));
     }
@@ -353,9 +386,18 @@ record CombatLoadout(
     return new Gear(Material.valueOf(tier + "_" + piece), Map.of());
   }
 
+  private static boolean naturalKit(EntityType mob) {
+    return mob == EntityType.WOLF || mob == EntityType.WITCH || mob == EntityType.EVOKER;
+  }
+
   private static Gear defaultWeapon(Rank rank, EntityType mob) {
     if (mob == EntityType.PILLAGER) return new Gear(Material.CROSSBOW, Map.of());
-    if (mob == EntityType.SKELETON || mob == EntityType.STRAY) {
+    if (mob == EntityType.FROSTBITE) return new Gear(Material.ICE_BALL, Map.of());
+    if (mob == EntityType.PIGLIN_BRUTE) return new Gear(Material.GOLDEN_AXE, Map.of());
+    if (mob == EntityType.SKELETON
+        || mob == EntityType.STRAY
+        || mob == EntityType.BOGGED
+        || mob == EntityType.PARCHED) {
       int power =
           switch (rank) {
             case D -> 0;

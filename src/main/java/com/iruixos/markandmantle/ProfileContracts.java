@@ -56,6 +56,7 @@ final class ProfileContracts {
     YamlConfiguration encounters = bundled(plugin, "encounter-defaults.yml");
     YamlConfiguration advanced = bundled(plugin, "encounter-dev9.yml");
     YamlConfiguration previousBalance = null;
+    YamlConfiguration previousRoster = null;
     Map<Path, String> backupSuffixes = new LinkedHashMap<>();
     YamlConfiguration legacy = null;
     YamlConfiguration legacyDefaults = null;
@@ -124,6 +125,14 @@ final class ProfileContracts {
       boolean balanceChanged = false;
       boolean updateGear = migrations.schedule(Update.GEAR, profile, freshTemplate);
       boolean updateBalance = migrations.schedule(Update.A_COMBAT, profile, freshTemplate);
+      boolean updateRoster = migrations.schedule(Update.BOUNTY_BALANCE, profile, freshTemplate);
+      boolean rosterChanged = false;
+      ConfigurationSection prior = null;
+      if (!freshTemplate && (updateBalance || updateRoster)) {
+        if (previousRoster == null)
+          previousRoster = bundled(plugin, "migrations/1.1.1.yml");
+        prior = CatalogueBalance.previous(previousRoster, templateProfile);
+      }
       if (!freshTemplate && (updateGear || updateBalance)) {
         if (previousBalance == null)
           previousBalance = bundled(plugin, "migrations/rc21-a-rank.yml");
@@ -131,24 +140,26 @@ final class ProfileContracts {
         var previousKits = GuildData.child(previousBalance, "kits");
         if (updateGear) gearChanged = upgradeSingleTargetGear(catalogue, previous, previousKits);
         if (updateBalance) {
-          if (template == null) template = bundled(plugin, templateName);
-          balanceChanged = upgradeARank(catalogue, previous, previousKits, template);
-          if (ORIGINAL_PROFILES.contains(profile)) {
-            balanceChanged |=
-                upgradeARank(
-                    catalogue, previous, previousKits, GuildData.child(encounters, profile));
-            balanceChanged |=
-                upgradeARank(catalogue, previous, previousKits, GuildData.child(advanced, profile));
-          }
+          balanceChanged = upgradeARank(catalogue, previous, previousKits, prior);
         }
       }
+      if (!freshTemplate && updateRoster) {
+        if (template == null) template = bundled(plugin, templateName);
+        if (ORIGINAL_PROFILES.contains(profile)) {
+          addMissing(template, GuildData.child(encounters, profile));
+          addMissing(template, GuildData.child(advanced, profile));
+        }
+        rosterChanged = CatalogueBalance.upgrade(catalogue, prior, template);
+      }
       if (!pending.containsKey(path)
-          && (packsChanged || advancedChanged || captainChanged || gearChanged || balanceChanged)) {
+          && (packsChanged || advancedChanged || captainChanged || gearChanged || balanceChanged
+              || rosterChanged)) {
         encounterUpdates.put(path, catalogue);
         if (captainChanged) backupSuffixes.put(path, ".pre-dev18.1");
         else if (gearChanged) backupSuffixes.put(path, ".pre-dev18");
         else if (advancedChanged) backupSuffixes.put(path, ".pre-dev9");
         else if (!packsChanged && balanceChanged) backupSuffixes.put(path, ".pre-rc22");
+        else if (!packsChanged && rosterChanged) backupSuffixes.put(path, ".pre-1.1.2");
       }
       try {
         result.put(profile, parse(profile, catalogue));
@@ -352,7 +363,7 @@ final class ProfileContracts {
     return changed;
   }
 
-  private static boolean sameSettings(ConfigurationSection left, ConfigurationSection right) {
+  static boolean sameSettings(ConfigurationSection left, ConfigurationSection right) {
     if (!left.getKeys(false).equals(right.getKeys(false))) return false;
     for (String key : left.getKeys(false)) {
       if (left.get(key) instanceof ConfigurationSection child) {
@@ -500,7 +511,7 @@ final class ProfileContracts {
     return yaml;
   }
 
-  private static void copy(ConfigurationSection source, ConfigurationSection target) {
+  static void copy(ConfigurationSection source, ConfigurationSection target) {
     for (String key : source.getKeys(false)) {
       ConfigurationSection child = source.getConfigurationSection(key);
       if (child != null) copy(child, target.createSection(key));

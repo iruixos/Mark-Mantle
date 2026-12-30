@@ -2827,9 +2827,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private void showContractBrief(Player player, Offer offer, boolean hasLedger) {
-    Contract contract = offer.contract();
-    Rank rank = offer.station().rank();
     UUID id = player.getUniqueId();
+    Contract contract = data.encounterFor(id, offer.contract());
+    Rank rank = offer.station().rank();
     String party =
         contract.minPartySize() == 1
             ? "Solo or party"
@@ -2858,6 +2858,20 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                         targets)
                     .color(NamedTextColor.WHITE))
             .append(Component.text("\n" + contract.clue(), NamedTextColor.WHITE));
+    if (contract.members().stream().anyMatch(m -> m.combat().usesHeavyStrike(rank)))
+      brief =
+          brief.append(
+              Component.text(
+                  "\nHeavy Strike can be lethal. Leave the blue ring or get behind solid cover"
+                      + " within two seconds.",
+                  NamedTextColor.RED));
+    if (offer.contract().evokerSlot() >= 0)
+      brief =
+          brief.append(
+              Component.text(
+                  "\nOne Evoker can join a party hunt. A Witch takes its place for solo hunters"
+                      + " or while the Evoker is assigned.",
+                  NamedTextColor.GOLD));
     if (rank == Rank.A
         && !contract.pack()
         && contract.combat().abilities().isEmpty()
@@ -3383,7 +3397,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             huntId,
             offer.station().hall().id(),
             offer.station().rank(),
-            scaledContract(offer.contract(), rank, size),
+            scaledContract(data.encounterFor(player.getUniqueId(), offer.contract()), rank, size),
             x,
             z,
             searchRadius,

@@ -1,0 +1,944 @@
+# Shipped 1.1.1 combat and escort settings, used only for one-time field comparisons.
+# Only changed contracts appear here. Equipment and loadouts are shared across profiles.
+equipment:
+  kit-1:
+    helmet: {material: LEATHER_HELMET}
+    chestplate: {material: LEATHER_CHESTPLATE}
+    leggings: {material: AIR}
+    boots: {material: AIR}
+    main-hand: {material: WOODEN_SWORD}
+    off-hand: {material: AIR}
+  kit-2:
+    helmet: {material: CHAINMAIL_HELMET}
+    chestplate: {material: CHAINMAIL_CHESTPLATE}
+    leggings: {material: AIR}
+    boots: {material: AIR}
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 1}}
+    off-hand: {material: AIR}
+  kit-3:
+    helmet: {material: CHAINMAIL_HELMET}
+    chestplate: {material: CHAINMAIL_CHESTPLATE}
+    leggings: {material: AIR}
+    boots: {material: AIR}
+    main-hand: {material: STONE_SWORD}
+    off-hand: {material: AIR}
+  kit-4:
+    helmet: {material: IRON_HELMET}
+    chestplate: {material: IRON_CHESTPLATE}
+    leggings: {material: IRON_LEGGINGS}
+    boots: {material: AIR}
+    main-hand: {material: IRON_SWORD}
+    off-hand: {material: AIR}
+  kit-5:
+    helmet: {material: IRON_HELMET}
+    chestplate: {material: IRON_CHESTPLATE}
+    leggings: {material: IRON_LEGGINGS}
+    boots: {material: AIR}
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+    off-hand: {material: AIR}
+  kit-6:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+    main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+    off-hand: {material: AIR}
+  kit-7:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+    main-hand: {material: DIAMOND_SWORD, enchantments: {'minecraft:sharpness': 1}}
+    off-hand: {material: AIR}
+  kit-8:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS, enchantments: {'minecraft:feather_falling': 1}}
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+    off-hand: {material: AIR}
+  kit-9:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS}
+    main-hand: {material: DIAMOND_SWORD}
+    off-hand: {material: AIR}
+  kit-10:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS}
+    main-hand: {material: DIAMOND_AXE}
+    off-hand: {material: AIR}
+  kit-11:
+    helmet: {material: DIAMOND_HELMET}
+    chestplate: {material: DIAMOND_CHESTPLATE}
+    leggings: {material: DIAMOND_LEGGINGS}
+    boots: {material: DIAMOND_BOOTS}
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 3}}
+    off-hand: {material: AIR}
+  kit-12:
+    main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+  kit-13:
+    main-hand: {material: DIAMOND_SWORD}
+    helmet: {material: DIAMOND_HELMET}
+  kit-14:
+    main-hand: {material: DIAMOND_SWORD, enchantments: {sharpness: 2}}
+  kit-15:
+    chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+  kit-16:
+    main-hand: {material: BOW, enchantments: {'minecraft:power': 2}}
+  kit-17:
+    chestplate: {material: DIAMOND_CHESTPLATE, enchantments: {'minecraft:protection': 1}}
+    main-hand: {material: DIAMOND_AXE, enchantments: {'minecraft:sharpness': 1}}
+  kit-18:
+    main-hand: {material: DIAMOND_AXE}
+loadouts:
+  loadout-1: {health: 24, attack-damage: 4, kit: kit-1}
+  loadout-2: {health: 28, attack-damage: 5, kit: kit-1}
+  loadout-3: {health: 25, attack-damage: 3, kit: kit-1}
+  loadout-4: {health: 27, attack-damage: 4, kit: kit-1}
+  loadout-5: {health: 38, attack-damage: 5, kit: kit-2}
+  loadout-6: {health: 33, attack-damage: 4, kit: kit-3}
+  loadout-7: {health: 35, attack-damage: 5, kit: kit-2}
+  loadout-8: {health: 37, attack-damage: 6, kit: kit-3}
+  loadout-9: {health: 48, attack-damage: 7, kit: kit-4}
+  loadout-10: {health: 49, attack-damage: 7, kit: kit-5}
+  loadout-11: {health: 51, attack-damage: 8, kit: kit-4}
+  loadout-12: {health: 69, attack-damage: 8.5, kit: kit-6}
+  loadout-13: {health: 69, attack-damage: 8.5, kit: kit-7}
+  loadout-14: {health: 67, attack-damage: 8.5, kit: kit-6}
+  loadout-15: {health: 71, attack-damage: 9, kit: kit-7}
+  loadout-16: {health: 73, attack-damage: 8.5, kit: kit-8}
+  loadout-17: {health: 68, attack-damage: 7.5, kit: kit-6}
+  loadout-18: {health: 70, attack-damage: 8.5, kit: kit-6}
+  loadout-19: {health: 72, attack-damage: 9, kit: kit-7}
+  loadout-20: {health: 90, attack-damage: 10, heavy-attack-damage: 9, kit: kit-9}
+  loadout-21: {health: 88, attack-damage: 10, heavy-attack-damage: 9, kit: kit-9}
+  loadout-22: {health: 90, attack-damage: 10, heavy-attack-damage: 9, kit: kit-10}
+  loadout-23: {health: 92, attack-damage: 11, heavy-attack-damage: 9, kit: kit-9}
+  loadout-24: {health: 94, attack-damage: 10, heavy-attack-damage: 9, kit: kit-10}
+  loadout-25: {health: 89, attack-damage: 9, heavy-attack-damage: 9, kit: kit-11}
+  loadout-26: {health: 91, attack-damage: 10, heavy-attack-damage: 9, kit: kit-9}
+  loadout-27: {health: 93, attack-damage: 11, heavy-attack-damage: 9, kit: kit-9}
+  loadout-28: {health: 52, attack-damage: 8.5, kit: kit-12}
+  loadout-29: {health: 75, attack-damage: 10, heavy-attack-damage: 9, kit: kit-13}
+  loadout-30: {health: 48, attack-damage: 7, abilities: [CHARGE, SHIELD], ability-cooldown-seconds: 14}
+  loadout-31: {health: 69, attack-damage: 9, abilities: [GROUND_SLAM, REINFORCEMENTS], ability-cooldown-seconds: 12}
+  loadout-32: {health: 100, attack-damage: 12, abilities: [CHARGE, GROUND_SLAM, SHIELD, HEAL], ability-cooldown-seconds: 12, kit: kit-14}
+  loadout-33: {health: 26, attack-damage: 4, kit: kit-1}
+  loadout-34: {health: 34, attack-damage: 5, kit: kit-2}
+  loadout-35: {health: 38, attack-damage: 5, kit: kit-3}
+  loadout-36: {health: 33, attack-damage: 4, kit: kit-2}
+  loadout-37: {health: 46, attack-damage: 7, kit: kit-4}
+  loadout-38: {health: 50, attack-damage: 8, kit: kit-5}
+  loadout-39: {health: 49, attack-damage: 7, kit: kit-4}
+  loadout-40: {health: 51, attack-damage: 8, kit: kit-5}
+  loadout-41: {health: 71, attack-damage: 9, kit: kit-6}
+  loadout-42: {health: 68, attack-damage: 7.5, kit: kit-7}
+  loadout-43: {health: 94, attack-damage: 10, heavy-attack-damage: 9, kit: kit-9}
+  loadout-44: {health: 89, attack-damage: 9, heavy-attack-damage: 9, kit: kit-9}
+  loadout-45: {health: 91, attack-damage: 10, heavy-attack-damage: 9, kit: kit-10}
+  loadout-46: {health: 90, attack-damage: 10, heavy-attack-damage: 9, kit: kit-11}
+  loadout-47: {health: 36, attack-damage: 6, kit: kit-3}
+  loadout-48: {health: 35, attack-damage: 5, kit: kit-3}
+  loadout-49: {health: 34, attack-damage: 5, kit: kit-3}
+  loadout-50: {health: 47, attack-damage: 6, kit: kit-5}
+  loadout-51: {health: 71, attack-damage: 9, kit: kit-8}
+  loadout-52: {health: 73, attack-damage: 8.5, kit: kit-7}
+  loadout-53: {health: 72, attack-damage: 9, kit: kit-8}
+  loadout-54: {health: 88, attack-damage: 10, heavy-attack-damage: 9, kit: kit-11}
+  loadout-55: {health: 26, attack-damage: 4}
+  loadout-56: {health: 34, attack-damage: 5}
+  loadout-57: {health: 37, attack-damage: 6}
+  loadout-58: {health: 50, attack-damage: 8}
+  loadout-59: {health: 49, attack-damage: 7}
+  loadout-60: {health: 51, attack-damage: 8}
+  loadout-61: {health: 69, attack-damage: 8.5, kit: kit-15}
+  loadout-62: {health: 69, attack-damage: 8.5, abilities: [SHIELD], ability-cooldown-seconds: 14, kit: kit-15}
+  loadout-63: {health: 67, attack-damage: 8.5, abilities: [CHARGE], ability-cooldown-seconds: 14, kit: kit-15}
+  loadout-64: {health: 69, attack-damage: 8.5, kit: kit-16}
+  loadout-65: {health: 71, attack-damage: 9, kit: kit-15}
+  loadout-66: {health: 73, attack-damage: 8.5, abilities: [GROUND_SLAM], ability-cooldown-seconds: 14, kit: kit-17}
+  loadout-67: {health: 68, attack-damage: 7.5, ranged-damage: 6.5}
+  loadout-68: {health: 70, attack-damage: 8.5, kit: kit-15}
+  loadout-69: {health: 72, attack-damage: 9, abilities: [CHARGE], ability-cooldown-seconds: 14, kit: kit-15}
+  loadout-70: {health: 90, attack-damage: 10, abilities: [GROUND_SLAM], ability-cooldown-seconds: 12}
+  loadout-71: {health: 90, attack-damage: 10, abilities: [CHARGE, SHIELD], ability-cooldown-seconds: 12}
+  loadout-72: {health: 88, attack-damage: 10}
+  loadout-73: {health: 90, attack-damage: 10}
+  loadout-74: {health: 92, attack-damage: 11}
+  loadout-75: {health: 94, attack-damage: 10, abilities: [HEAL], ability-cooldown-seconds: 12}
+  loadout-76: {health: 89, attack-damage: 9, abilities: [CHARGE], ability-cooldown-seconds: 12, kit: kit-18}
+  loadout-77: {health: 91, attack-damage: 10, abilities: [GROUND_SLAM], ability-cooldown-seconds: 12}
+  loadout-78: {health: 93, attack-damage: 11}
+  loadout-79: {health: 69, attack-damage: 9, abilities: [GROUND_SLAM, REINFORCEMENTS], ability-cooldown-seconds: 12, kit: kit-12}
+  loadout-80: {health: 48, attack-damage: 7, abilities: [CHARGE], ability-cooldown-seconds: 14}
+  loadout-81: {health: 67, attack-damage: 8.5, abilities: [GROUND_SLAM, REINFORCEMENTS], ability-cooldown-seconds: 16, kit: kit-6}
+  loadout-82: {health: 69, attack-damage: 9, abilities: [REINFORCEMENTS], ability-cooldown-seconds: 12, kit: kit-12}
+  loadout-83: {health: 90, attack-damage: 10, heavy-attack-damage: 9, abilities: [CHARGE, SHIELD], ability-cooldown-seconds: 14, kit: kit-10}
+  loadout-84: {health: 93, attack-damage: 11, heavy-attack-damage: 9, abilities: [CHARGE, HEAL], ability-cooldown-seconds: 14, kit: kit-9}
+  loadout-85: {health: 100, attack-damage: 12, abilities: [GROUND_SLAM, SHIELD, HEAL], ability-cooldown-seconds: 12, kit: kit-14}
+  loadout-86: {health: 50, attack-damage: 8, kit: kit-4}
+  loadout-87: {health: 46, attack-damage: 8, kit: kit-5}
+  loadout-88: {health: 73, attack-damage: 8.5, kit: kit-6}
+  loadout-89: {health: 70, attack-damage: 8.5, kit: kit-7}
+  loadout-90: {health: 71, attack-damage: 8.5, kit: kit-7}
+  loadout-91: {health: 67, attack-damage: 9, kit: kit-7}
+  loadout-92: {health: 94, attack-damage: 10, heavy-attack-damage: 9, kit: kit-11}
+  loadout-93: {health: 93, attack-damage: 11, heavy-attack-damage: 9, kit: kit-10}
+  loadout-94: {health: 92, attack-damage: 10, heavy-attack-damage: 9, kit: kit-11}
+  loadout-95: {health: 88, attack-damage: 11, heavy-attack-damage: 9, kit: kit-9}
+profiles:
+  frontier:
+    briar-pickpocket: {rank: D, mob: ZOMBIE, loadout: loadout-1}
+    lantern-snatcher: {rank: D, mob: ZOMBIE, loadout: loadout-2}
+    oakroad-deserter: {rank: D, mob: ZOMBIE, loadout: loadout-3}
+    ditch-runner: {rank: D, mob: ZOMBIE, loadout: loadout-4}
+    blackthorn-sentry: {rank: C, mob: SKELETON, loadout: loadout-5}
+    rookwood-marauder: {rank: C, mob: ZOMBIE, loadout: loadout-6}
+    crossroads-stalker: {rank: C, mob: SKELETON, loadout: loadout-7}
+    fernvale-outlaw: {rank: C, mob: ZOMBIE, loadout: loadout-8}
+    iron-roamer: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    ironbark-renegade: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    crowfen-marksman: {rank: B, mob: SKELETON, loadout: loadout-10}
+    rusted-castellan: {rank: B, mob: ZOMBIE, loadout: loadout-11}
+    ravine-captain: {rank: A, mob: HUSK, loadout: loadout-12}
+    watch-breaker: {rank: A, mob: HUSK, loadout: loadout-13}
+    briarhold-captain: {rank: A, mob: VINDICATOR, loadout: loadout-14}
+    thorncrest-executioner: {rank: A, mob: VINDICATOR, loadout: loadout-12}
+    hollowpath-commander: {rank: A, mob: ZOMBIE, loadout: loadout-15}
+    blackwood-huntmaster: {rank: A, mob: SKELETON, loadout: loadout-16, clue: Local woodland patrols issued this notice. Look for signs of an encampment in the marked area. Be prepared for reinforcements.}
+    stonegate-usurper: {rank: A, mob: VINDICATOR, loadout: loadout-17}
+    crowbanner-lieutenant: {rank: A, mob: VINDICATOR, loadout: loadout-18}
+    old-watch-revenant: {rank: A, mob: WITHER_SKELETON, loadout: loadout-19}
+    greenmantle-breaker: {rank: A, mob: ZOMBIE, loadout: loadout-13}
+    ashen-marshal: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Bring your best gear. Watch the ground and move when the target prepares a heavy strike.}
+    hollow-king: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Bring your best gear. Watch the ground and move when the target prepares a heavy strike.}
+    thorncrown-regent: {rank: S, mob: WITHER_SKELETON, loadout: loadout-21, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    ironwood-castellan: {rank: S, mob: VINDICATOR, loadout: loadout-22, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    black-banner-sovereign: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23}
+    oathless-champion: {rank: S, mob: VINDICATOR, loadout: loadout-24, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    hollow-oak-lich: {rank: S, mob: SKELETON, loadout: loadout-25, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    dreadwood-marshal: {rank: S, mob: WITHER_SKELETON, loadout: loadout-26}
+    warden-of-broken-roads: {rank: S, mob: ZOMBIE, loadout: loadout-27, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    nightfall-tyrant: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Local woodland patrols issued this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    dev5-mercenary-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-28
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Company Sharpshooter
+          mob: PILLAGER
+          count: 3
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    dev5-undead-legion:
+      rank: S
+      mob: ZOMBIE
+      loadout: loadout-29
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Legion Soldier
+          mob: ZOMBIE
+          count: 4
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+    dev9-elite-guard:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-30
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 2
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 1
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    dev9-banner-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-31
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 2
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 2
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    dev9-elite-host:
+      rank: S
+      mob: WITHER_SKELETON
+      loadout: loadout-32
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 3
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 2
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  badlands:
+    drygulch-runner: {rank: D, mob: HUSK, loadout: loadout-2}
+    cinder-trail-thief: {rank: D, mob: HUSK, loadout: loadout-3}
+    cracked-road-bandit: {rank: D, mob: HUSK, loadout: loadout-33}
+    sunken-marksman: {rank: C, mob: SKELETON, loadout: loadout-34}
+    ochre-sentry: {rank: C, mob: HUSK, loadout: loadout-35}
+    droughtwatch-bow: {rank: C, mob: SKELETON, loadout: loadout-36}
+    saltbone-skirmisher: {rank: C, mob: SKELETON, loadout: loadout-34}
+    rust-canyon-reaver: {rank: B, mob: HUSK, loadout: loadout-37}
+    saffron-ridge-hunter: {rank: B, mob: SKELETON, loadout: loadout-38}
+    clayplate-sentinel: {rank: B, mob: HUSK, loadout: loadout-39}
+    sunscar-sharpshot: {rank: B, mob: SKELETON, loadout: loadout-40}
+    canyon-captain: {rank: A, mob: VINDICATOR, loadout: loadout-12}
+    watch-breaker: {rank: A, mob: HUSK, loadout: loadout-13}
+    ochre-banner-captain: {rank: A, mob: VINDICATOR, loadout: loadout-14}
+    bloodmesa-commander: {rank: A, mob: HUSK, loadout: loadout-13}
+    sunspire-lieutenant: {rank: A, mob: VINDICATOR, loadout: loadout-41}
+    saltwind-huntmaster: {rank: A, mob: SKELETON, loadout: loadout-16}
+    cinder-canyon-breaker: {rank: A, mob: HUSK, loadout: loadout-42}
+    rustgate-executioner: {rank: A, mob: VINDICATOR, loadout: loadout-18}
+    duststorm-warden: {rank: A, mob: HUSK, loadout: loadout-19}
+    redstone-castellan: {rank: A, mob: WITHER_SKELETON, loadout: loadout-13}
+    ashen-marshal: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    red-mesa-warlord: {rank: S, mob: HUSK, loadout: loadout-20, clue: Bring your best gear. Watch the ground and move when the target prepares a heavy strike.}
+    ember-dune-sultan: {rank: S, mob: HUSK, loadout: loadout-21, clue: Caravan guards filed this report. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    copper-crown-tyrant: {rank: S, mob: VINDICATOR, loadout: loadout-22, clue: Caravan guards filed this report. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    scorched-sun-regent: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23}
+    obsidian-mesa-warden: {rank: S, mob: WITHER_SKELETON, loadout: loadout-43, clue: Caravan guards filed this report. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    dustveil-sovereign: {rank: S, mob: HUSK, loadout: loadout-44, clue: Caravan guards filed this report. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    last-oasis-conqueror: {rank: S, mob: VINDICATOR, loadout: loadout-45, clue: Caravan guards filed this report. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    sunken-citadel-revenant: {rank: S, mob: WITHER_SKELETON, loadout: loadout-27}
+    crimson-sand-monarch: {rank: S, mob: SKELETON, loadout: loadout-46}
+    dev5-mercenary-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-28
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Company Sharpshooter
+          mob: PILLAGER
+          count: 3
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    dev5-undead-legion:
+      rank: S
+      mob: HUSK
+      loadout: loadout-29
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Legion Soldier
+          mob: HUSK
+          count: 4
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+    dev9-elite-guard:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-30
+      companions:
+        melee:
+          name: Elite Guard
+          mob: HUSK
+          count: 2
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 1
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    dev9-banner-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-31
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: HUSK
+          count: 2
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 2
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    dev9-elite-host:
+      rank: S
+      mob: HUSK
+      loadout: loadout-32
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: HUSK
+          count: 3
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: SKELETON
+          count: 2
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  frost:
+    snowdrift-sneak: {rank: D, mob: ZOMBIE, loadout: loadout-1}
+    rimefoot-thief: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    frozen-pass-lurker: {rank: D, mob: ZOMBIE, loadout: loadout-4}
+    sleet-cloak-deserter: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    whiteout-scout: {rank: C, mob: STRAY, loadout: loadout-34}
+    northwind-fugitive: {rank: C, mob: ZOMBIE, loadout: loadout-47, clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch for ambushes and use nearby cover.}
+    rimeveil-scout: {rank: C, mob: STRAY, loadout: loadout-36}
+    coldwatch-raider: {rank: C, mob: ZOMBIE, loadout: loadout-48}
+    icefall-skirmisher: {rank: C, mob: ZOMBIE, loadout: loadout-49, clue: Northern scouts delivered this notice. Survey the marked area carefully. Watch for ambushes and use nearby cover.}
+    iron-roamer: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    frostiron-reaver: {rank: B, mob: ZOMBIE, loadout: loadout-37}
+    permafrost-sentinel: {rank: B, mob: STRAY, loadout: loadout-50}
+    shiversteel-renegade: {rank: B, mob: ZOMBIE, loadout: loadout-39}
+    icebound-captain: {rank: A, mob: VINDICATOR, loadout: loadout-12, clue: Approach carefully. The target is known to call for help when wounded.}
+    ravine-captain: {rank: A, mob: HUSK, loadout: loadout-12}
+    glacierhold-captain: {rank: A, mob: VINDICATOR, loadout: loadout-14}
+    winterpass-commander: {rank: A, mob: VINDICATOR, loadout: loadout-12}
+    snowblind-huntmaster: {rank: A, mob: STRAY, loadout: loadout-51}
+    icewall-breaker: {rank: A, mob: ZOMBIE, loadout: loadout-52}
+    boreal-castellan: {rank: A, mob: WITHER_SKELETON, loadout: loadout-42}
+    frostgate-executioner: {rank: A, mob: VINDICATOR, loadout: loadout-18}
+    pale-banner-lieutenant: {rank: A, mob: STRAY, loadout: loadout-53}
+    stormpeak-warden: {rank: A, mob: ZOMBIE, loadout: loadout-13, clue: Northern scouts delivered this notice. Look for signs of an encampment in the marked area. Be prepared for reinforcements.}
+    winter-warden: {rank: S, mob: STRAY, loadout: loadout-46, clue: Bring your best gear. Watch the ground and move when the target prepares a heavy strike.}
+    hollow-king: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Bring your best gear. Watch the ground and move when the target prepares a heavy strike.}
+    glacier-crown-sovereign: {rank: S, mob: STRAY, loadout: loadout-54}
+    frostveil-monarch: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    black-ice-regent: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    northern-oathbreaker: {rank: S, mob: VINDICATOR, loadout: loadout-24, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    white-storm-tyrant: {rank: S, mob: STRAY, loadout: loadout-25}
+    frozen-throne-revenant: {rank: S, mob: WITHER_SKELETON, loadout: loadout-26, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    last-winter-champion: {rank: S, mob: ZOMBIE, loadout: loadout-27, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    aurora-warlord: {rank: S, mob: VINDICATOR, loadout: loadout-22, clue: Northern scouts delivered this notice. Search the marked area for a fortified position. Bring your best gear and watch for heavy strikes.}
+    dev5-mercenary-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-28
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Company Sharpshooter
+          mob: PILLAGER
+          count: 3
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    dev5-undead-legion:
+      rank: S
+      mob: ZOMBIE
+      loadout: loadout-29
+      clue: Search the marked area. All members of this encounter must be defeated.
+      companions:
+        group:
+          name: Legion Soldier
+          mob: STRAY
+          count: 4
+          combat: {health: 38, attack-damage: 8, ranged-damage: 5, heavy-attack-damage: 0}
+    dev9-elite-guard:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-30
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 2
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: STRAY
+          count: 1
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    dev9-banner-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-31
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 2
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: STRAY
+          count: 2
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    dev9-elite-host:
+      rank: S
+      mob: WITHER_SKELETON
+      loadout: loadout-32
+      clue: Defeat the leader and all marked companions in the search area.
+      companions:
+        melee:
+          name: Elite Guard
+          mob: ZOMBIE
+          count: 3
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        ranged:
+          name: Veteran Marksman
+          mob: STRAY
+          count: 2
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  savannah:
+    bellstrap-cutter: {rank: D, mob: ZOMBIE, loadout: loadout-55}
+    honeycomb-jack: {rank: D, mob: ZOMBIE, loadout: loadout-55}
+    ochre-bow: {rank: C, mob: SKELETON, loadout: loadout-56}
+    false-waterwarden: {rank: C, mob: ZOMBIE, loadout: loadout-57}
+    longshadow-archer: {rank: B, mob: SKELETON, loadout: loadout-58}
+    flint-nock: {rank: B, mob: SKELETON, loadout: loadout-59}
+    copper-yoke-champion: {rank: B, mob: ZOMBIE, loadout: loadout-60}
+    noon-captain: {rank: A, mob: HUSK, loadout: loadout-61}
+    brass-escutcheon: {rank: A, mob: ZOMBIE, loadout: loadout-62}
+    red-spurs: {rank: A, mob: HUSK, loadout: loadout-63}
+    acacia-longbow: {rank: A, mob: SKELETON, loadout: loadout-64}
+    high-warden-of-the-kilns: {rank: A, mob: ZOMBIE, loadout: loadout-65}
+    threshing-hammer: {rank: A, mob: HUSK, loadout: loadout-66}
+    last-light-captain: {rank: A, mob: PILLAGER, loadout: loadout-67}
+    drought-regent: {rank: A, mob: HUSK, loadout: loadout-68}
+    copperhorn-duelist: {rank: A, mob: ZOMBIE, loadout: loadout-69}
+    cinder-standard: {rank: A, mob: WITHER_SKELETON, loadout: loadout-61}
+    ember-crown: {rank: S, mob: WITHER_SKELETON, loadout: loadout-70}
+    marshal-of-the-last-herd: {rank: S, mob: HUSK, loadout: loadout-71}
+    sundial-king: {rank: S, mob: ZOMBIE, loadout: loadout-72}
+    gilt-fletching: {rank: S, mob: SKELETON, loadout: loadout-73}
+    ash-judge: {rank: S, mob: WITHER_SKELETON, loadout: loadout-74}
+    keeper-of-the-seven-wells: {rank: S, mob: HUSK, loadout: loadout-75}
+    hornbreaker: {rank: S, mob: VINDICATOR, loadout: loadout-76}
+    quarry-drum: {rank: S, mob: ZOMBIE, loadout: loadout-77}
+    black-kiln-sovereign: {rank: S, mob: WITHER_SKELETON, loadout: loadout-78}
+    long-march: {rank: S, mob: HUSK, loadout: loadout-73}
+    broken-yoke-patrol:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-30
+      companions:
+        harrow:
+          name: Harrow
+          mob: ZOMBIE
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        mallet:
+          name: Mallet
+          mob: ZOMBIE
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        tall-sedge:
+          name: Tall Sedge
+          mob: SKELETON
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    ivory-bell-company:
+      rank: A
+      mob: VINDICATOR
+      loadout: loadout-28
+      companions:
+        long-note:
+          name: Long Note
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        little-echo:
+          name: Little Echo
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        last-peal:
+          name: Last Peal
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    last-water-levy:
+      rank: A
+      mob: HUSK
+      loadout: loadout-79
+      companions:
+        bram-siltfoot:
+          name: Bram Siltfoot
+          mob: ZOMBIE
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        nessa-drycup:
+          name: Nessa Drycup
+          mob: ZOMBIE
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        first-draw:
+          name: First Draw
+          mob: SKELETON
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+        last-draw:
+          name: Last Draw
+          mob: SKELETON
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    cinder-muster:
+      rank: S
+      mob: ZOMBIE
+      loadout: loadout-29
+      companions:
+        the-miller:
+          name: The Miller
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        the-weigher:
+          name: The Weigher
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        the-thresher:
+          name: The Thresher
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        the-gleaner:
+          name: The Gleaner
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+    court-of-noon:
+      rank: S
+      mob: WITHER_SKELETON
+      loadout: loadout-32
+      companions:
+        first-shadow:
+          name: First Shadow
+          mob: ZOMBIE
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        short-shadow:
+          name: Short Shadow
+          mob: ZOMBIE
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        long-shadow:
+          name: Long Shadow
+          mob: ZOMBIE
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        eastward-eye:
+          name: Eastward Eye
+          mob: SKELETON
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+        westward-eye:
+          name: Westward Eye
+          mob: SKELETON
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  coast:
+    wickpin-nell: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    bess-butterweight: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    rusk-halfhitch: {rank: D, mob: ZOMBIE, loadout: loadout-3}
+    kit-waxthumb: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    morn-glasswick: {rank: C, mob: SKELETON, loadout: loadout-34}
+    sidra-long-loan: {rank: C, mob: SKELETON, loadout: loadout-34}
+    mara-underseal: {rank: C, mob: ZOMBIE, loadout: loadout-6}
+    hob-sweetbrine: {rank: C, mob: ZOMBIE, loadout: loadout-8}
+    ina-broadpalm: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    petrel-knox: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    corren-halfmast: {rank: B, mob: SKELETON, loadout: loadout-10}
+    varda-tarboot: {rank: B, mob: ZOMBIE, loadout: loadout-11}
+    the-bell-buoy-syndicate:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-80
+      companions:
+        piers-bellfound:
+          name: Piers Bellfound
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        heffa-ironlug:
+          name: Heffa Ironlug
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0, abilities: [SHIELD], ability-cooldown-seconds: 14}
+        yarrow-peal:
+          name: Yarrow Peal
+          mob: SKELETON
+          count: 1
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    captain-ossa-flint: {rank: A, mob: HUSK, loadout: loadout-12}
+    aldren-four-bells: {rank: A, mob: HUSK, loadout: loadout-13}
+    helka-sounding-lead: {rank: A, mob: ZOMBIE, loadout: loadout-81}
+    reeve-ferran-holt: {rank: A, mob: HUSK, loadout: loadout-12}
+    sable-cresset: {rank: A, mob: ZOMBIE, loadout: loadout-15, clue: Sable charged captains good silver to flash clear water over a shoal. Her signal crew rallies around the diamond coat.}
+    nera-yardsight: {rank: A, mob: SKELETON, loadout: loadout-16}
+    warden-rosk-bale: {rank: A, mob: HUSK, loadout: loadout-17}
+    asta-hammerlock: {rank: A, mob: ZOMBIE, loadout: loadout-18}
+    ysra-dead-reckoning: {rank: A, mob: WITHER_SKELETON, loadout: loadout-19}
+    tovan-black-draft: {rank: A, mob: ZOMBIE, loadout: loadout-13}
+    the-leeward-auction:
+      rank: A
+      mob: HUSK
+      loadout: loadout-28
+      companions:
+        caro-lotmark:
+          name: Caro Lotmark
+          mob: PILLAGER
+          count: 1
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        verne-gavel:
+          name: Verne Gavel
+          mob: PILLAGER
+          count: 1
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        linn-outbid:
+          name: Linn Outbid
+          mob: PILLAGER
+          count: 1
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    the-gannet-articles:
+      rank: A
+      mob: ZOMBIE
+      loadout: loadout-82
+      clue: Five wreckers signed the Gannet's charter in lampblack. Watch your footing when their captain calls the muster.
+      companions:
+        lettie-inkhorn:
+          name: Lettie Inkhorn
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        mossel-pike:
+          name: Mossel Pike
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0, abilities: [GROUND_SLAM], ability-cooldown-seconds: 12}
+        jem-gallnut:
+          name: Jem Gallnut
+          mob: SKELETON
+          count: 1
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+        fara-parchment:
+          name: Fara Parchment
+          mob: SKELETON
+          count: 1
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    admiral-senn-ashwake: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    ilva-last-light: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20, clue: Ilva put out seven beacon fires for seven purses of gold. A keeper marked where she came ashore to collect.}
+    morcant-tithebone: {rank: S, mob: WITHER_SKELETON, loadout: loadout-21}
+    jarl-caulker: {rank: S, mob: VINDICATOR, loadout: loadout-83}
+    pelra-the-red-pennant: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23}
+    odran-stormbond: {rank: S, mob: VINDICATOR, loadout: loadout-24}
+    evin-white-fletch: {rank: S, mob: SKELETON, loadout: loadout-25}
+    tasmin-the-ninth-toll: {rank: S, mob: WITHER_SKELETON, loadout: loadout-26}
+    borel-holdfast: {rank: S, mob: ZOMBIE, loadout: loadout-84}
+    vara-widowglass: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    the-keelhaul-court:
+      rank: S
+      mob: ZOMBIE
+      loadout: loadout-29
+      clue: Five drowned magistrates sit in judgment on dry land. Give their diamond-clad judge room when the ground flares.
+      companions:
+        ansel-tidemark:
+          name: Ansel Tidemark
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        doss-the-crier:
+          name: Doss the Crier
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        sabin-greywrit:
+          name: Sabin Greywrit
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        pella-crossgrain:
+          name: Pella Crossgrain
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+    the-admiralty-of-cinders:
+      rank: S
+      mob: WITHER_SKELETON
+      loadout: loadout-85
+      companions:
+        olin-coalstamp:
+          name: Olin Coalstamp
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0, abilities: [CHARGE], ability-cooldown-seconds: 12}
+        merrit-char:
+          name: Merrit Char
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        joan-sparblack:
+          name: Joan Sparblack
+          mob: ZOMBIE
+          count: 1
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        rhea-sootlace:
+          name: Rhea Sootlace
+          mob: SKELETON
+          count: 1
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+        vale-scorch:
+          name: Vale Scorch
+          mob: SKELETON
+          count: 1
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  mangrove-swamp:
+    annet-redthumb: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    bess-of-the-loose-knot: {rank: D, mob: ZOMBIE, loadout: loadout-4}
+    saffy-small-change: {rank: D, mob: ZOMBIE, loadout: loadout-33}
+    mayfly-tern: {rank: C, mob: SKELETON, loadout: loadout-34}
+    cora-forkroot: {rank: C, mob: ZOMBIE, loadout: loadout-47}
+    alba-kingfisher: {rank: C, mob: SKELETON, loadout: loadout-7}
+    perrin-spindle: {rank: C, mob: SKELETON, loadout: loadout-34}
+    rilla-polevault: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    edda-crooked-acre: {rank: B, mob: ZOMBIE, loadout: loadout-9}
+    lark-longcast: {rank: B, mob: SKELETON, loadout: loadout-38}
+    hester-eel-eye: {rank: B, mob: STRAY, loadout: loadout-10}
+    barlo-draychain: {rank: B, mob: ZOMBIE, loadout: loadout-11}
+    dolly-rammers-pile-crew:
+      rank: B
+      mob: VINDICATOR
+      loadout: loadout-30
+      companions:
+        flint-the-brace:
+          name: Flint the Brace
+          mob: HUSK
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        rook-rivet:
+          name: Rook Rivet
+          mob: ZOMBIE
+          combat: {health: 24, attack-damage: 5, heavy-attack-damage: 0}
+        lin-plumbline:
+          name: Lin Plumbline
+          mob: SKELETON
+          combat: {health: 22, ranged-damage: 5, heavy-attack-damage: 0}
+    captain-vela-inkflood: {rank: A, mob: HUSK, loadout: loadout-12}
+    maro-nine-fords: {rank: A, mob: HUSK, loadout: loadout-13}
+    gilda-copperleaf: {rank: A, mob: ZOMBIE, loadout: loadout-14}
+    nacre-blackvat: {rank: A, mob: HUSK, loadout: loadout-12}
+    dain-last-furrow: {rank: A, mob: ZOMBIE, loadout: loadout-15}
+    merle-heronbow: {rank: A, mob: SKELETON, loadout: loadout-16}
+    leda-fairmeasure: {rank: A, mob: ZOMBIE, loadout: loadout-17}
+    holt-hardpan: {rank: A, mob: HUSK, loadout: loadout-18}
+    osric-gallblack: {rank: A, mob: WITHER_SKELETON, loadout: loadout-19}
+    maud-of-the-long-tow: {rank: A, mob: ZOMBIE, loadout: loadout-13}
+    the-vermilion-freight-office:
+      rank: A
+      mob: HUSK
+      loadout: loadout-28
+      companions:
+        betta-barrelhoop:
+          name: Betta Barrelhoop
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        corwin-caskmark:
+          name: Corwin Caskmark
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+        zilla-stave:
+          name: Zilla Stave
+          mob: PILLAGER
+          combat: {health: 32, attack-damage: 6.5, ranged-damage: 5.5}
+    the-five-of-sedge-assize:
+      rank: A
+      mob: ZOMBIE
+      loadout: loadout-79
+      companions:
+        nessa-sealwax:
+          name: Nessa Sealwax
+          mob: HUSK
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        gil-garnish:
+          name: Gil Garnish
+          mob: ZOMBIE
+          combat: {health: 34, attack-damage: 7.5, heavy-attack-damage: 0}
+        hollis-writ:
+          name: Hollis Writ
+          mob: STRAY
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+        prue-redseal:
+          name: Prue Redseal
+          mob: SKELETON
+          combat: {health: 30, ranged-damage: 6.5, heavy-attack-damage: 0}
+    sable-mother-of-roots: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    lord-orren-of-the-ebb: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    vey-the-vat-saint: {rank: S, mob: WITHER_SKELETON, loadout: loadout-21}
+    ada-broadsluice: {rank: S, mob: HUSK, loadout: loadout-22}
+    king-isen-reedcrown: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23}
+    gannet-chainlord: {rank: S, mob: VINDICATOR, loadout: loadout-24}
+    yara-of-the-scarlet-weft: {rank: S, mob: SKELETON, loadout: loadout-25}
+    ossa-floodscribe: {rank: S, mob: WITHER_SKELETON, loadout: loadout-26}
+    brindle-tithe-eater: {rank: S, mob: ZOMBIE, loadout: loadout-27}
+    old-tamar-salt-tongue: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    the-undertow-burial-club:
+      rank: S
+      mob: ZOMBIE
+      loadout: loadout-29
+      companions:
+        moss-pallhook:
+          name: Moss Pallhook
+          mob: HUSK
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        ena-gravecloth:
+          name: Ena Gravecloth
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        dove-candlewick:
+          name: Dove Candlewick
+          mob: ZOMBIE
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+        voss-bellcord:
+          name: Voss Bellcord
+          mob: HUSK
+          combat: {health: 38, attack-damage: 8, heavy-attack-damage: 0}
+    the-indigo-succession:
+      rank: S
+      mob: WITHER_SKELETON
+      loadout: loadout-32
+      companions:
+        vinta-bluepalm:
+          name: Vinta Bluepalm
+          mob: ZOMBIE
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        ames-deepbath:
+          name: Ames Deepbath
+          mob: HUSK
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        sorel-coppervat:
+          name: Sorel Coppervat
+          mob: ZOMBIE
+          combat: {health: 45, attack-damage: 8, heavy-attack-damage: 0}
+        nim-bleachwind:
+          name: Nim Bleachwind
+          mob: STRAY
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+        tilda-shuttle:
+          name: Tilda Shuttle
+          mob: SKELETON
+          combat: {health: 36, ranged-damage: 8, heavy-attack-damage: 0}
+  starter-template:
+    wandering-cutpurse: {rank: D, mob: ZOMBIE, loadout: loadout-2}
+    roadside-sneak: {rank: D, mob: ZOMBIE, loadout: loadout-4}
+    distant-marksman: {rank: C, mob: SKELETON, loadout: loadout-5}
+    old-guard-deserter: {rank: C, mob: ZOMBIE, loadout: loadout-6}
+    fallen-guard: {rank: B, mob: ZOMBIE, loadout: loadout-86}
+    ironcloak-hunter: {rank: B, mob: SKELETON, loadout: loadout-87}
+    lost-company-captain: {rank: A, mob: VINDICATOR, loadout: loadout-14}
+    wandering-commander: {rank: A, mob: HUSK, loadout: loadout-13}
+    rogue-huntmaster: {rank: A, mob: SKELETON, loadout: loadout-51}
+    broken-standard: {rank: A, mob: VINDICATOR, loadout: loadout-88}
+    forsaken-lieutenant: {rank: A, mob: ZOMBIE, loadout: loadout-42}
+    tarnished-castellan: {rank: A, mob: WITHER_SKELETON, loadout: loadout-89}
+    greycloak-warden: {rank: A, mob: STRAY, loadout: loadout-53}
+    fallen-executioner: {rank: A, mob: VINDICATOR, loadout: loadout-12}
+    last-patrol-chief: {rank: A, mob: ZOMBIE, loadout: loadout-90}
+    exiled-sentinel: {rank: A, mob: HUSK, loadout: loadout-91}
+    forsaken-regent: {rank: S, mob: WITHER_SKELETON, loadout: loadout-21}
+    wandering-sovereign: {rank: S, mob: VINDICATOR, loadout: loadout-22}
+    fallen-monarch: {rank: S, mob: WITHER_SKELETON, loadout: loadout-23}
+    nameless-warden: {rank: S, mob: STRAY, loadout: loadout-92}
+    oathless-marshal: {rank: S, mob: HUSK, loadout: loadout-44}
+    broken-crown-champion: {rank: S, mob: ZOMBIE, loadout: loadout-26}
+    exiled-tyrant: {rank: S, mob: VINDICATOR, loadout: loadout-93}
+    twilight-revenant: {rank: S, mob: WITHER_SKELETON, loadout: loadout-20}
+    last-banner-lord: {rank: S, mob: STRAY, loadout: loadout-94}
+    forgotten-conqueror: {rank: S, mob: HUSK, loadout: loadout-95}
