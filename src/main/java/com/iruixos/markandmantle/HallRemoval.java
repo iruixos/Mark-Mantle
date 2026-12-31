@@ -27,13 +27,30 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.persistence.PersistentDataType;
 
 final class HallRemoval {
-  private static final int VERSION = 3;
+  private static final int VERSION = 4;
   private static final Pattern TRANSIENT_PROPERTIES =
       Pattern.compile("(open|powered|lit|occupied|has_book)=[^,\\]]+,?");
 
-  private record Change(Point point, String before, String generated, String metadata) {}
+  record Change(Point point, String before, String generated, String metadata) {}
 
-  private record Record(int version, int boardVersion, List<Change> changes) {}
+  // A v4 file retains the original layer (including its metadata dialect) and a sparse
+  // second layer. The latter's "before" is the exact pre-upgrade state for crash replay.
+  record Record(
+      int version,
+      int boardVersion,
+      List<Change> changes,
+      int structureVersion,
+      List<Change> expansion) {
+    Record(int version, int boardVersion, List<Change> changes) {
+      this(version, boardVersion, changes, 1, List.of());
+    }
+
+    Record expand(List<Change> edits) {
+      if (structureVersion != 1 || edits.isEmpty())
+        throw new IllegalArgumentException("Invalid expansion layer");
+      return new Record(version, boardVersion, changes, 2, List.copyOf(edits));
+    }
+  }
 
   record Result(
       int reverted, int skipped, boolean recorded, org.bukkit.util.BoundingBox footprint) {}
@@ -49,13 +66,23 @@ final class HallRemoval {
     if (!Files.notExists(file)) throw new java.nio.file.FileAlreadyExistsException(file.toString());
     if (plan.edits().isEmpty())
       throw new IOException("Cannot record a hall without terrain edits.");
-    var labels = HallBuilder.signLabels(plan.hall());
-    HallStyle style = plan.hall().layout().style;
-    var standards = work.main(() -> style.standards(plan.hall()));
+    var changes = describe(plan.hall(), plan.edits(), plan.before(), work);
+    var record =
+        new Record(
+            3, plan.hall().boardVersion(), changes, plan.hall().structureVersion(), List.of());
+    HallJournal.atomicCreate(file, stream -> write(stream, plan.hall(), record));
+  }
+
+  static List<Change> describe(
+      Hall hall, Map<Point, BlockData> edits, Map<Point, String> before, HallWork work)
+      throws IOException {
+    var labels = HallBuilder.signLabels(hall);
+    HallStyle style = hall.layout().style;
+    var standards = work.main(() -> style.standards(hall));
     var defaults = new HashMap<String, String>();
-    var changes = new java.util.ArrayList<Change>();
+    var changes = new ArrayList<Change>();
     work.each(
-        plan.edits().entrySet(),
+        edits.entrySet(),
         () -> {},
         entry -> {
           Point p = entry.getKey();
@@ -65,26 +92,59 @@ final class HallRemoval {
               defaults.computeIfAbsent(shape, ignored -> expectedMetadata(data, null));
           if (labels.containsKey(p)) metadata = expectedMetadata(data, labels.get(p));
           if (standards.contains(p)) metadata = HallMetadata.fingerprint(style.crest(data));
-          changes.add(new Change(p, plan.before().get(p), shape, metadata));
+          changes.add(new Change(p, before.get(p), shape, metadata));
         });
-    HallJournal.atomicCreate(
+    return List.copyOf(changes);
+  }
+
+  private static void write(java.io.OutputStream stream, Hall hall, Record record)
+      throws IOException {
+    try (var out = new DataOutputStream(new GZIPOutputStream(stream))) {
+      boolean extended = record.structureVersion() == 2;
+      out.writeInt(extended ? VERSION : 3);
+      out.writeUTF(hall.blockRecordIdentity());
+      out.writeInt(record.boardVersion());
+      if (extended) out.writeInt(record.version());
+      writeChanges(out, record.changes());
+      if (extended) writeChanges(out, record.expansion());
+    }
+  }
+
+  private static void writeChanges(DataOutputStream out, List<Change> changes) throws IOException {
+    out.writeInt(changes.size());
+    for (Change change : changes) {
+      Point p = change.point();
+      out.writeInt(p.x());
+      out.writeInt(p.y());
+      out.writeInt(p.z());
+      out.writeUTF(change.before());
+      out.writeUTF(change.generated());
+      out.writeUTF(change.metadata());
+    }
+  }
+
+  /**
+   * Publish the complete recovery data before any world mutation, never over a different record.
+   */
+  static void extend(Path file, Hall hall, Record record) throws IOException {
+    if (!hall.needsExpansion() || record.structureVersion() != 2 || record.expansion().isEmpty())
+      throw new IOException("Invalid expansion record for " + hall.id());
+    if (record.version() == 0) {
+      HallJournal.atomicCreate(file, out -> write(out, hall, record));
+      return;
+    }
+    Path backup = DurableFiles.backup(file, file.resolveSibling(hall.id() + ".dat.gz.pre-1.2.0"));
+    var original = new Record(record.version(), record.boardVersion(), record.changes());
+    if (!read(backup, hall).equals(original)) throw new IOException("Original terrain changed");
+    DurableFiles.publish(
         file,
-        stream -> {
-          try (var out = new DataOutputStream(new GZIPOutputStream(stream))) {
-            out.writeInt(VERSION);
-            out.writeUTF(plan.hall().blockRecordIdentity());
-            out.writeInt(plan.hall().boardVersion());
-            out.writeInt(changes.size());
-            for (Change change : changes) {
-              Point p = change.point();
-              out.writeInt(p.x());
-              out.writeInt(p.y());
-              out.writeInt(p.z());
-              out.writeUTF(change.before());
-              out.writeUTF(change.generated());
-              out.writeUTF(change.metadata());
-            }
+        temp -> {
+          try (var output = new java.io.BufferedOutputStream(Files.newOutputStream(temp))) {
+            write(output, hall, record);
           }
+          if (!read(temp, hall).equals(record) || Files.mismatch(backup, file) != -1)
+            throw new IOException(
+                "Could not validate the expanded terrain record for " + hall.id());
         });
   }
 
@@ -120,19 +180,11 @@ final class HallRemoval {
       java.util.function.Consumer<org.bukkit.util.BoundingBox> checkProtection,
       HallWork work)
       throws IOException {
-    boolean recorded = !Files.notExists(file);
-    if (!recorded && (partialCreate || hall.requiresOriginalTerrain())) {
-      throw new IOException(
-          "Missing original terrain for "
-              + hall.id()
-              + ". Restore "
-              + file.getFileName()
-              + " from backup before retrying.");
-    }
-    Record record =
-        recorded
-            ? read(file, hall)
-            : work.main(() -> new Record(0, hall.boardVersion(), blueprints(hall)));
+    Record record = load(file, hall, partialCreate, work);
+    boolean recorded = record.version() != 0;
+    boolean interrupted = hall.needsExpansion() && !record.expansion().isEmpty();
+    if (record.structureVersion() != hall.structureVersion() && !interrupted)
+      throw new IOException("Hall structure and terrain revisions differ for " + hall.id());
     boolean mixed =
         work.main(
             () ->
@@ -160,7 +212,13 @@ final class HallRemoval {
                 });
           }
           if (!partialCreate && hall.layout() == HallLayout.STONEWATCH) {
-            for (HallFixture fixture : StonewatchInterior.FIXTURES) {
+            // The raised stairs cover an old retrofit. On upgraded halls its marker
+            // still supplies the original air underneath the later expansion layer.
+            var fixtures =
+                record.expansion().isEmpty()
+                    ? StonewatchInterior.fixtures(hall)
+                    : StonewatchInterior.FIXTURES;
+            for (HallFixture fixture : fixtures) {
               Point p = hall.at(fixture.position());
               var chunk = world.getChunkAt(p.x() >> 4, p.z() >> 4);
               byte marker =
@@ -206,6 +264,20 @@ final class HallRemoval {
             }
           }
         });
+    var overlay = new HashMap<Point, Change>();
+    for (Change change : record.expansion()) {
+      Point p = change.point();
+      overlay.put(p, change);
+      Change base = changes.get(p);
+      // Return directly to the earliest terrain, never rebuild the old roof as an intermediate.
+      changes.put(
+          p,
+          new Change(
+              p,
+              base == null ? change.before() : base.before(),
+              change.generated(),
+              change.metadata()));
+    }
     // Older undo records can still describe the removed second bed. A matching bed
     // here may have been placed by a player after the room was converted.
     var formerBeds =
@@ -240,6 +312,7 @@ final class HallRemoval {
               boards,
               formerBeds,
               labels,
+              overlay,
               change,
               skipped)) restore.put(change.point(), Bukkit.createBlockData(change.before()));
         });
@@ -268,9 +341,27 @@ final class HallRemoval {
                   boards,
                   formerBeds,
                   labels,
+                  overlay,
                   changes.get(point),
                   skipped)) return;
           var block = HallBuilder.block(world, point);
+          // Paper ejects a lectern's book even with physics disabled. Loose books can
+          // obstruct a subsequent placement. Only retire a verified guild board.
+          if (block.getType() == org.bukkit.Material.LECTERN
+              && block.getState() instanceof Lectern lectern) {
+            var inventory = lectern.getSnapshotInventory();
+            var book = inventory.getItem(0);
+            if (book != null && !book.isEmpty()) {
+              if (java.util.Arrays.stream(Rank.values())
+                  .noneMatch(rank -> HallBuilder.boardBook(hall, rank).equals(book))) {
+                skipped[0]++;
+                return;
+              }
+              inventory.setItem(0, null);
+              if (!lectern.update(false, false))
+                throw new IOException("Could not retire the guild book at " + point);
+            }
+          }
           block.setBlockData(edit.getValue(), false);
           if (!block.getBlockData().getAsString().equals(edit.getValue().getAsString()))
             throw new IOException("Terrain restoration failed at " + point);
@@ -300,6 +391,7 @@ final class HallRemoval {
       HallBoardUpdate boards,
       java.util.Set<Point> formerBeds,
       Map<Point, List<String>> labels,
+      Map<Point, Change> overlay,
       Change change,
       int[] skipped)
       throws Occupied {
@@ -315,10 +407,20 @@ final class HallRemoval {
       throw new Occupied(change.point(), "Temporary light");
     if (shape instanceof org.bukkit.block.data.type.Bed bed && bed.isOccupied())
       throw new Occupied(change.point(), "Occupied bed");
+    Change addition = overlay.get(change.point());
     boolean matches =
         sameShape(actual, change.generated())
             && matchesMetadata(
-                state, hall, change, labels.get(change.point()), record.version(), partialCreate);
+                state,
+                hall,
+                change,
+                labels.get(change.point()),
+                addition == null ? record.version() : 3,
+                partialCreate);
+    // An admin may remove a hall part-way through a suspended expansion. The expansion
+    // never takes ownership of an old block entity, so only an exact plain source qualifies.
+    if (!matches && addition != null && hall.needsExpansion() && !(state instanceof TileState))
+      matches = actual.equals(addition.before());
     var board = boards == null ? null : boards.edits.get(change.point());
     if (board != null) {
       matches =
@@ -370,7 +472,37 @@ final class HallRemoval {
   }
 
   static void verifyRecord(Path file, Hall hall) throws IOException {
-    read(file, hall);
+    if (read(file, hall).structureVersion() != hall.structureVersion())
+      throw new IOException("Wrong hall structure version in " + file.getFileName());
+  }
+
+  static void verifyRetired(Path file, HallJournal journal) throws IOException {
+    var hall = journal.hall();
+    var saved = read(file, hall);
+    // A suspended upgrade may have already published its second layer when the admin
+    // switches to removal. The registry still described the old building at that point.
+    if (saved.structureVersion() != hall.structureVersion()
+        && !(journal.action() == HallJournal.Action.REMOVE
+            && hall.needsExpansion()
+            && !saved.expansion().isEmpty()))
+      throw new IOException("The retiring terrain record does not match " + hall.id());
+  }
+
+  static Record load(Path file, Hall hall, boolean required, HallWork work) throws IOException {
+    if (!Files.notExists(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+      if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+        throw new IOException("Not a regular terrain record for " + hall.id());
+      return read(file, hall);
+    }
+    if (required || hall.requiresOriginalTerrain()) {
+      throw new IOException(
+          "Missing original terrain for "
+              + hall.id()
+              + ". Restore "
+              + file.getFileName()
+              + " from backup before retrying.");
+    }
+    return work.main(() -> new Record(0, hall.boardVersion(), blueprints(hall)));
   }
 
   private static Record read(Path file, Hall hall) throws IOException {
@@ -388,20 +520,41 @@ final class HallRemoval {
               : version == 2 && hall.layout() == HallLayout.FROSTLINE ? 2 : 1;
       if (boardVersion < 1 || boardVersion > hall.layout().boardVersion())
         throw new IOException("Unknown original board layout version");
-      int size = in.readInt();
-      if (size <= 0 || size > 100_000)
-        throw new IOException("The original block record is invalid.");
-      List<Change> changes = new ArrayList<>(size);
-      var seen = java.util.HashSet.<Point>newHashSet(size);
-      for (int i = 0; i < size; i++) {
-        var point = new Point(in.readInt(), in.readInt(), in.readInt());
-        if (!seen.add(point))
-          throw new IOException("Duplicate point in hall block record: " + point);
-        changes.add(new Change(point, in.readUTF(), in.readUTF(), in.readUTF()));
+      boolean extended = version == 4;
+      int original = extended ? in.readInt() : version;
+      if (original < 0 || original > 3 || extended && hall.layout().structureVersion() != 2)
+        throw new IOException("Invalid original terrain version for " + hall.id());
+      var base = readChanges(in, false);
+      List<Change> overlay = extended ? readChanges(in, true) : List.of();
+      if (extended && original != 3 && overlay.isEmpty())
+        throw new IOException("Missing expansion record");
+      if (!overlay.isEmpty()) {
+        var allowed = new java.util.HashSet<Point>();
+        for (var local : HallExpansion.of(hall.layout()).cells.keySet())
+          allowed.add(hall.at(local));
+        for (var edit : overlay) {
+          if (!allowed.contains(edit.point()))
+            throw new IOException("Out-of-plan expansion at " + edit.point() + " for " + hall.id());
+        }
       }
       if (in.read() != -1) throw new IOException("Trailing data in hall block record");
-      return new Record(version, boardVersion, changes);
+      return new Record(original, boardVersion, base, extended ? 2 : 1, overlay);
     }
+  }
+
+  private static List<Change> readChanges(DataInputStream in, boolean allowEmpty)
+      throws IOException {
+    int size = in.readInt();
+    if (size < (allowEmpty ? 0 : 1) || size > 100_000)
+      throw new IOException("The original block record is invalid.");
+    List<Change> changes = new ArrayList<>(size);
+    var seen = java.util.HashSet.<Point>newHashSet(size);
+    for (int i = 0; i < size; i++) {
+      var point = new Point(in.readInt(), in.readInt(), in.readInt());
+      if (!seen.add(point)) throw new IOException("Duplicate point in hall block record: " + point);
+      changes.add(new Change(point, in.readUTF(), in.readUTF(), in.readUTF()));
+    }
+    return List.copyOf(changes);
   }
 
   private static List<Change> blueprints(Hall hall) {
@@ -422,6 +575,8 @@ final class HallRemoval {
     if (data.startsWith("minecraft:daylight_detector[")) {
       return data.replaceFirst("power=[0-9]+", "power=0");
     }
+    if (data.contains("_leaves[") && data.contains("persistent=true"))
+      return data.replaceFirst("distance=[0-9]+", "distance=7");
     return TRANSIENT_PROPERTIES.matcher(data).replaceAll("").replace(",]", "]").replace("[]", "");
   }
 

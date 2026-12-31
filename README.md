@@ -21,9 +21,11 @@
 
 Pick up a contract at one of six guild halls and follow your map to a lone mark or a pack. Hunt solo or invite friends, earn promotions from D to S and record your kills in the guild journal. The 348 contracts include A-rank camps and S-rank watchtowers. Back at the hall, trade with the Guild Trader, recycle spare gear and claim milestone rewards.
 
-**Mark & Mantle 1.1.3** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
+**Mark & Mantle 1.2.0** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
 
-[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Rewards](docs/BOUNTY_REWARDS.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.1.3.md)
+[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Rewards](docs/BOUNTY_REWARDS.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.2.0.md)
+
+**Before you upgrade**, back up your worlds and plugin data together. As each world loads, 1.2.0 expands Stonewatch, Tideglass and Red Mesa Lodge in place and clears terrain for their new rooms. [Review the floor plans, site requirements and removal steps](docs/GUILD_HALLS.md).
 
 **Upgrading from 1.0.2 or earlier?** Before restarting, move custom permission grants and denials from `bountyguild.*` to the [corresponding `markandmantle.*` nodes](INSTALL.md#permissions). An old denial alone now leaves guild access open by default.
 
@@ -163,7 +165,7 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 
 ## Requirements and installation
 
-This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.1.3.jar.sig` beside `MarkAndMantle-1.1.3.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
+This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.2.0.jar.sig` beside `MarkAndMantle-1.2.0.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
 
 The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
@@ -172,7 +174,7 @@ The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.1.3.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.2.0.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
 **Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
@@ -201,7 +203,9 @@ Preview and create work independently of CoreProtect. Creation rechecks the terr
 
 Each hall flies its crest outside the entrance and inside the building. When an older hall loads, its plain Stonewatch bookshelf standards, Sunspire reception banners or Red Mesa room banners also receive the hall’s pattern. Customized banners keep their designs. Look for a white ice diamond at Frostline, a sail at Tideglass and a green flower at Willowmere. Bounty lecterns use solid rank colours. The receptionist’s clothing follows the hall layout wherever you build it. Willowmere’s receptionist faces across the porch toward arriving hunters.
 
-All six layouts include roof lanterns when you create a hall, including in an existing world. Existing halls keep their hand-built roofs and lighting when upgraded.
+Stonewatch now has a library gallery, a sheltered balcony and a map loft. The Tideglass quay runs past a workshop to twin moorings, with stairs up to the lantern room. Red Mesa Lodge adds a cistern, a dining terrace, two guest suites and a bell loft. [Explore the new halls](docs/GUILD_HALLS.md).
+
+Permanent fixtures light the floors and roofs of all six designs. With `hall-protection.enabled` on by default, ambient hostile spawns are also blocked within each hall and eight blocks around it. Enemies can still approach from farther away. Spawners, raids and scripted encounters continue to work.
 
 Two invulnerable iron golems guard each hall while the area is loaded. They look for hostile mobs within 24 blocks of the hall centre and strike for 100 base damage, including against creepers. Guards can chase a visible enemy beyond that radius. When the enemy dies or breaks line of sight, a guard with no other threat walks back to its own post. A new threat takes priority. Players and passive animals are safe around them, even when a player hits a guard.
 
@@ -252,7 +256,10 @@ Choose a separate hall ID, layout and profile to reuse a design with a different
 | `/mam trader review [page]`, `confirm <id>`, `cancel` | Inspect, save or discard the current proposal. |
 | `/mam trader reload` | Validate and apply only the trader file, including changes made on disk. |
 | `/mam guildhall create <id>` | Build from your matching, unexpired preview. Preview and creation require an in-game player. |
-| `/mam guildhall list`, `/mam guildhall remove <id>` | List registered halls, or remove one and restore matching recorded terrain where safe. |
+| `/mam guildhall list` | Show hall IDs, layouts, profiles, locations, facings and pending expansions. |
+| `/mam guildhall obstructions <id> [page\|scan]` | [Review blocking blocks](docs/GUILD_HALLS.md#read-an-obstruction-report) with exact world coordinates. Use `scan` to refresh without starting an upgrade. |
+| `/mam guildhall upgrade <id>` | Retry a paused expansion after you resolve the reported conflict. |
+| `/mam guildhall remove <id>` | Remove a hall, cancel unfinished hunts there and restore matching recorded terrain. [Moving a hall](docs/GUILD_HALLS.md#move-a-hall) |
 | `/mam guildhall maintenance <mode>` | Use `on`, `off` or `status` for your personal hall maintenance mode. It resets on logout or restart. |
 | `/mam bountycooldown reset <player> <rank>` | Clear one rank’s cooldown, or use `all`. Contract lockouts follow the ledger rotation. |
 | `/mam bounty rotate <profile> <rank>` | Refresh the offers and clear contract lockouts for that profile and rank, or use `all` for every rank. This also works with automatic rotation disabled. |
@@ -286,7 +293,7 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 | `config.yml` → `bounties.parties` | Set party size, invite lifetime, contribution and encounter scaling. Each additional member adds 50% health and 10% damage by default, fixed at issuance. |
 | `config.yml` → `bounties.structures` | Configure A/S sites and protections. The default safety buffer is 64 blocks. Cleanup defaults to `timed`, with a 30-minute delay. Choose `turn-in` to restore after turn-in or `never` to retain the ruins. With `never` and `overgrowth.enabled: true`, eligible ruins can overgrow in three stages, one per real-world day by default. |
 | `config.yml` → `bounties.structures.debug` | `console` and `operators` independently enable detailed survey messages. Both default to `false`. Existing explicit choices are preserved on upgrade. |
-| `config.yml` → `placement` and `hall-protection` | Set hall grading and visitor storage access. Hall grading allows three blocks of cut or fill by default. |
+| `config.yml` → `placement` and `hall-protection` | Set hall grading, protection and visitor storage access. New foundations allow three blocks of grading by default. Designed rooms and pier footings can go deeper. |
 | `guild-progression.yml` | Adjust promotions, reputation, milestone items and enchantments, linked titles and the default paperwork choice. |
 | `contracts-<profile>.yml` | Edit names, targets, clues, combat settings and item payouts. Register new lowercase profile IDs under `profiles` in `config.yml`. Startup creates missing custom catalogues from a template. Keep IDs stable for saved hunts and collections. |
 | `equipment-loot.yml` | Set the equipment pools and drop probabilities for credited kills. |
@@ -295,7 +302,7 @@ On first startup, the plugin creates its editable files under `plugins/MarkAndMa
 
 In a contract, keep `rank` and `rewards` at the top level and put `abilities` under `combat`. For instance, `abilities: [CHARGE, SHIELD]` gives the target two abilities. The cooldown defaults to 12 seconds. If you set `combat.ability-cooldown-seconds`, use a whole number from 5 to 120.
 
-**Upgrading to 1.1.3** automatically backs up affected `contracts-*.yml` files and the existing migration ledger. The plugin replaces matching stock A and S payout lists once per profile. Edited lists, custom contracts and previously issued rewards stay intact. [Review the backup names and upgrade checks](docs/BOUNTY_REWARDS.md#server-upgrades).
+**The 1.1.3 reward migration** automatically backs up affected `contracts-*.yml` files and the existing migration ledger. The plugin replaces matching stock A and S payout lists once per profile. Edited lists, custom contracts and previously issued rewards stay intact. [Review the backup names and upgrade checks](docs/BOUNTY_REWARDS.md#server-upgrades).
 
 Mark & Mantle records completed catalogue updates in `migrations/catalogues.yml` under its data folder. Keep this file with your contract catalogues when backing up or moving the server. On upgrade, Mark & Mantle imports the old empty marker files automatically.
 
@@ -404,6 +411,6 @@ mvn clean verify
 python3 tools/verify-release.py
 ```
 
-Install `target/MarkAndMantle-1.1.3.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.1.3 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
+Install `target/MarkAndMantle-1.2.0.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.2.0 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
 
 Maintained by **iruixos** · [MIT licence](LICENSE) · [Release history](RELEASE_NOTES.md)

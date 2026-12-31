@@ -50,16 +50,34 @@ final class HallProtection implements Listener {
   static final String USAGE = "/mam guildhall maintenance <on|off|status>";
   final HallRegions regions = new HallRegions();
   private final HallRegions suspended = new HallRegions();
+  private final HallRegions approaches = new HallRegions();
 
   void index(GuildData.Hall hall, boolean readOnly) {
     remove(hall);
     regions.add(hall);
+    approaches.addApproach(hall);
     if (readOnly) suspended.add(hall);
   }
 
   void remove(GuildData.Hall hall) {
     regions.remove(hall);
     suspended.remove(hall);
+    approaches.remove(hall);
+  }
+
+  // Even a fully lit template can border a dark bank, a cave opening or deep water.
+  // Leave players, spawners, commands, scripted encounters and raid mechanics alone.
+  @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
+  public void ambientSpawn(CreatureSpawnEvent event) {
+    if (!(event.getEntity() instanceof org.bukkit.entity.Enemy)) return;
+    switch (event.getSpawnReason()) {
+      case NATURAL, CHUNK_GEN, JOCKEY, PATROL, REINFORCEMENTS, VILLAGE_INVASION -> {
+        Location p = event.getLocation();
+        if (approaches.contains(p.getWorld().getUID(), p.getBlockX(), p.getBlockY(), p.getBlockZ()))
+          event.setCancelled(true);
+      }
+      default -> {}
+    }
   }
 
   private final Set<UUID> maintenance = new HashSet<>();

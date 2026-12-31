@@ -13,10 +13,17 @@ record HallJournal(Hall hall, Action action) {
   enum Action {
     CREATE,
     REMOVE,
-    DISCARD_UNREGISTERED
+    DISCARD_UNREGISTERED,
+    UPGRADE
   }
 
-  private static final int VERSION = 3;
+  private static final int VERSION = 4;
+
+  Hall footprint() {
+    return hall.needsExpansion() && (action == Action.UPGRADE || action == Action.REMOVE)
+        ? hall.expanded()
+        : hall;
+  }
 
   static HallJournal read(Path file) throws IOException {
     try (DataInputStream in = new DataInputStream(Files.newInputStream(file))) {
@@ -42,7 +49,10 @@ record HallJournal(Hall hall, Action action) {
               HallBuilder.Facing.valueOf(in.readUTF()),
               HallLayout.valueOf(in.readUTF()),
               version == 1 ? 1 : in.readInt(),
-              version < 3 || in.readBoolean());
+              version < 3 || in.readBoolean(),
+              version < 4 ? 1 : in.readInt());
+      if (action == Action.UPGRADE && (version < 4 || !hall.needsExpansion()))
+        throw new IOException("Invalid hall upgrade intent");
       if (version == 1 && !in.readBoolean() && hall.layout() == HallLayout.FROSTLINE)
         hall = hall.withBoardVersion(2);
       if (in.read() != -1) throw new IOException("Trailing hall transaction data");
@@ -79,6 +89,7 @@ record HallJournal(Hall hall, Action action) {
     out.writeUTF(hall.layout().name());
     out.writeInt(hall.boardVersion());
     out.writeBoolean(hall.requiresOriginalTerrain());
+    out.writeInt(hall.structureVersion());
   }
 
   interface Writer {

@@ -250,6 +250,7 @@ final class BoardWorld {
                 : mat == Material.SEA_PICKLE ? org.bukkit.block.data.type.SeaPickle.class
                 : mat.name().endsWith("COPPER_CHEST") ? org.bukkit.block.data.type.Chest.class
                 : mat == Material.POLISHED_BLACKSTONE_BUTTON ? org.bukkit.block.data.type.Switch.class
+                : mat.name().endsWith("_SLAB") ? org.bukkit.block.data.type.Slab.class
                 : mat.name().endsWith("_FENCE") ? org.bukkit.block.data.MultipleFacing.class
                 : mat.name().endsWith("_TRAPDOOR") ? org.bukkit.block.data.type.TrapDoor.class
                 : mat == Material.CANDLE || mat == Material.CAMPFIRE ? org.bukkit.block.data.Lightable.class
@@ -269,8 +270,31 @@ final class BoardWorld {
                         || mat.name().endsWith("SANDSTONE") || mat.name().endsWith("_GLASS") || mat==Material.PACKED_MUD
                         || mat==Material.CALCITE || mat==Material.POLISHED_ANDESITE;
                 case "clone" -> data(mat,new TreeMap<>(props));
+                case "rotate" -> {
+                    var cardinal = List.of("north","east","south","west");
+                    int turn = switch ((org.bukkit.block.structure.StructureRotation)a[0]) {
+                        case NONE -> 0;
+                        case CLOCKWISE_90 -> 1;
+                        case CLOCKWISE_180 -> 2;
+                        case COUNTERCLOCKWISE_90 -> 3;
+                    };
+                    var old = new TreeMap<>(props);
+                    for (String key : cardinal) props.remove(key);
+                    for (String key : cardinal) if (old.containsKey(key))
+                        props.put(cardinal.get((cardinal.indexOf(key)+turn)%4),old.get(key));
+                    int direction = cardinal.indexOf(props.getOrDefault("facing",""));
+                    if (direction>=0) props.put("facing",cardinal.get((direction+turn)%4));
+                    if (props.containsKey("rotation"))
+                        props.put("rotation",String.valueOf((Integer.parseInt(props.get("rotation"))+turn*4)%16));
+                    if (turn%2==1 && Set.of("x","z").contains(props.getOrDefault("axis","")))
+                        props.put("axis","x".equals(props.get("axis")) ? "z" : "x");
+                    yield null;
+                }
                 case "setFace" -> props.put(a[0].toString(),a[1].toString());
-                case "getType" -> org.bukkit.block.data.type.Chest.Type.SINGLE;
+                case "getType" -> self instanceof org.bukkit.block.data.type.Slab
+                        ? org.bukkit.block.data.type.Slab.Type.valueOf(props.getOrDefault("type","bottom").toUpperCase(Locale.ROOT))
+                        : org.bukkit.block.data.type.Chest.Type.SINGLE;
+                case "setType" -> props.put("type",a[0].toString().toLowerCase(Locale.ROOT));
                 case "getAttachedFace" -> org.bukkit.block.data.FaceAttachable.AttachedFace.valueOf(props.get("attachedface").toUpperCase(Locale.ROOT));
                 case "getFacing" -> BlockFace.valueOf(props.getOrDefault("facing", "north").toUpperCase(Locale.ROOT));
                 case "setAttachedFace","setHalf","setHinge","setPart","setHanging","setFacing","setLit" -> props.put(m.getName().substring(3).toLowerCase(Locale.ROOT),

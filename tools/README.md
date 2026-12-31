@@ -7,14 +7,20 @@ mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.1.3.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.2.0.jar`.
+
+## Hall layouts
+
+The three text drawings under `src/main/resources/halls/` are sparse, south-facing layers. A palette code selects block data, `..` leaves the cell alone and `--` requires air. Each `@` sets the height from the entry floor. The row number is the distance inward from the entrance. Preview, construction and expansion use the same rotated cells. Treat a shipped drawing as recovery data. Give any future structural changes their own version so a paused build can still verify its recorded edits.
+
+The `roof-lighting/check.py` command below also exercises all six stock layouts in all four directions without skylight. It verifies lamp supports, a minimum of eight on spawnable floors and roofs and nonzero block light through three blocks of flat surrounding ground. `routes.py` checks stair direction, headroom, beds, guard posts, service access and connections to the new rooms. The [hall guide](../docs/GUILD_HALLS.md) covers practical placement.
 
 ## Prepare a main release
 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.1.3 --build
+python3 tools/verify-release.py --tag release-1.2.0 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 

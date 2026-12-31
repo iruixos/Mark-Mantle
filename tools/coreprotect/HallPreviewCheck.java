@@ -213,7 +213,7 @@ final class HallPreviewCheck {
                 "new halls scheduled legacy terrain work on reload");
 
         // An intentionally empty rooftop stays empty, even with no old migration marker.
-        var roof = hall.at(new Point(-9, 6, 6));
+        var roof = hall.at(new Point(-7, 17, 9)); // Bell tower roof
         check(world.block(roof).getType() == Material.LANTERN, "roof lantern missing from new construction");
         world.block(roof).getChunk().getPersistentDataContainer().remove(MarkAndMantle.guildKey("red_mesa_roof/red-mesa/5_6"));
         world.cells.remove(roof);

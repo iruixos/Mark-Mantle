@@ -64,6 +64,15 @@ public final class RoofUpgradeCheck {
         };
     }
 
+    private static Point currentLamp(HallLayout layout) {
+        return switch (layout) {
+            case STONEWATCH -> new Point(0, 19, 9);
+            case RED_MESA -> new Point(-7, 17, 9);
+            case TIDEGLASS -> new Point(-17, 25, 15);
+            default -> lamp(layout);
+        };
+    }
+
     void build(boolean previous) throws Exception {
         for (var layout : HallLayout.values()) {
             var id = (previous ? "old-" : "new-") + layout.id;
@@ -75,7 +84,7 @@ public final class RoofUpgradeCheck {
             command("create " + id, "generated");
             var hall = guild.halls.get(id);
             HallRemoval.verifyRecord(Path.of("hall-blocks", id + ".dat.gz"), hall);
-            var pos = hall.at(lamp(layout));
+            var pos = hall.at(previous ? lamp(layout) : currentLamp(layout));
             if (previous) {
                 var expected = plugin.getDescription().getVersion().equals("1.0.0-rc.3") ? Material.AIR : Material.LANTERN;
                 check(world.block(pos).getType() == expected, "unexpected original roof at " + pos);
@@ -298,8 +307,8 @@ public final class RoofUpgradeCheck {
         guild.halls.values().forEach(recycling::verify);
         var stone = guild.halls.get("new-stonewatch");
         checkSharedWall(stone);
-        var changed = world.block(stone.at(lamp(stone.layout())));
-        var original = world.block(stone.at(new Point(4, 11, 3)));
+        var changed = world.block(stone.at(currentLamp(stone.layout())));
+        var original = world.block(stone.at(new Point(0, 19, 19)));
         var standards = stone.layout().style.standards(stone);
         var redyed = world.cell(standards.getFirst());
         redyed.patterns = redyed.patterns.reversed();

@@ -26,13 +26,28 @@ final class HallRegions {
 
   void add(Hall hall) {
     HallLayout layout = hall.layout();
+    var extent = hall.extent();
     // Allow for the deepest permitted cut/fill foundation under the building.
     add(
         hall,
-        new Point(-layout.halfWidth, Math.min(-12, layout.bottom), 0),
-        new Point(layout.halfWidth, layout.top, layout.back));
+        new Point(extent.left(), Math.min(-12, extent.low()), extent.front()),
+        new Point(extent.right(), extent.high(), extent.rear()));
     int width = layout == HallLayout.RED_MESA ? 3 : 2;
     add(hall, new Point(-width, -2, -2), new Point(width, 3, -1));
+  }
+
+  // The approach is protected from ambient spawns only. It does not claim building rights.
+  static final int APPROACH = 8;
+
+  void addApproach(Hall hall) {
+    var e = hall.extent();
+    add(
+        hall,
+        new Point(
+            e.left() - APPROACH,
+            Math.min(-12, e.low() - APPROACH),
+            Math.min(-2, e.front()) - APPROACH),
+        new Point(e.right() + APPROACH, e.high() + APPROACH, e.rear() + APPROACH));
   }
 
   private void add(Hall hall, Point first, Point last) {

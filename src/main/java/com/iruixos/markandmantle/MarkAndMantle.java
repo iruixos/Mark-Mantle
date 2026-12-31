@@ -106,6 +106,13 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   private HallWork hallWork = new HallWork(this);
   private final HallEditChecks hallEdits = new HallEditChecks(this);
   private final Set<String> activeHallWrites = new HashSet<>();
+  private final Set<String> queuedExpansions = new HashSet<>();
+
+  private record ExpansionWait(String reason, boolean automatic, int delay) {}
+
+  private final Map<String, ExpansionWait> expansionWaits = new HashMap<>();
+  private final Map<String, HallObstructions.Report> obstructionReports = new HashMap<>();
+  private final Set<String> surveyRequests = new HashSet<>();
   private final Map<String, HallJournal> occupiedRetries = new HashMap<>();
   private final Set<String> unreadableHallJournals = new HashSet<>();
   private final Map<ChunkKey, List<HallBoardUpdate>> boardUpdates = new HashMap<>();
@@ -196,8 +203,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
   private record Bounds(int minX, int maxX, int minZ, int maxZ) {
     static Bounds at(int x, int z, Facing facing, HallLayout layout) {
-      Point first = facing.point(x, 0, z, -layout.halfWidth, 0, 0);
-      Point last = facing.point(x, 0, z, layout.halfWidth, 0, layout.back);
+      return at(x, z, facing, layout.extent());
+    }
+
+    static Bounds at(int x, int z, Facing facing, HallLayout.Extent extent) {
+      Point first = facing.point(x, 0, z, extent.left(), 0, extent.front());
+      Point last = facing.point(x, 0, z, extent.right(), 0, extent.rear());
       return new Bounds(
           Math.min(first.x(), last.x()),
           Math.max(first.x(), last.x()),
@@ -318,7 +329,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     if (!getServer().getWorlds().isEmpty())
       HallBuilder.warmRuntime(getServer().getWorlds().getFirst());
     startHalls();
-    hallGuards = new HallGuards(data, this::editableHall);
+    // Retire only our own patrol while this hall has an active writer. A guard
+    // wandering under the new balcony must not indefinitely block its own upgrade.
+    hallGuards = new HallGuards(data, this::servingHall);
     hallGuards.start(this);
     guildTraders = new GuildTraders(data, this::editableHall, GuildTraderShop.load(this));
     guildTraders.start(this);
@@ -345,6 +358,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
     getServer().getPluginManager().registerEvents(encounters, this);
     getServer().getScheduler().runTask(this, encounters::reconcileLoaded);
+    getServer().getScheduler().runTask(this, () -> Bukkit.getWorlds().forEach(this::upgradeHalls));
     rankSigns.forEach(
         (chunk, signs) -> {
           World world = Bukkit.getWorld(chunk.world());
@@ -489,7 +503,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     if (!unreadableHallJournals.isEmpty()) return true;
     return data.halls.values().stream().anyMatch(hall -> hallIntersects(world, box, hall))
         || pendingHalls.values().stream()
-            .anyMatch(entry -> hallIntersects(world, box, entry.hall()));
+            .anyMatch(entry -> hallIntersects(world, box, entry.footprint()));
   }
 
   /** Main-thread LWC coordinate check. An unavailable lock index defers the companion edit. */
@@ -511,10 +525,9 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
   private boolean hallIntersects(World world, org.bukkit.util.BoundingBox box, Hall hall) {
     if (!hall.world().equals(world.getUID())) return false;
-    Point first = hall.at(new Point(-hall.layout().halfWidth - 2, hall.layout().bottom - 12, -2));
-    Point last =
-        hall.at(
-            new Point(hall.layout().halfWidth + 2, hall.layout().top + 2, hall.layout().back + 2));
+    var extent = hall.extent();
+    Point first = hall.at(new Point(extent.left() - 2, extent.low() - 12, extent.front() - 2));
+    Point last = hall.at(new Point(extent.right() + 2, extent.high() + 2, extent.rear() + 2));
     return box.overlaps(
         new org.bukkit.util.BoundingBox(
             Math.min(first.x(), last.x()),
@@ -741,7 +754,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         addRoomFixtures(fixtures, hall, FrostlineHall.ROOM_DECORATIONS, "frostline_room_decor");
       }
       case STONEWATCH -> {
-        for (HallFixture fixture : StonewatchInterior.FIXTURES) {
+        for (HallFixture fixture : StonewatchInterior.fixtures(hall)) {
           addFixture(
               fixtures,
               hall,
@@ -802,6 +815,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       BlockFace legacyRotation,
       HallStyle style,
       boolean patternOnly) {
+    var expansion = hall.needsExpansion() ? null : HallExpansion.of(hall.layout());
+    if (expansion != null && expansion.cells.containsKey(fixture.position())) return;
     Point position = hall.at(fixture.position());
     ChunkKey chunk = new ChunkKey(hall.world(), position.x() >> 4, position.z() >> 4);
     BlockFace support = fixture.supportFace(hall.facing());
@@ -812,7 +827,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             marker,
             fixture.blockData(hall.facing()),
             support,
-            fixture.support(),
+            expansion == null ? fixture.support() : expansion.support(fixture),
             fixture.signLines(),
             legacyRotation,
             style != null || hall.layout() == HallLayout.STONEWATCH,
@@ -1070,7 +1085,11 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private static String hallUsage(CommandSender sender) {
-    String shared = "/markandmantle guildhall list\n/markandmantle guildhall remove <id>";
+    String shared =
+        "/markandmantle guildhall list\n"
+            + "/markandmantle guildhall obstructions <id> [page|scan]\n"
+            + "/markandmantle guildhall upgrade <id>\n"
+            + "/markandmantle guildhall remove <id>";
     return sender instanceof Player
         ? PREVIEW_USAGE + "\n/markandmantle guildhall create <id>\n" + shared
         : shared;
@@ -1261,6 +1280,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       list(sender);
     } else if (args.length == 2 && args[0].equalsIgnoreCase("remove")) {
       removeHall(sender, args[1]);
+    } else if (args.length == 2 && args[0].equalsIgnoreCase("upgrade")) {
+      retryExpansion(sender, args[1], false);
+    } else if ((args.length == 2 || args.length == 3) && args[0].equalsIgnoreCase("obstructions")) {
+      String id = args[1].toLowerCase(Locale.ROOT);
+      if (args.length == 3 && args[2].equalsIgnoreCase("scan")) retryExpansion(sender, id, true);
+      else showObstructions(sender, id, args.length == 3 ? args[2] : "1");
     } else if (sender instanceof Player player
         && args.length >= 3
         && args[0].equalsIgnoreCase("preview")) {
@@ -1576,10 +1601,27 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   private List<String> hallChoices(CommandSender sender, String[] args) {
     if (args.length == 2) {
       return sender instanceof Player
-          ? List.of("preview", "create", "list", "remove")
-          : List.of("list", "remove");
+          ? List.of("preview", "create", "list", "obstructions", "upgrade", "remove")
+          : List.of("list", "obstructions", "upgrade", "remove");
     }
     String action = args[1].toLowerCase(Locale.ROOT);
+    if (action.equals("obstructions") && args.length == 4) {
+      var report = obstructionReports.get(args[2].toLowerCase(Locale.ROOT));
+      return report == null
+          ? List.of("scan")
+          : java.util.stream.Stream.concat(
+                  java.util.stream.Stream.of("scan"),
+                  java.util.stream.IntStream.rangeClosed(1, report.pages())
+                      .mapToObj(Integer::toString))
+              .toList();
+    }
+    if ((action.equals("upgrade") || action.equals("obstructions")) && args.length == 3) {
+      return data.halls.values().stream()
+          .filter(Hall::needsExpansion)
+          .map(Hall::id)
+          .sorted()
+          .toList();
+    }
     if (action.equals("remove") && args.length == 3) {
       return data.halls.keySet().stream().sorted().toList();
     }
@@ -1674,8 +1716,26 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                           + ", "
                           + hall.z()
                           + " · "
-                          + hall.facing()));
+                          + hall.facing()
+                          + expansionStatus(hall)));
             });
+  }
+
+  private String expansionStatus(Hall hall) {
+    if (!hall.needsExpansion()) return "";
+    String id = hall.id();
+    var pending = pendingHalls.get(id);
+    if (pending != null && pending.action() != HallJournal.Action.UPGRADE) return "";
+    if (queuedExpansions.contains(id))
+      return " · expansion " + (activeHallWrites.contains(id) ? "in progress" : "queued");
+    var wait = expansionWaits.get(id);
+    if (wait == null) return " · expansion pending";
+    return wait.automatic()
+        ? " · waiting to expand · " + wait.reason() + " Retrying automatically."
+        : " · expansion paused · "
+            + wait.reason()
+            + " Resolve it, then run /mam guildhall upgrade "
+            + id;
   }
 
   private void resetCooldown(CommandSender sender, String name, String input) {
@@ -1756,11 +1816,15 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       if (!pendingHalls.containsKey(hall.id())
           && !unreadableHallJournals.contains("*")
           && !unreadableHallJournals.contains(hall.id())) index(hall);
-      else if (hallProtection != null) hallProtection.index(hall, true);
+      else if (hallProtection != null) {
+        var intent = pendingHalls.get(hall.id());
+        hallProtection.index(intent == null ? hall : intent.footprint(), true);
+      }
     }
     if (hallProtection != null) {
       for (HallJournal intent : pendingHalls.values()) {
-        if (!data.halls.containsKey(intent.hall().id())) hallProtection.index(intent.hall(), true);
+        if (!data.halls.containsKey(intent.hall().id()))
+          hallProtection.index(intent.footprint(), true);
       }
     }
     for (World world : Bukkit.getWorlds()) recoverHalls(world);
@@ -1768,7 +1832,14 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
   @EventHandler
   public void loadHallWorld(org.bukkit.event.world.WorldLoadEvent event) {
-    getServer().getScheduler().runTask(this, () -> recoverHalls(event.getWorld()));
+    getServer()
+        .getScheduler()
+        .runTask(
+            this,
+            () -> {
+              recoverHalls(event.getWorld());
+              upgradeHalls(event.getWorld());
+            });
   }
 
   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -1788,6 +1859,356 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         .forEach(update -> updateBoards(world, update));
   }
 
+  private void upgradeHalls(World world) {
+    if (Bukkit.getWorld(world.getUID()) != world) return;
+    for (Hall hall : List.copyOf(data.halls.values())) {
+      if (hall.needsExpansion() && hall.world().equals(world.getUID()) && editableHall(hall))
+        queueExpansion(world, hall, null, Bukkit.getConsoleSender());
+    }
+  }
+
+  private void showObstructions(CommandSender sender, String id, String page) {
+    Hall hall = data.halls.get(id);
+    if (hall == null) {
+      error(sender, "No guild hall has that ID.");
+      return;
+    }
+    var report = obstructionReports.get(id);
+    if (report == null) {
+      sender.sendMessage(
+          Component.text(
+              hall.needsExpansion()
+                  ? "No block report for "
+                      + id
+                      + expansionStatus(hall)
+                      + ". Use /mam guildhall obstructions "
+                      + id
+                      + " scan."
+                  : hall.name() + " already has the current layout."));
+      return;
+    }
+    try {
+      report.show(sender, Integer.parseInt(page));
+    } catch (NumberFormatException invalid) {
+      error(sender, "Use " + report.command() + " [page|scan].");
+    }
+  }
+
+  private void retryExpansion(CommandSender sender, String id, boolean scan) {
+    Hall hall = data.halls.get(id.toLowerCase(Locale.ROOT));
+    if (hall == null) {
+      error(sender, "No guild hall has that ID.");
+      return;
+    }
+    World world = Bukkit.getWorld(hall.world());
+    var pending = pendingHalls.get(hall.id());
+    if (world == null) error(sender, "Load the hall's world first.");
+    else if (!unreadableHallJournals.isEmpty())
+      error(sender, "Repair the unreadable hall transaction first.");
+    else if (pending != null && pending.action() != HallJournal.Action.UPGRADE)
+      error(sender, "Finish the pending hall operation first.");
+    else if ((pending == null || scan) && !hall.needsExpansion())
+      sender.sendMessage(Component.text(hall.name() + " already has the current layout."));
+    else if (activeHallWrites.contains(hall.id())
+        || queuedExpansions.contains(hall.id())
+        || surveyRequests.contains(hall.id()))
+      error(sender, "A hall operation is already in progress.");
+    else {
+      if (scan) requestSurvey(world, hall, pending, sender);
+      else queueExpansion(world, pending == null ? hall : pending.hall(), pending, sender);
+      sender.sendMessage(Component.text("Checking the expansion site for " + hall.name() + "…"));
+    }
+  }
+
+  private Path obstructionFile(Hall hall) {
+    return blockRecord(hall).resolveSibling(hall.id() + ".obstructions.txt");
+  }
+
+  // Cache immutable snapshots for the command. File I/O stays on the serial hall worker.
+  private void surveyReport(Hall hall, HallWork work, HallWork.Action operation)
+      throws IOException {
+    try {
+      operation.run();
+    } catch (HallObstructions blocked) {
+      Path path = obstructionFile(hall);
+      try {
+        blocked.report.save(path);
+        if (!blocked.report.automatic())
+          getLogger()
+              .info(
+                  "Expansion report for "
+                      + hall.id()
+                      + " · hall-blocks/"
+                      + blocked.report.fileName());
+      } catch (IOException | SecurityException error) {
+        getLogger()
+            .log(
+                Level.WARNING,
+                "Cannot export " + path + ". Use " + blocked.report.command(),
+                error);
+      }
+      work.step(() -> obstructionReports.put(hall.id(), blocked.report));
+      throw blocked;
+    }
+  }
+
+  private void clearReport(Hall hall) {
+    try {
+      Files.deleteIfExists(obstructionFile(hall));
+    } catch (IOException | SecurityException error) {
+      getLogger()
+          .warning(
+              "Could not retire the previous survey of " + hall.id() + ". " + error.getMessage());
+    }
+  }
+
+  // A diagnostic scan never begins a journal or authorizes construction. The next upgrade
+  // makes an independent survey even if the operator just saw a clear result.
+  private void requestSurvey(World world, Hall hall, HallJournal pending, CommandSender sender) {
+    String id = hall.id();
+    surveyRequests.add(id);
+    hallWork.submit(
+        world,
+        () ->
+            Bukkit.getWorld(hall.world()) == world
+                && data.halls.get(id) == hall
+                && pendingHalls.get(id) == pending
+                && !activeHallWrites.contains(id),
+        work ->
+            surveyReport(
+                hall,
+                work,
+                () -> {
+                  var area = HallUpgrade.bounds(hall);
+                  work.step(() -> expansionSite(world, hall, area));
+                  var original = expansionRecord(hall, pending, work);
+                  work.atSite(
+                      world,
+                      area,
+                      () -> {
+                        work.step(() -> expansionSite(world, hall, area));
+                        var plan = HallUpgrade.plan(world, hall, original, work);
+                        if (original.structureVersion() == plan.next.structureVersion())
+                          plan.check(world, work, false);
+                        work.step(
+                            () -> {
+                              expansionSite(world, hall, area);
+                              plan.clear(world);
+                            });
+                      });
+                  clearReport(hall);
+                  work.step(
+                      () -> {
+                        obstructionReports.remove(id);
+                        expansionWaits.remove(id);
+                        sender.sendMessage(
+                            Component.text(
+                                "No obstructions found at "
+                                    + id
+                                    + ". To start or resume, use /mam guildhall upgrade "
+                                    + id
+                                    + ".",
+                                NamedTextColor.GREEN));
+                      });
+                }),
+        failure -> {
+          if (failure instanceof HallObstructions blocked) {
+            expansionWaits.put(id, new ExpansionWait(blocked.getMessage(), false, 0));
+            blocked.report.show(sender, 1);
+          } else error(sender, "Could not survey " + id + ". " + failure.getMessage());
+        },
+        () -> surveyRequests.remove(id));
+  }
+
+  private HallRemoval.Record expansionRecord(Hall hall, HallJournal pending, HallWork work)
+      throws IOException {
+    var original = HallRemoval.load(blockRecord(hall), hall, false, work);
+    if (pending == null && original.structureVersion() != hall.structureVersion())
+      throw new IOException("Terrain and registry disagree. Restore a matching backup.");
+    return original;
+  }
+
+  private void queueExpansion(World world, Hall hall, HallJournal intent, CommandSender sender) {
+    String id = hall.id();
+    if (!unreadableHallJournals.isEmpty()
+        || pendingHalls.get(id) != intent
+        || !queuedExpansions.add(id)) return;
+    // Reserve only the hall currently being surveyed. Other halls stay in service while queued.
+    boolean[] acquired = {false};
+    hallWork.submit(
+        world,
+        () -> {
+          if (Bukkit.getWorld(hall.world()) != world
+              || pendingHalls.get(id) != intent
+              || intent == null && data.halls.get(id) != hall) return false;
+          acquired[0] = activeHallWrites.add(id);
+          return acquired[0];
+        },
+        work -> surveyReport(hall, work, () -> expandHall(world, hall, intent, sender, work)),
+        failure -> expansionFailure(world, hall, sender, failure),
+        () -> {
+          queuedExpansions.remove(id);
+          if (acquired[0]) activeHallWrites.remove(id);
+        });
+  }
+
+  private void expansionFailure(World world, Hall hall, CommandSender sender, Exception failure) {
+    String id = hall.id();
+    HallJournal pending = pendingHalls.get(id);
+    var registered = data.halls.get(id);
+    java.util.function.BooleanSupplier current =
+        () ->
+            data.halls.get(id) == registered
+                && Bukkit.getWorld(hall.world()) == world
+                && pendingHalls.get(id) == pending;
+    Runnable retry =
+        () -> {
+          if (current.getAsBoolean()) queueExpansion(world, hall, pending, sender);
+        };
+    if (failure instanceof HallBlocked blocked) {
+      expansionWaits.put(id, new ExpansionWait(blocked.getMessage(), true, 0));
+      hallEdits.run(
+          world,
+          id + "/expansion",
+          current,
+          check -> {
+            check.require(blocked.bounds, hall);
+            Bukkit.getScheduler().runTask(this, retry);
+          });
+    } else if (failure instanceof HallObstructions blocked && blocked.report.automatic()) {
+      var previous = expansionWaits.get(id);
+      int delay =
+          previous == null || previous.delay() == 0 ? 100 : Math.min(previous.delay() * 2, 1200);
+      if (previous == null || !previous.reason().equals(failure.getMessage()))
+        getLogger().warning("Waiting to expand " + id + ". " + failure.getMessage());
+      expansionWaits.put(id, new ExpansionWait(failure.getMessage(), true, delay));
+      Bukkit.getScheduler().runTaskLater(this, retry, delay);
+    } else {
+      expansionWaits.put(id, new ExpansionWait(failure.getMessage(), false, 0));
+      getLogger()
+          .log(
+              Level.WARNING,
+              "Expansion paused for "
+                  + HallEditChecks.describeHall(hall)
+                  + ". "
+                  + failure.getMessage()
+                  + " After resolving it, run /mam guildhall upgrade "
+                  + id
+                  + ".",
+              failure instanceof HallObstructions ? null : failure);
+    }
+    if (sender instanceof Player) error(sender, id + expansionStatus(hall));
+  }
+
+  private void expansionSite(World world, Hall hall, BoundingBox area) {
+    if (!hall.equals(data.halls.get(hall.id())) || !unreadableHallJournals.isEmpty())
+      throw new IllegalStateException("The hall registration or its journal changed.");
+    var bounds = Bounds.at(hall.x(), hall.z(), hall.facing(), hall.layout());
+    validateBorder(world, bounds, hall.floor());
+    if (area.getMinY() < world.getMinHeight() || area.getMaxY() > world.getMaxHeight())
+      throw new IllegalArgumentException("The expanded hall exceeds the world height limit.");
+    if (data.halls.values().stream()
+            .anyMatch(
+                other ->
+                    !other.id().equals(hall.id())
+                        && other.world().equals(hall.world())
+                        && (bounds.overlaps(
+                                Bounds.at(other.x(), other.z(), other.facing(), other.extent()))
+                            || hallIntersects(world, area, other)))
+        || pendingHalls.values().stream()
+            .anyMatch(
+                entry ->
+                    !entry.hall().id().equals(hall.id())
+                        && hallIntersects(world, area, entry.footprint()))
+        || bountyStructures.intersects(world, area)
+        || lootCaches.intersects(world, area))
+      throw new IllegalArgumentException("The expansion overlaps other guild infrastructure.");
+    String reason = bountyStructures.protection().registeredRegion(world, area);
+    if (reason != null) throw new HallBlocked(area, reason + ".");
+  }
+
+  private void expandHall(
+      World world, Hall hall, HallJournal pending, CommandSender sender, HallWork work)
+      throws IOException {
+    DurableFiles.checkWritable();
+    var file = blockRecord(hall);
+    var next = hall.expanded();
+    if (pending != null && work.main(() -> next.equals(data.halls.get(hall.id())))) {
+      // The world and registry were committed before shutdown. Never repeat a completed build.
+      HallRemoval.verifyRecord(file, next);
+    } else {
+      var area = HallUpgrade.bounds(hall);
+      HallWork.Action site = () -> expansionSite(world, hall, area);
+      work.step(site);
+      var original = expansionRecord(hall, pending, work);
+      work.atSite(world, area, () -> applyExpansion(world, hall, pending, original, work, site));
+    }
+    finishHall(next, work);
+    work.step(
+        () -> {
+          unindexHall(hall);
+          index(next);
+          if (recycler != null) {
+            recycler.stations.registerSaved(next);
+            recycler.stations.ensure(next);
+          }
+          if (guildTraders != null) guildTraders.ensure(next);
+          sender.sendMessage(
+              Component.text(
+                  "Expanded "
+                      + next.name()
+                      + " ("
+                      + next.id()
+                      + ") in place. "
+                      + "Use /mam guildhall remove "
+                      + next.id()
+                      + " to restore recorded terrain.",
+                  NamedTextColor.GREEN));
+        });
+  }
+
+  private void applyExpansion(
+      World world,
+      Hall hall,
+      HallJournal pending,
+      HallRemoval.Record original,
+      HallWork work,
+      HallWork.Action site)
+      throws IOException {
+    work.step(site);
+    HallUpgrade plan = HallUpgrade.plan(world, hall, original, work);
+    HallWork.Action guard =
+        () -> {
+          site.run();
+          plan.clear(world);
+        };
+    work.step(
+        () -> {
+          if (hallGuards != null) hallGuards.retire(hall.id());
+          guard.run();
+        });
+    if (pending == null) beginHall(new HallJournal(hall, HallJournal.Action.UPGRADE), work);
+    if (original.structureVersion() != plan.next.structureVersion())
+      HallRemoval.extend(blockRecord(hall), hall, plan.record);
+    plan.check(world, work, false);
+    try {
+      plan.apply(world, work, guard);
+    } catch (HallObstructions lateChange) {
+      // Stop on the first unsafe write, then inventory all other changes without writing.
+      plan.check(world, work, false);
+      throw lateChange;
+    }
+    HallWorldSave.flush(world, work);
+    plan.check(world, work, true);
+    work.registry(
+        data,
+        staged -> {
+          site.run();
+          if (!hall.equals(staged.halls.get(hall.id()))) throw new IOException("Hall changed.");
+          staged.updateHall(plan.next);
+        });
+  }
+
   private void beginHall(HallJournal journal, HallWork work) throws IOException {
     work.step(
         () -> {
@@ -1800,17 +2221,22 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           pendingHalls.put(journal.hall().id(), journal);
           if (hallGuards != null) hallGuards.retire(journal.hall().id());
           if (guildTraders != null) guildTraders.retire(journal.hall().id());
-          if (hallProtection != null && !data.halls.containsKey(journal.hall().id()))
-            hallProtection.index(journal.hall(), true);
+          if (hallProtection != null
+              && (journal.action() == HallJournal.Action.UPGRADE
+                  || !data.halls.containsKey(journal.hall().id())))
+            hallProtection.index(journal.footprint(), true);
         });
   }
 
   private void finishHall(Hall hall, HallWork work) throws IOException {
     DurableFiles.retire(hallJournalFile(hall));
+    clearReport(hall);
     work.step(
         () -> {
           pendingHalls.remove(hall.id());
           occupiedRetries.remove(hall.id());
+          expansionWaits.remove(hall.id());
+          obstructionReports.remove(hall.id());
           if (hallProtection != null && !data.halls.containsKey(hall.id()))
             hallProtection.remove(hall);
         });
@@ -1846,6 +2272,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
   private void recoverHall(HallJournal journal, World world, CommandSender sender) {
     Hall hall = journal.hall();
+    if (journal.action() == HallJournal.Action.UPGRADE) {
+      queueExpansion(world, hall, journal, sender);
+      return;
+    }
     if (pendingHalls.get(hall.id()) != journal
         || !unreadableHallJournals.isEmpty()
         || !activeHallWrites.add(hall.id())) return;
@@ -1874,6 +2304,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 () -> {
                   unindexHall(registered);
                   index(registered);
+                  if (registered.needsExpansion())
+                    Bukkit.getScheduler().runTaskLater(this, () -> upgradeHalls(world), 2);
                 });
           } else {
             if (journal.action() == HallJournal.Action.CREATE) {
@@ -1900,7 +2332,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             } else if (!Files.notExists(
                 blockRecord(hall), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
               // Never retire unrelated terrain restored alongside a stale intent.
-              HallRemoval.verifyRecord(blockRecord(hall), hall);
+              HallRemoval.verifyRetired(blockRecord(hall), journal);
             }
             DurableFiles.retire(blockRecord(hall));
             finishHall(hall, work);
@@ -1932,6 +2364,11 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     final BoundingBox bounds;
 
     HallBlocked(BoundingBox bounds) {
+      this(bounds, "The site is protected.");
+    }
+
+    HallBlocked(BoundingBox bounds, String reason) {
+      super(reason);
       this.bounds = bounds.clone();
     }
   }
@@ -1959,13 +2396,24 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         error(sender, "Collect the remaining recycling payout before removing this hall.");
         return;
       }
-      if (pending == null) {
+      boolean suspendedUpgrade =
+          pending != null
+              && pending.action() == HallJournal.Action.UPGRADE
+              && pending.hall().blockRecordIdentity().equals(hall.blockRecordIdentity());
+      if (pending == null || suspendedUpgrade) {
         var journal = new HallJournal(hall, HallJournal.Action.REMOVE);
         activeHallWrites.add(hall.id());
         hallWork.submit(
             world,
             () -> true,
-            work -> beginHall(journal, work),
+            work -> {
+              if (suspendedUpgrade) {
+                journal.publish(hallJournalFile(hall));
+                work.step(() -> pendingHalls.put(hall.id(), journal));
+              } else {
+                beginHall(journal, work);
+              }
+            },
             failure ->
                 error(sender, "The removal intent could not be saved: " + failure.getMessage()),
             () -> {
@@ -1995,7 +2443,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         () -> {
           unindexHall(hall);
           // Protect the partially restored hall across retries and server restarts.
-          if (hallProtection != null) hallProtection.index(hall, true);
+          if (hallProtection != null) hallProtection.index(hall.expanded(), true);
         });
     if (recycler != null) recycler.stations.remove(world, hall, guard, work);
     var result = HallRemoval.undo(blockRecord(hall), world, hall, false, guard, work);
@@ -2303,6 +2751,17 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private void validateBounds(World world, Bounds bounds, Integer floor) {
+    validateBorder(world, bounds, floor);
+    for (Hall existing : data.halls.values()) {
+      if (existing.world().equals(world.getUID())
+          && bounds.overlaps(
+              Bounds.at(existing.x(), existing.z(), existing.facing(), existing.extent()))) {
+        throw new IllegalArgumentException("The footprint overlaps " + existing.name() + ".");
+      }
+    }
+  }
+
+  private void validateBorder(World world, Bounds bounds, Integer floor) {
     if (floor != null && (floor < world.getMinHeight() || floor >= world.getMaxHeight())) {
       throw new IllegalArgumentException("Floor Y is outside this world's building height.");
     }
@@ -2313,13 +2772,6 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             || !world.getWorldBorder().isInside(new Location(world, x + 0.5, 64, z + 0.5))) {
           throw new IllegalArgumentException("The hall footprint crosses the world border.");
         }
-      }
-    }
-    for (Hall existing : data.halls.values()) {
-      if (existing.world().equals(world.getUID())
-          && bounds.overlaps(
-              Bounds.at(existing.x(), existing.z(), existing.facing(), existing.layout()))) {
-        throw new IllegalArgumentException("The footprint overlaps " + existing.name() + ".");
       }
     }
   }

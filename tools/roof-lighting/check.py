@@ -1,8 +1,9 @@
-"""Check native Java Edition 26.4.1 roof lighting and upgrade six edited pre-RC17 hall records."""
+"""Check routes, nighttime lighting, all mount sites and six edited pre-RC17 halls."""
 import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
@@ -52,6 +53,7 @@ with TemporaryDirectory(prefix="mam-roof-") as temp:
     halls = ("stonewatch", "red-mesa", "frostline", "tideglass", "sunspire", "willowmere")
     facings = ("NORTH", "EAST", "SOUTH", "WEST")
     assert {p.name for p in plans.glob("*.tsv")} == {f"{hall}_{facing}.tsv" for hall in halls for facing in facings}
+    subprocess.run([sys.executable, "-B", HERE / "routes.py", plans], check=True)
     subprocess.run(["java", "-Xmx640m", "--enable-native-access=ALL-UNNAMED", "-cp", str(native) + os.pathsep + game,
                     "RoofLightCheck", plans, mounts], check=True, cwd=work, timeout=120)
     run_fixture(old, "RoofUpgradeCheck", "old")

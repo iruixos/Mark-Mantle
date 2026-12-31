@@ -36,7 +36,11 @@ public final class HallNoticeCheck {
         var marker = StonewatchInterior.marker(west, local);
         var markers = w.block(beam).getChunk().getPersistentDataContainer();
         markers.remove(marker);
-        w.block(new Point(beam.x(), beam.y()+1, beam.z())).setType(Material.DEEPSLATE_TILES, false);
+        var support = new Point(beam.x(), beam.y()+1, beam.z());
+        // The gallery extends this post into timber instead of the old slate roof.
+        var backing = HallExpansion.of(west.layout()).edits(west).get(support);
+        check(backing.getMaterial() == Material.STRIPPED_DARK_OAK_LOG, "gallery post backing");
+        w.block(support).setBlockData(backing, false);
         var acrossEdge = new Point(14, 73, -49);
         var inside = new Point(7, 66, -37);
         var registered = new java.util.ArrayList<>(List.of(acrossEdge, inside));

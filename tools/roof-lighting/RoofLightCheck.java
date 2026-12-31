@@ -20,6 +20,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -46,7 +48,7 @@ public final class RoofLightCheck implements LightChunk, LightChunkGetter {
     public BlockEntity getBlockEntity(BlockPos pos) { return null; }
     public ChunkSkyLightSources getSkyLightSources() { throw new AssertionError("skylight requested"); }
     public void findBlockLightSources(BiConsumer<BlockPos, BlockState> visitor) {
-        throw new AssertionError("only exterior lanterns should be seeded");
+        throw new AssertionError("light sources must be seeded explicitly");
     }
 
     private void read(Path file) throws Exception {
@@ -100,9 +102,7 @@ public final class RoofLightCheck implements LightChunk, LightChunkGetter {
         }
     }
 
-    private void check(Path file, boolean baseline, Path mountDirectory) throws Exception {
-        read(file);
-        if (mountDirectory!=null) mounts(mountDirectory.resolve(file.getFileName()));
+    private LevelLightEngine night() {
         var light = new LevelLightEngine(this, true, false);
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
@@ -110,13 +110,85 @@ public final class RoofLightCheck implements LightChunk, LightChunkGetter {
                 light.setLightEnabled(new ChunkPos(x, z), true);
             }
         }
+        return light;
+    }
+
+    private boolean free(BlockPos pos) {
+        var state = getBlockState(pos);
+        return state.getCollisionShape(this, pos).isEmpty()
+                && NaturalSpawner.isValidEmptySpawnBlock(this, pos, state, state.getFluidState(), EntityTypes.ZOMBIE);
+    }
+
+    // Supply the host terrain but keep explicit sub-floor air, stairs and cistern water.
+    // Count only permanent fixtures. No sun, burning furnaces, campfires or handheld items.
+    private void wholeHall(Path file, boolean baseline) {
+        int x0 = blocks.keySet().stream().mapToInt(BlockPos::getX).min().orElseThrow();
+        int x1 = blocks.keySet().stream().mapToInt(BlockPos::getX).max().orElseThrow();
+        int z0 = blocks.keySet().stream().mapToInt(BlockPos::getZ).min().orElseThrow();
+        int z1 = blocks.keySet().stream().mapToInt(BlockPos::getZ).max().orElseThrow();
+        for (int x = x0 - 3; x <= x1 + 3; x++)
+            for (int z = z0 - 3; z <= z1 + 3; z++)
+                for (int y = -13; y < 0; y++)
+                    blocks.putIfAbsent(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
+        var light = night();
+        for (var pos : blocks.keySet()) {
+            var state = getBlockState(pos);
+            if (state.is(Blocks.LANTERN)) {
+                var face = state.getValue(LanternBlock.HANGING) ? Direction.DOWN : Direction.UP;
+                var support = pos.relative(face.getOpposite());
+                if (!getBlockState(support).isFaceSturdy(this, support, face, SupportType.CENTER))
+                    throw new AssertionError(file + " unsupported lantern at " + pos);
+            } else if (state.is(Blocks.WALL_TORCH)) {
+                var face = state.getValue(WallTorchBlock.FACING);
+                var support = pos.relative(face.getOpposite());
+                if (!getBlockState(support).isFaceSturdy(this, support, face))
+                    throw new AssertionError(file + " unsupported torch at " + pos + " against " + getBlockState(support));
+            } else if (!state.is(Blocks.SEA_LANTERN) && !state.is(Blocks.TORCH)
+                    && !state.is(Blocks.OCHRE_FROGLIGHT) && !state.is(Blocks.SHROOMLIGHT) && !state.is(Blocks.GLOWSTONE)) continue;
+            light.checkBlock(pos);
+        }
+        while (light.hasLightWork()) light.runLightUpdates();
+        int inside = 0, outside = 0, minimum = 15, perimeter = 15;
+        List<BlockPos> dim = new ArrayList<>();
+        for (var pos : blocks.keySet()) {
+            if (!getBlockState(pos).isValidSpawn(this, pos, EntityTypes.ZOMBIE)) continue;
+            var feet = pos.above();
+            if (!free(feet) || !free(feet.above())) continue;
+            int level = light.getLayerListener(LightLayer.BLOCK).getLightValue(feet);
+            int x = pos.getX(), z = pos.getZ();
+            if (x < x0 || x > x1 || z < z0 || z > z1) {
+                perimeter = Math.min(perimeter, level);
+                if (level == 0) dim.add(feet);
+                outside++;
+            } else {
+                minimum = Math.min(minimum, level);
+                if (level < 8) dim.add(feet);
+                inside++;
+            }
+        }
+        System.out.printf("%s whole=%d minimum=%d approach=%d perimeter=%d failures=%d %s%n",
+                file.getFileName(), inside, minimum, outside, perimeter, dim.size(), dim.stream().limit(6).toList());
+        if (inside == 0 || outside == 0 || !baseline && !dim.isEmpty())
+            throw new AssertionError("insufficient night lighting in " + file);
+    }
+
+    private void check(Path file, boolean baseline, Path mountDirectory) throws Exception {
+        read(file);
+        if (mountDirectory!=null) mounts(mountDirectory.resolve(file.getFileName()));
+        var light = night();
         int lamps = 0;
         for (var pos : roof) {
             var state = getBlockState(pos);
-            if (!state.is(Blocks.LANTERN) || state.getValue(LanternBlock.HANGING)) continue;
-            var support = pos.below();
+            // The new rooflines also cover galleries, the lantern room and the open-air terrace.
+            if (state.is(Blocks.SEA_LANTERN)) {
+                light.checkBlock(pos);
+                continue;
+            }
+            if (!state.is(Blocks.LANTERN)) continue;
+            var face = state.getValue(LanternBlock.HANGING) ? Direction.DOWN : Direction.UP;
+            var support = pos.relative(face.getOpposite());
             if (state.getLightEmission() != 15
-                    || !getBlockState(support).isFaceSturdy(this, support, Direction.UP, SupportType.CENTER)) {
+                    || !getBlockState(support).isFaceSturdy(this, support, face, SupportType.CENTER)) {
                 throw new AssertionError(file + " unsupported or unlit lantern at " + pos);
             }
             light.checkBlock(pos);
@@ -142,6 +214,7 @@ public final class RoofLightCheck implements LightChunk, LightChunkGetter {
         if (tiles == 0 || !baseline && (lamps == 0 || minimum < 8)) {
             throw new AssertionError("insufficient rooftop light in " + file);
         }
+        wholeHall(file, baseline);
     }
 
     public static void main(String[] args) throws Exception {

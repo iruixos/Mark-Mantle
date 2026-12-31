@@ -1,3 +1,9 @@
+# Mark & Mantle 1.2.0
+
+[Release notes](RELEASE-NOTES-1.2.0.md) · [Floor plans and relocation](docs/GUILD_HALLS.md)
+
+Stonewatch, Tideglass and Red Mesa Lodge expand in place on startup. The three halls gain new levels, permanent lights and outdoor spaces. All six layouts receive protection against ambient hostile spawns around their approaches. Back up the worlds and plugin data before the first start.
+
 # Mark & Mantle 1.1.3
 
 [Release notes](RELEASE-NOTES-1.1.3.md) · [Bounty rewards and gear chances](docs/BOUNTY_REWARDS.md)

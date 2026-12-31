@@ -65,7 +65,7 @@ final class HallBuilder {
           Material.MOSS_BLOCK,
           Material.DEEPSLATE,
           Material.DRIPSTONE_BLOCK);
-  private static final Set<Material> FROST_EXCAVATION =
+  private static final Set<Material> EXCAVATION =
       Set.of(
           Material.ICE,
           Material.PACKED_ICE,
@@ -167,6 +167,7 @@ final class HallBuilder {
       throws java.io.IOException {
     World world = site.world();
     HallLayout layout = site.layout();
+    var extent = layout.extent();
     List<Surface> surfaces = new ArrayList<>();
     Map<Integer, Integer> counts = new HashMap<>();
     List<Point> columns = new ArrayList<>();
@@ -198,8 +199,8 @@ final class HallBuilder {
     Hall hall =
         work.main(
             () -> {
-              if (floor + Math.min(-1, layout.bottom) < world.getMinHeight()
-                  || floor + layout.top >= world.getMaxHeight())
+              if ((long) floor + Math.min(-1, extent.low()) < world.getMinHeight()
+                  || (long) floor + extent.high() >= world.getMaxHeight())
                 throw new IllegalArgumentException(
                     "The hall would exceed the world's building height.");
               return new Hall(
@@ -264,8 +265,8 @@ final class HallBuilder {
         () -> {
           buildLayout(builder, hall);
           layout.style.fixtures.forEach(builder::fixture);
-          // Only a new construction plan owns these edits. Its terrain journal records each one.
           lightNewRoof(builder, layout);
+          builder.blocks.putAll(HallExpansion.of(layout).edits(hall));
         });
     Map<Point, BlockData> edits = new LinkedHashMap<>();
     Map<Point, String> before = new LinkedHashMap<>();
@@ -277,43 +278,74 @@ final class HallBuilder {
           Block block = block(world, point);
           BlockData desired = entry.getValue();
           BlockData actual = block.getBlockData();
-          if (actual instanceof org.bukkit.block.data.type.Leaves leaves && leaves.isPersistent()) {
+          String obstacle = obstruction(hall, point, actual, desired);
+          if (obstacle != null)
             throw new IllegalArgumentException(
-                "Landscaped leaves occupy " + coordinates(point) + ".");
-          }
-          if (block.isLiquid()
-              || actual instanceof org.bukkit.block.data.Waterlogged w && w.isWaterlogged()) {
-            throw new IllegalArgumentException(
-                "Water or lava occupies " + coordinates(point) + ".");
-          }
+                "Kept "
+                    + actual.getMaterial()
+                    + " at "
+                    + coordinates(point)
+                    + " ("
+                    + obstacle
+                    + ").");
           Material material = actual.getMaterial();
-          if (!material.isAir()
-              && !vegetation(material)
-              && !NATURAL_GROUND.contains(material)
-              && !(layout == HallLayout.FROSTLINE && FROST_EXCAVATION.contains(material))) {
-            throw new IllegalArgumentException(
-                "The plan would replace " + material + " at " + coordinates(point) + ".");
-          }
           if (!actual.equals(desired) && !(material.isAir() && desired.getMaterial().isAir())) {
             edits.put(point, desired);
             before.put(point, actual.getAsString());
           }
         });
     List<Point> edges = new ArrayList<>();
-    for (int u = -layout.halfWidth; u <= layout.halfWidth; u++) {
-      edges.add(site.point(u, floor + 1, 0));
-      edges.add(site.point(u, floor + 1, layout.back));
+    for (int u = extent.left(); u <= extent.right(); u++) {
+      edges.add(site.point(u, floor + 1, extent.front()));
+      edges.add(site.point(u, floor + 1, extent.rear()));
     }
-    for (int v = 1; v < layout.back; v++) {
-      edges.add(site.point(-layout.halfWidth, floor + 1, v));
-      edges.add(site.point(layout.halfWidth, floor + 1, v));
+    for (int v = extent.front() + 1; v < extent.rear(); v++) {
+      edges.add(site.point(extent.left(), floor + 1, v));
+      edges.add(site.point(extent.right(), floor + 1, v));
     }
     return new Plan(hall, edits, before, cut[0], fill[0], List.copyOf(edges), List.copyOf(grading));
   }
 
+  // Use the same terrain rules for new halls and their extensions. Only solid quay and pile
+  // blocks may displace open water. The area between the moorings is never drained.
+  static String obstruction(Hall hall, Point point, BlockData actual, BlockData desired) {
+    Material material = actual.getMaterial();
+    if (actual instanceof org.bukkit.block.data.type.Leaves leaves && leaves.isPersistent()) {
+      return "persistent leaves";
+    }
+    if (material == Material.WATER
+        && hall.layout() == HallLayout.TIDEGLASS
+        && point.y() <= hall.floor()
+        && desired.getMaterial().isSolid()) return null;
+    if (material == Material.WATER
+        || material == Material.LAVA
+        || actual instanceof org.bukkit.block.data.Waterlogged w && w.isWaterlogged()) {
+      return material == Material.LAVA || material == Material.WATER
+          ? "liquid"
+          : "waterlogged block";
+    }
+    if (!material.isAir()
+        && !vegetation(material)
+        && !NATURAL_GROUND.contains(material)
+        && !((hall.layout() == HallLayout.FROSTLINE || hall.layout().structureVersion() > 1)
+            && EXCAVATION.contains(material))) {
+      return "outside the allowed terrain list";
+    }
+    return null;
+  }
+
+  /** The historic template is still needed for halls with no original terrain record. */
   static Map<Point, BlockData> blueprint(Hall hall) {
     PlanBuilder builder = new PlanBuilder(hall);
     buildLayout(builder, hall);
+    return builder.blocks;
+  }
+
+  static Map<Point, BlockData> originalPlan(Hall hall) {
+    PlanBuilder builder = new PlanBuilder(hall);
+    buildLayout(builder, hall);
+    hall.layout().style.fixtures.forEach(builder::fixture);
+    lightNewRoof(builder, hall.layout());
     return builder.blocks;
   }
 
@@ -428,6 +460,7 @@ final class HallBuilder {
     for (Rank rank : Rank.values()) {
       labels.put(hall.rankSign(rank), List.of("", rank + "-Rank", "Bounties"));
     }
+    HallExpansion.labels(labels, hall);
     return labels;
   }
 

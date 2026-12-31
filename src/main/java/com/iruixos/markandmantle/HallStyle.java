@@ -38,7 +38,22 @@ enum HallStyle {
       new Mount(2, 3, 1, CHISELED_STONE_BRICKS),
       new Mount(1, 3, 8, STONE_BRICKS),
       on(4, 2, 6, AMETHYST_CLUSTER, BOOKSHELF),
-      on(4, 2, 7, POTTED_SPRUCE_SAPLING, BARREL)),
+      on(4, 2, 7, POTTED_SPRUCE_SAPLING, BARREL),
+      hanging(-6, -7, 10, STONE_BRICKS),
+      hanging(-4, 5, 9, POLISHED_ANDESITE),
+      hanging(3, 11, 10, POLISHED_ANDESITE),
+      hanging(-5, 11, 4, POLISHED_ANDESITE),
+      hanging(-3, 11, 4, POLISHED_ANDESITE),
+      hanging(4, 17, 10, POLISHED_ANDESITE),
+      hanging(5, 17, 5, POLISHED_ANDESITE),
+      new HallFixture(new Point(-6, 2, 2), WALL_TORCH, BlockFace.NORTH, CRACKED_STONE_BRICKS),
+      new HallFixture(new Point(-8, 2, 8), WALL_TORCH, BlockFace.EAST, STONE_BRICKS),
+      new HallFixture(new Point(-6, 2, 15), WALL_TORCH, BlockFace.SOUTH, CRACKED_STONE_BRICKS),
+      hanging(-2, -7, 11, STONE_BRICKS),
+      new HallFixture(new Point(6, 2, 2), WALL_TORCH, BlockFace.NORTH, STONE_BRICKS),
+      new HallFixture(new Point(8, 2, 8), WALL_TORCH, BlockFace.WEST, STONE_BRICKS),
+      new HallFixture(new Point(6, 2, 15), WALL_TORCH, BlockFace.SOUTH, STONE_BRICKS),
+      hanging(2, -7, 11, STONE_BRICKS)),
   TIDEGLASS(
       CYAN_WALL_BANNER,
       new Mount(3, 4, 0, STRIPPED_SPRUCE_LOG),
@@ -50,13 +65,66 @@ enum HallStyle {
       new Mount(3, 4, 0, RED_TERRACOTTA),
       new Mount(9, 4, 18, STRIPPED_ACACIA_WOOD),
       on(-10, 2, 6, POTTED_ACACIA_SAPLING, BOOKSHELF),
-      on(-9, 2, 18, PUMPKIN, HAY_BLOCK)),
+      on(-9, 2, 18, PUMPKIN, HAY_BLOCK),
+      hanging(0, 3, 1, STRIPPED_ACACIA_WOOD),
+      new HallFixture(new Point(0, 3, 22), WALL_TORCH, BlockFace.SOUTH, STRIPPED_ACACIA_WOOD),
+      hanging(-13, 4, 6, HAY_BLOCK),
+      hanging(-13, 4, 11, HAY_BLOCK),
+      hanging(-13, 4, 18, HAY_BLOCK),
+      on(-12, 1, 4, LANTERN, TERRACOTTA),
+      hanging(-12, 4, 20, HAY_BLOCK),
+      new HallFixture(new Point(-7, 2, 21), WALL_TORCH, BlockFace.EAST, STRIPPED_ACACIA_WOOD),
+      on(-7, 1, 3, LANTERN, CUT_SANDSTONE),
+      on(-1, 1, 11, LANTERN, YELLOW_TERRACOTTA),
+      hanging(-4, 3, 9, ACACIA_PLANKS),
+      hanging(-4, 3, 12, ACACIA_PLANKS),
+      hanging(-4, 3, 17, ACACIA_PLANKS),
+      hanging(-10, 4, 12, HAY_BLOCK),
+      hanging(-10, 4, 17, HAY_BLOCK),
+      hanging(-4, 5, 22, ACACIA_PLANKS),
+      hanging(13, 4, 6, HAY_BLOCK),
+      hanging(13, 4, 11, HAY_BLOCK),
+      hanging(13, 4, 18, HAY_BLOCK),
+      on(12, 1, 4, LANTERN, TERRACOTTA),
+      hanging(12, 4, 20, HAY_BLOCK),
+      new HallFixture(new Point(7, 2, 21), WALL_TORCH, BlockFace.WEST, STRIPPED_ACACIA_WOOD),
+      on(7, 1, 3, LANTERN, CUT_SANDSTONE),
+      on(1, 1, 11, LANTERN, YELLOW_TERRACOTTA),
+      hanging(4, 3, 9, ACACIA_PLANKS),
+      hanging(4, 3, 12, ACACIA_PLANKS),
+      hanging(4, 3, 17, ACACIA_PLANKS),
+      hanging(10, 4, 12, HAY_BLOCK),
+      hanging(10, 4, 17, HAY_BLOCK),
+      hanging(4, 5, 22, ACACIA_PLANKS)),
   WILLOWMERE(
       GREEN_WALL_BANNER,
       new Mount(6, 3, 0, STRIPPED_MANGROVE_LOG),
       new Mount(4, 8, 22, STRIPPED_MANGROVE_LOG),
       on(-8, 2, 22, POTTED_BROWN_MUSHROOM, BARREL),
-      new HallFixture(new Point(-6, 4, 20), SPORE_BLOSSOM, BlockFace.UP, MANGROVE_PLANKS));
+      new HallFixture(new Point(-6, 4, 20), SPORE_BLOSSOM, BlockFace.UP, MANGROVE_PLANKS),
+      on(-2, 2, 9, LANTERN, MUD_BRICKS),
+      hanging(-6, 3, 16, STRIPPED_MANGROVE_WOOD),
+      hanging(-7, 4, 0, WAXED_WEATHERED_CUT_COPPER),
+      hanging(-9, 4, 22, MANGROVE_PLANKS),
+      on(-7, 7, 16, LANTERN, STRIPPED_MANGROVE_WOOD),
+      new HallFixture(new Point(-9, 8, 21), WALL_TORCH, BlockFace.WEST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(-11, 3, 17), WALL_TORCH, BlockFace.EAST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(-10, 1, 4), WALL_TORCH, BlockFace.NORTH, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(-11, 2, 11), WALL_TORCH, BlockFace.EAST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(-11, 2, 23), WALL_TORCH, BlockFace.EAST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(-4, 9, 22), WALL_TORCH, BlockFace.NORTH, STRIPPED_MANGROVE_LOG),
+      on(2, 2, 9, LANTERN, MUD_BRICKS),
+      hanging(6, 3, 16, STRIPPED_MANGROVE_WOOD),
+      hanging(7, 4, 0, WAXED_WEATHERED_CUT_COPPER),
+      hanging(9, 4, 22, MANGROVE_PLANKS),
+      on(7, 7, 16, LANTERN, STRIPPED_MANGROVE_WOOD),
+      new HallFixture(new Point(9, 8, 21), WALL_TORCH, BlockFace.EAST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(11, 3, 17), WALL_TORCH, BlockFace.WEST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(10, 1, 4), WALL_TORCH, BlockFace.NORTH, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(11, 2, 11), WALL_TORCH, BlockFace.WEST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(11, 2, 23), WALL_TORCH, BlockFace.WEST, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(4, 9, 22), WALL_TORCH, BlockFace.NORTH, STRIPPED_MANGROVE_LOG),
+      new HallFixture(new Point(0, 3, 24), WALL_TORCH, BlockFace.SOUTH, MUD_BRICKS));
 
   final Material banner;
   final List<HallFixture> fixtures;
@@ -79,6 +147,10 @@ enum HallStyle {
     inside.addTo(fixtures, banner);
     fixtures.addAll(List.of(accents));
     this.fixtures = List.copyOf(fixtures);
+  }
+
+  private static HallFixture hanging(int u, int y, int v, Material support) {
+    return new HallFixture(new Point(u, y, v), LANTERN, BlockFace.UP, support);
   }
 
   private static HallFixture on(int u, int y, int v, Material material, Material support) {
@@ -147,10 +219,12 @@ enum HallStyle {
   }
 
   List<Point> standards(Hall hall) {
-    return Stream.concat(
-            fixtures.stream().filter(f -> f.material() == banner), stockStandards().stream())
-        .map(f -> hall.at(f.position()))
-        .toList();
+    var original =
+        Stream.concat(
+                fixtures.stream().filter(f -> f.material() == banner), stockStandards().stream())
+            .map(f -> hall.at(f.position()));
+    if (hall.needsExpansion()) return original.toList();
+    return Stream.concat(original, HallExpansion.of(hall.layout()).flags(hall).stream()).toList();
   }
 
   Banner crest(BlockData shape) {

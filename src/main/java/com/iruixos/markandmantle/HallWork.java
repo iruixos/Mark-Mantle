@@ -88,6 +88,60 @@ final class HallWork {
   void registry(GuildData data, GuildData.Mutation change) throws IOException {
     var ack = new CompletableFuture<Void>();
     step(() -> data.submit(change, () -> ack.complete(null), ack::completeExceptionally));
+    await(ack);
+  }
+
+  /** Pin just this site between the survey and the final verification. */
+  void atSite(World world, org.bukkit.util.BoundingBox bounds, Action action) throws IOException {
+    if (this == INLINE) {
+      action.run();
+      return;
+    }
+    var held = new java.util.ArrayList<org.bukkit.Chunk>();
+    try {
+      // Each completion runs on Paper's main thread. Pin it immediately: with no visitors,
+      // the first chunk can otherwise unload before the last one arrives.
+      var requests =
+          main(
+              () -> {
+                var tasks = new java.util.ArrayList<CompletableFuture<Void>>();
+                for (int x = bounds.getMin().getBlockX() >> 4;
+                    x <= ((int) bounds.getMaxX() - 1) >> 4;
+                    x++)
+                  for (int z = bounds.getMin().getBlockZ() >> 4;
+                      z <= ((int) bounds.getMaxZ() - 1) >> 4;
+                      z++) {
+                    try {
+                      tasks.add(
+                          world
+                              .getChunkAtAsync(x, z)
+                              .thenAccept(
+                                  chunk -> {
+                                    if (closing) return;
+                                    if (!Bukkit.isPrimaryThread())
+                                      throw new IllegalStateException(
+                                          "Invalid chunk callback thread");
+                                    if (chunk == null)
+                                      throw new CompletionException(
+                                          new IOException("Could not load a hall chunk."));
+                                    if (chunk.addPluginChunkTicket(plugin)) held.add(chunk);
+                                  }));
+                    } catch (RuntimeException failure) {
+                      tasks.add(CompletableFuture.failedFuture(failure));
+                      return tasks;
+                    }
+                  }
+                return tasks;
+              });
+      await(CompletableFuture.allOf(requests.toArray(CompletableFuture<?>[]::new)));
+      action.run();
+    } finally {
+      // Paper also drops the plugin's tickets during shutdown.
+      if (!closing) step(() -> held.forEach(chunk -> chunk.removePluginChunkTicket(plugin)));
+    }
+  }
+
+  private void await(CompletableFuture<Void> ack) throws IOException {
     synchronized (this) {
       if (closing) throw new IOException("The server is stopping.");
       waiting = ack;
@@ -99,7 +153,7 @@ final class HallWork {
       if (cause instanceof IOException io) throw io;
       if (cause instanceof RuntimeException runtime) throw runtime;
       if (cause instanceof Error error) throw error;
-      throw new IOException("Could not commit the guild hall registry", cause);
+      throw new IOException("Could not complete the hall operation", cause);
     } finally {
       synchronized (this) {
         if (waiting == ack) waiting = null;

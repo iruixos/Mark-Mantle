@@ -13,6 +13,15 @@ final class StonewatchInterior {
 
   private StonewatchInterior() {}
 
+  // The stairs replace one of the posts. Its old marker cannot claim a new stair on removal.
+  static List<HallFixture> fixtures(Hall hall) {
+    return hall.needsExpansion()
+        ? FIXTURES
+        : FIXTURES.stream()
+            .filter(f -> !HallExpansion.of(hall.layout()).cells.containsKey(f.position()))
+            .toList();
+  }
+
   private static List<HallFixture> fixtures() {
     List<HallFixture> fixtures = new ArrayList<>();
     // The old posts end at y=8. At these six points the roof underside is y=10.

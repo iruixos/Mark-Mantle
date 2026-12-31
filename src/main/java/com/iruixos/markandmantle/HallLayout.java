@@ -196,8 +196,45 @@ enum HallLayout {
     };
   }
 
+  // The original dry survey and its door anchor stay fixed, even for a waterfront extension.
+  // Extents include overhangs, exposed piers, basement liner and the highest roof ornaments.
+  record Extent(int left, int right, int front, int rear, int low, int high) {
+    boolean contains(Point p) {
+      return p.x() >= left
+          && p.x() <= right
+          && p.z() >= front
+          && p.z() <= rear
+          && p.y() >= low
+          && p.y() <= high;
+    }
+
+    String dimensions() {
+      return "%d × %d × %d".formatted(right - left + 1, rear - front + 1, high - low + 1);
+    }
+  }
+
+  int structureVersion() {
+    return switch (this) {
+      case STONEWATCH, TIDEGLASS, RED_MESA -> 2;
+      default -> 1;
+    };
+  }
+
+  Extent original() {
+    return new Extent(-halfWidth, halfWidth, 0, back, bottom, top);
+  }
+
+  Extent extent() {
+    return switch (this) {
+      case STONEWATCH -> new Extent(-12, 12, -5, 19, -1, 19);
+      case TIDEGLASS -> new Extent(-19, 17, -1, 28, -4, 28);
+      case RED_MESA -> new Extent(-14, 14, -1, 24, -6, 17);
+      default -> original();
+    };
+  }
+
   String dimensions() {
-    return "%d × %d × %d".formatted(halfWidth * 2 + 1, back + 1, top - bottom + 1);
+    return extent().dimensions();
   }
 
   static HallLayout forHallId(String id) {

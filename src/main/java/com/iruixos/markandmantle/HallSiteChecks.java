@@ -44,12 +44,37 @@ final class HallSiteChecks {
   }
 
   static void occupants(World world, BoundingBox volume, Map<Point, ?> edits, Player previewer) {
+    visitOccupants(
+        world,
+        volume,
+        edits,
+        previewer,
+        (entity, point) -> {
+          throw new IllegalArgumentException(
+              entity.getType()
+                  + " occupies the planned edit at "
+                  + point.x()
+                  + ", "
+                  + point.y()
+                  + ", "
+                  + point.z()
+                  + ".");
+        });
+  }
+
+  static void visitOccupants(
+      World world,
+      BoundingBox volume,
+      Map<Point, ?> edits,
+      Player previewer,
+      java.util.function.BiConsumer<org.bukkit.entity.Entity, Point> visitor) {
     for (int x = volume.getMin().getBlockX() >> 4; x <= (int) (volume.getMaxX() - 1) >> 4; x++) {
       for (int z = volume.getMin().getBlockZ() >> 4; z <= (int) (volume.getMaxZ() - 1) >> 4; z++) {
         var chunk = world.getChunkAt(x, z);
         if (!chunk.isEntitiesLoaded()) chunk.getEntities();
       }
     }
+    occupants:
     for (var entity : world.getNearbyEntities(volume)) {
       if (entity.equals(previewer)) continue;
       BoundingBox box = entity.getBoundingBox();
@@ -58,17 +83,10 @@ final class HallSiteChecks {
       for (int x = box.getMin().getBlockX(); x < box.getMaxX(); x++) {
         for (int z = box.getMin().getBlockZ(); z < box.getMaxZ(); z++) {
           for (int y = box.getMin().getBlockY(); y < box.getMaxY(); y++) {
-            if (edits.containsKey(new Point(x, y, z))) {
-              throw new IllegalArgumentException(
-                  "A "
-                      + entity.getType()
-                      + " occupies the planned edit at "
-                      + x
-                      + ", "
-                      + y
-                      + ", "
-                      + z
-                      + ".");
+            var point = new Point(x, y, z);
+            if (edits.containsKey(point)) {
+              visitor.accept(entity, point);
+              continue occupants;
             }
           }
         }

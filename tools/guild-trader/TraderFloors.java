@@ -43,7 +43,7 @@ public class TraderFloors {
                             .getMaterial() != Material.CYAN_BED || layout.traderArea(1, 7)) throw new AssertionError("Private Room II");
                 }
                 case TIDEGLASS -> {
-                    if (!layout.trader.equals(new Point(-5, 7, 15)) || plan.edits().get(hall.at(new Point(-7, 14, 15)))
+                    if (!layout.trader.equals(new Point(-5, 7, 15)) || plan.edits().get(hall.at(new Point(-14, 19, 15)))
                             .getMaterial() != Material.SEA_LANTERN) throw new AssertionError("lighthouse deck");
                 }
                 case SUNSPIRE -> {

@@ -123,8 +123,11 @@ def verify(args):
     banner = f"assets/releases/mark-mantle-{version}.png"
     require(f"]({banner})" in notes.read_text(encoding="utf-8") and (ROOT / banner).is_file(),
             f"Missing release artwork {banner}")
-    for doc in ["INSTALL.md", "docs/TRADER_EDITOR.md", "docs/BOUNTY_BALANCE.md", "docs/BOUNTY_REWARDS.md", "tools/README.md"]:
+    for doc in ["INSTALL.md", "docs/TRADER_EDITOR.md", "docs/BOUNTY_BALANCE.md", "docs/BOUNTY_REWARDS.md", "docs/GUILD_HALLS.md", "tools/README.md"]:
         require(doc in readme and (ROOT / doc).is_file(), f"Missing guide {doc}")
+    halls = (ROOT / "docs/GUILD_HALLS.md").read_text(encoding="utf-8")
+    for sheet in re.findall(r"\]\((halls/[\w-]+\.png)\)", halls):
+        require((ROOT / "docs" / sheet).is_file(), f"Missing hall plan {sheet}")
     commit = checkout(tag) if args.tag and (ROOT / ".git").exists() else None
     if commit:
         print(f"Source {commit}", flush=True)
@@ -148,6 +151,6 @@ def verify(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", help="proposed release tag, e.g. release-1.1.3")
+    parser.add_argument("--tag", help="proposed release tag, e.g. release-1.2.0")
     parser.add_argument("--build", action="store_true", help="build from the exact Git source ZIP in target/")
     verify(parser.parse_args())

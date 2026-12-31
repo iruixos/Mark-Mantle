@@ -59,7 +59,8 @@ def main():
         "README.md", "INSTALL.md", "LICENSE", "RELEASE_NOTES.md", f"RELEASE-NOTES-{version}.md",
         "assets/icon.png", "assets/header.png", "pom.xml", "tools/README.md", "tools/companion-checksums.txt",
         "docs/Mark-and-Mantle-Getting-Started.pdf", "docs/guild-hall-floor-plans.pdf",
-        "docs/LEGACY_UPGRADES.md", "docs/TRADER_EDITOR.md",
+        "docs/LEGACY_UPGRADES.md", "docs/TRADER_EDITOR.md", "docs/GUILD_HALLS.md",
+        "docs/BOUNTY_BALANCE.md", "docs/BOUNTY_REWARDS.md", f"assets/releases/mark-mantle-{version}.png",
         "src/main/resources/config.yml", "src/main/resources/equipment-loot.yml",
         "src/main/resources/guild-progression.yml", "src/main/resources/recycling-rates.yml",
         "src/main/resources/guild-trader.yml",
@@ -70,6 +71,9 @@ def main():
     # Package bytes from the verified export so every checkout produces the same bundle.
     with ZipFile(target / f"{jar.stem}-source.zip") as source:
         payload = {name: source.read(f"{jar.stem}/{name}") for name in files}
+        for path in source.namelist():
+            if path.startswith(f"{jar.stem}/docs/halls/") and path.endswith(".png"):
+                payload[path.removeprefix(f"{jar.stem}/")] = source.read(path)
     payload[f"plugins/{jar.name}"] = jar_bytes
     payload.update(companions(args.companions, payload["tools/companion-checksums.txt"]))
     payload["SHA256SUMS"] = checksums(payload).encode()

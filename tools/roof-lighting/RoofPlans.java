@@ -52,11 +52,11 @@ public final class RoofPlans {
                     for (var edit : plan.edits().entrySet()) {
                         var point = edit.getKey();
                         var data = edit.getValue();
-                        if (data.getMaterial().isAir()) continue;
+                        if (data.getMaterial().isAir() && point.y() >= FLOOR) continue;
                         int u = point.x() * across.x() + point.z() * across.z();
                         int v = point.x() * inward.x() + point.z() * inward.z();
                         int y = point.y() - FLOOR;
-                        if (Math.abs(u)>layout.halfWidth || v<0 || v>layout.back || y<layout.bottom || y>layout.top) {
+                        if (!data.getMaterial().isAir() && !layout.extent().contains(new GuildData.Point(u,y,v))) {
                             throw new AssertionError("Block outside declared hall dimensions " + layout + " " + facing + " " + point);
                         }
                         String shape = data.getAsString().toLowerCase(Locale.ROOT);

@@ -318,8 +318,15 @@ final class GuildData {
       HallBuilder.Facing facing,
       HallLayout layout,
       int boardVersion,
-      boolean requiresOriginalTerrain) {
+      boolean requiresOriginalTerrain,
+      int structureVersion) {
     Hall {
+      if (structureVersion < 1
+          || structureVersion > layout.structureVersion()
+          || structureVersion > 1 && !requiresOriginalTerrain) {
+        throw new IllegalArgumentException(
+            "Unsupported structure version " + structureVersion + " for " + id);
+      }
       if (boardVersion < 1 || boardVersion > layout.boardVersion())
         throw new IllegalArgumentException(
             "Unsupported board layout version " + boardVersion + " for " + id);
@@ -356,13 +363,75 @@ final class GuildData {
       this(id, name, profile, world, x, floor, z, facing, layout, boardVersion, true);
     }
 
+    Hall(
+        String id,
+        String name,
+        String profile,
+        UUID world,
+        int x,
+        int floor,
+        int z,
+        HallBuilder.Facing facing,
+        HallLayout layout,
+        int boardVersion,
+        boolean requiresOriginalTerrain) {
+      this(
+          id,
+          name,
+          profile,
+          world,
+          x,
+          floor,
+          z,
+          facing,
+          layout,
+          boardVersion,
+          requiresOriginalTerrain,
+          requiresOriginalTerrain ? layout.structureVersion() : 1);
+    }
+
+    boolean needsExpansion() {
+      return structureVersion < layout.structureVersion();
+    }
+
+    HallLayout.Extent extent() {
+      return needsExpansion() ? layout.original() : layout.extent();
+    }
+
+    Hall expanded() {
+      return new Hall(
+          id,
+          name,
+          profile,
+          world,
+          x,
+          floor,
+          z,
+          facing,
+          layout,
+          boardVersion,
+          true,
+          layout.structureVersion());
+    }
+
     boolean legacyFrostlineBoards() {
       return layout == HallLayout.FROSTLINE && boardVersion == 1;
     }
 
     Hall withBoardVersion(int version) {
       return new Hall(
-          id, name, profile, world, x, floor, z, facing, layout, version, requiresOriginalTerrain);
+          id,
+          name,
+          profile,
+          world,
+          x,
+          floor,
+          z,
+          facing,
+          layout,
+          version,
+          requiresOriginalTerrain,
+          structureVersion);
     }
 
     String blockRecordIdentity() {
@@ -783,6 +852,14 @@ final class GuildData {
       throw new IllegalArgumentException(
           "Invalid guild registry " + file + " (" + invalid.getMessage() + ")", invalid);
     }
+    // Keep the unmodified registry alongside the per-hall terrain backups. Do this once,
+    // before even an unrelated player save can add version markers to an old registry.
+    for (Hall hall : halls.values()) {
+      if (hall.needsExpansion() && !stored.contains("halls." + hall.id() + ".structure-version")) {
+        DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.0"));
+        break;
+      }
+    }
   }
 
   private GuildData(GuildData source) {
@@ -985,7 +1062,8 @@ final class GuildData {
                         ? 2
                         : 1),
                 // An unmarked pre-beta registry cannot distinguish a legacy hall from a lost undo.
-                savedBoolean(s, "requires-original-terrain", true));
+                savedBoolean(s, "requires-original-terrain", true),
+                s.contains("structure-version") ? savedInt(s, "structure-version") : 1);
         if (!profiles.containsKey(hall.profile)) {
           throw new IllegalArgumentException("Missing profile " + hall.profile + " for " + id);
         }
@@ -1554,6 +1632,8 @@ final class GuildData {
           s.set("facing", hall.facing.name());
           s.set("layout", hall.layout.id);
           s.set("requires-original-terrain", hall.requiresOriginalTerrain());
+          if (hall.layout.structureVersion() > 1)
+            s.set("structure-version", hall.structureVersion());
           if (hall.layout.boardVersion() > 1) s.set("board-layout-version", hall.boardVersion());
           if (hall.layout == HallLayout.FROSTLINE) {
             s.set("legacy-frostline-boards", hall.legacyFrostlineBoards());
