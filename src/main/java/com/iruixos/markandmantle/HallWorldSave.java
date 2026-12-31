@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 
 /**
  * Paper schedules snapshots on the tick thread. Its separate region IO barrier waits for chunk,
@@ -11,6 +12,20 @@ import org.bukkit.World;
  */
 final class HallWorldSave {
   private record Barrier(Object level, Method drain, Method force) {}
+
+  // A stop can save a newly installed fixture and its marker ahead of Paper's
+  // asynchronous light propagation. Ask the engine to check just that source.
+  // There is no block mutation or whole-chunk relight.
+  static void recheckLight(Block block) throws ReflectiveOperationException {
+    World world = block.getWorld();
+    Object level = world.getClass().getMethod("getHandle").invoke(world);
+    Object engine = level.getClass().getMethod("getLightEngine").invoke(level);
+    Method position = block.getClass().getMethod("getPosition");
+    engine
+        .getClass()
+        .getMethod("checkBlock", position.getReturnType())
+        .invoke(engine, position.invoke(block));
+  }
 
   static void flush(World world, HallWork work) throws IOException {
     Barrier barrier =

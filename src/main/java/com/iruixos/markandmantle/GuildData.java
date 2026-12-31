@@ -394,11 +394,20 @@ final class GuildData {
       return structureVersion < layout.structureVersion();
     }
 
+    // Version 2 already occupies the full building, even while its fittings are being repaired.
+    boolean hasExpansion() {
+      return structureVersion >= 2;
+    }
+
     HallLayout.Extent extent() {
-      return needsExpansion() ? layout.original() : layout.extent();
+      return hasExpansion() ? layout.extent() : layout.original();
     }
 
     Hall expanded() {
+      return withStructureVersion(layout.structureVersion());
+    }
+
+    Hall withStructureVersion(int version) {
       return new Hall(
           id,
           name,
@@ -411,7 +420,7 @@ final class GuildData {
           layout,
           boardVersion,
           true,
-          layout.structureVersion());
+          version);
     }
 
     boolean legacyFrostlineBoards() {
@@ -854,11 +863,15 @@ final class GuildData {
     }
     // Keep the unmodified registry alongside the per-hall terrain backups. Do this once,
     // before even an unrelated player save can add version markers to an old registry.
-    for (Hall hall : halls.values()) {
-      if (hall.needsExpansion() && !stored.contains("halls." + hall.id() + ".structure-version")) {
-        DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.0"));
-        break;
-      }
+    if (halls.values().stream()
+        .anyMatch(
+            hall ->
+                hall.needsExpansion()
+                    && !stored.contains("halls." + hall.id() + ".structure-version"))) {
+      DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.0"));
+    }
+    if (halls.values().stream().anyMatch(hall -> hall.hasExpansion() && hall.needsExpansion())) {
+      DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.1"));
     }
   }
 
@@ -1551,6 +1564,14 @@ final class GuildData {
       halls.remove(hall.id);
       throw error;
     }
+  }
+
+  /** Return the current registration, preserving its identity for short-lived station sessions. */
+  Hall requireRegisteredHall(Hall expected) {
+    Hall registered = halls.get(expected.id());
+    if (!expected.equals(registered))
+      throw new IllegalStateException("Missing or changed guild hall: " + expected.id());
+    return registered;
   }
 
   void updateHall(Hall hall) throws IOException {

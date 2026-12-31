@@ -594,7 +594,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
   }
 
-  private void indexStations(Hall hall) {
+  private void indexStations(Hall expected) {
+    // Expansion and journal recovery can supply a separate copy of the committed hall.
+    // Bind to the registry instance so atStation can still reject a replaced hall's offers.
+    Hall hall = data.requireRegisteredHall(expected);
     for (Rank rank : Rank.values()) {
       Station station = new Station(hall, rank);
       stations.put(new StationKey(hall.world(), hall.lectern(rank)), station);
@@ -815,7 +818,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       BlockFace legacyRotation,
       HallStyle style,
       boolean patternOnly) {
-    var expansion = hall.needsExpansion() ? null : HallExpansion.of(hall.layout());
+    var expansion = hall.hasExpansion() ? HallExpansion.of(hall.layout()) : null;
     if (expansion != null && expansion.cells.containsKey(fixture.position())) return;
     Point position = hall.at(fixture.position());
     ChunkKey chunk = new ChunkKey(hall.world(), position.x() >> 4, position.z() >> 4);
@@ -881,6 +884,31 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         check -> applyHallFixtures(world, key, check));
   }
 
+  private boolean warnedAboutLighting;
+
+  private void checkFixtureLight(Block block, HallAddition addition) {
+    var fixture = addition.blockData();
+    if (fixture.getMaterial() != Material.LANTERN && fixture.getMaterial() != Material.WALL_TORCH)
+      return;
+    if (block.getLightFromBlocks() >= fixture.getLightEmission()
+        || !fixture.equals(block.getBlockData())) return;
+    try {
+      HallWorldSave.recheckLight(block);
+    } catch (ReflectiveOperationException | LinkageError unavailable) {
+      if (!warnedAboutLighting) {
+        warnedAboutLighting = true;
+        getLogger()
+            .warning(
+                "Cannot refresh saved light at "
+                    + addition.position()
+                    + " in "
+                    + addition.hall().id()
+                    + ". Check the hall lighting. "
+                    + unavailable);
+      }
+    }
+  }
+
   private void applyHallFixtures(World world, ChunkKey key, HallEditChecks.Check check) {
     List<HallAddition> additions = hallAdditions.get(key);
     if (additions == null || !world.isChunkLoaded(key.x(), key.z())) {
@@ -896,6 +924,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       byte previous = applied.getOrDefault(addition.marker(), PersistentDataType.BYTE, (byte) 0);
       byte version = addition.version();
       if (previous >= version) {
+        checkFixtureLight(block, addition);
         continue;
       }
       Block support = block.getRelative(addition.supportFace());
@@ -1726,16 +1755,13 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     String id = hall.id();
     var pending = pendingHalls.get(id);
     if (pending != null && pending.action() != HallJournal.Action.UPGRADE) return "";
+    String status = hall.hasExpansion() ? " · repair " : " · expansion ";
     if (queuedExpansions.contains(id))
-      return " · expansion " + (activeHallWrites.contains(id) ? "in progress" : "queued");
+      return status + (activeHallWrites.contains(id) ? "in progress" : "queued");
     var wait = expansionWaits.get(id);
-    if (wait == null) return " · expansion pending";
-    return wait.automatic()
-        ? " · waiting to expand · " + wait.reason() + " Retrying automatically."
-        : " · expansion paused · "
-            + wait.reason()
-            + " Resolve it, then run /mam guildhall upgrade "
-            + id;
+    if (wait == null) return status + "pending";
+    if (wait.automatic()) return status + "waiting · " + wait.reason() + " Retrying automatically.";
+    return status + "paused · " + wait.reason() + " Resolve it, then run /mam guildhall upgrade " + id;
   }
 
   private void resetCooldown(CommandSender sender, String name, String input) {
@@ -1916,7 +1942,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     else {
       if (scan) requestSurvey(world, hall, pending, sender);
       else queueExpansion(world, pending == null ? hall : pending.hall(), pending, sender);
-      sender.sendMessage(Component.text("Checking the expansion site for " + hall.name() + "…"));
+      String what = hall.hasExpansion() ? "fittings in " : "expansion site for ";
+      sender.sendMessage(Component.text("Checking the " + what + hall.name() + "…"));
     }
   }
 
@@ -1936,7 +1963,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         if (!blocked.report.automatic())
           getLogger()
               .info(
-                  "Expansion report for "
+                  (hall.hasExpansion() ? "Repair report for " : "Expansion report for ")
                       + hall.id()
                       + " · hall-blocks/"
                       + blocked.report.fileName());
@@ -2049,6 +2076,15 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         () -> {
           queuedExpansions.remove(id);
           if (acquired[0]) activeHallWrites.remove(id);
+          // An interrupted 1.2.0 expansion has its own immutable pre-image. Complete
+          // that transaction first, then queue the fittings as an independent pass.
+          var installed = data.halls.get(id);
+          if (acquired[0]
+              && intent != null
+              && installed != null
+              && installed.structureVersion() > hall.structureVersion()
+              && installed.needsExpansion()
+              && editableHall(installed)) queueExpansion(world, installed, null, sender);
         });
   }
 
@@ -2080,7 +2116,10 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       int delay =
           previous == null || previous.delay() == 0 ? 100 : Math.min(previous.delay() * 2, 1200);
       if (previous == null || !previous.reason().equals(failure.getMessage()))
-        getLogger().warning("Waiting to expand " + id + ". " + failure.getMessage());
+        getLogger()
+            .warning(
+                (hall.hasExpansion() ? "Waiting to repair " : "Waiting to expand ")
+                    + id + ". " + failure.getMessage());
       expansionWaits.put(id, new ExpansionWait(failure.getMessage(), true, delay));
       Bukkit.getScheduler().runTaskLater(this, retry, delay);
     } else {
@@ -2088,7 +2127,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       getLogger()
           .log(
               Level.WARNING,
-              "Expansion paused for "
+              (hall.hasExpansion() ? "Repair paused for " : "Expansion paused for ")
                   + HallEditChecks.describeHall(hall)
                   + ". "
                   + failure.getMessage()
@@ -2122,7 +2161,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                         && hallIntersects(world, area, entry.footprint()))
         || bountyStructures.intersects(world, area)
         || lootCaches.intersects(world, area))
-      throw new IllegalArgumentException("The expansion overlaps other guild infrastructure.");
+      throw new IllegalArgumentException("The upgrade overlaps other guild infrastructure.");
     String reason = bountyStructures.protection().registeredRegion(world, area);
     if (reason != null) throw new HallBlocked(area, reason + ".");
   }
@@ -2132,7 +2171,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       throws IOException {
     DurableFiles.checkWritable();
     var file = blockRecord(hall);
-    var next = hall.expanded();
+    var original = expansionRecord(hall, pending, work);
+    var next = HallUpgrade.target(hall, original);
     if (pending != null && work.main(() -> next.equals(data.halls.get(hall.id())))) {
       // The world and registry were committed before shutdown. Never repeat a completed build.
       HallRemoval.verifyRecord(file, next);
@@ -2140,7 +2180,6 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       var area = HallUpgrade.bounds(hall);
       HallWork.Action site = () -> expansionSite(world, hall, area);
       work.step(site);
-      var original = expansionRecord(hall, pending, work);
       work.atSite(world, area, () -> applyExpansion(world, hall, pending, original, work, site));
     }
     finishHall(next, work);
@@ -2155,7 +2194,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           if (guildTraders != null) guildTraders.ensure(next);
           sender.sendMessage(
               Component.text(
-                  "Expanded "
+                  (hall.hasExpansion() ? "Updated fittings in " : "Expanded ")
                       + next.name()
                       + " ("
                       + next.id()

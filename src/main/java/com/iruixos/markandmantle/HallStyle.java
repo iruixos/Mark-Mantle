@@ -223,7 +223,7 @@ enum HallStyle {
         Stream.concat(
                 fixtures.stream().filter(f -> f.material() == banner), stockStandards().stream())
             .map(f -> hall.at(f.position()));
-    if (hall.needsExpansion()) return original.toList();
+    if (!hall.hasExpansion()) return original.toList();
     return Stream.concat(original, HallExpansion.of(hall.layout()).flags(hall).stream()).toList();
   }
 

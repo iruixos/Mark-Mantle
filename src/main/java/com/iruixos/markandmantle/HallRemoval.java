@@ -27,28 +27,40 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.persistence.PersistentDataType;
 
 final class HallRemoval {
-  private static final int VERSION = 4;
+  private static final int VERSION = 5;
   private static final Pattern TRANSIENT_PROPERTIES =
       Pattern.compile("(open|powered|lit|occupied|has_book)=[^,\\]]+,?");
 
   record Change(Point point, String before, String generated, String metadata) {}
 
-  // A v4 file retains the original layer (including its metadata dialect) and a sparse
-  // second layer. The latter's "before" is the exact pre-upgrade state for crash replay.
+  // v4 added the sparse expansion layer. v5 also records corrections to existing
+  // v2 halls. Keep each pre-image for crash replay and the earliest one for removal.
   record Record(
       int version,
       int boardVersion,
       List<Change> changes,
       int structureVersion,
-      List<Change> expansion) {
+      List<Change> expansion,
+      List<Change> fittings) {
     Record(int version, int boardVersion, List<Change> changes) {
-      this(version, boardVersion, changes, 1, List.of());
+      this(version, boardVersion, changes, 1, List.of(), List.of());
     }
 
-    Record expand(List<Change> edits) {
-      if (structureVersion != 1 || edits.isEmpty())
-        throw new IllegalArgumentException("Invalid expansion layer");
-      return new Record(version, boardVersion, changes, 2, List.copyOf(edits));
+    Record expand(int target, List<Change> edits) {
+      if (target <= structureVersion || target > 3)
+        throw new IllegalArgumentException("Invalid expansion revision");
+      if (structureVersion == 2)
+        return new Record(version, boardVersion, changes, target, expansion, List.copyOf(edits));
+      if (edits.isEmpty()) throw new IllegalArgumentException("Missing expansion layer");
+      return new Record(version, boardVersion, changes, target, List.copyOf(edits), List.of());
+    }
+
+    boolean canResume(Hall hall) {
+      if (structureVersion <= hall.structureVersion()
+          || structureVersion > hall.layout().structureVersion()) return false;
+      // A v2 hall may need zero edits if its owner has already corrected the fittings.
+      // A v1 hall must have its own expansion layer, with no later repair mixed in.
+      return hall.hasExpansion() || (!expansion.isEmpty() && fittings.isEmpty());
     }
   }
 
@@ -69,7 +81,12 @@ final class HallRemoval {
     var changes = describe(plan.hall(), plan.edits(), plan.before(), work);
     var record =
         new Record(
-            3, plan.hall().boardVersion(), changes, plan.hall().structureVersion(), List.of());
+            3,
+            plan.hall().boardVersion(),
+            changes,
+            plan.hall().structureVersion(),
+            List.of(),
+            List.of());
     HallJournal.atomicCreate(file, stream -> write(stream, plan.hall(), record));
   }
 
@@ -100,13 +117,14 @@ final class HallRemoval {
   private static void write(java.io.OutputStream stream, Hall hall, Record record)
       throws IOException {
     try (var out = new DataOutputStream(new GZIPOutputStream(stream))) {
-      boolean extended = record.structureVersion() == 2;
-      out.writeInt(extended ? VERSION : 3);
+      boolean extended = record.structureVersion() >= 2;
+      out.writeInt(record.structureVersion() + 2);
       out.writeUTF(hall.blockRecordIdentity());
       out.writeInt(record.boardVersion());
       if (extended) out.writeInt(record.version());
       writeChanges(out, record.changes());
       if (extended) writeChanges(out, record.expansion());
+      if (record.structureVersion() == 3) writeChanges(out, record.fittings());
     }
   }
 
@@ -127,14 +145,22 @@ final class HallRemoval {
    * Publish the complete recovery data before any world mutation, never over a different record.
    */
   static void extend(Path file, Hall hall, Record record) throws IOException {
-    if (!hall.needsExpansion() || record.structureVersion() != 2 || record.expansion().isEmpty())
-      throw new IOException("Invalid expansion record for " + hall.id());
-    if (record.version() == 0) {
+    if (!record.canResume(hall)) throw new IOException("Invalid expansion record for " + hall.id());
+    if (record.version() == 0 && !hall.hasExpansion()) {
       HallJournal.atomicCreate(file, out -> write(out, hall, record));
       return;
     }
-    Path backup = DurableFiles.backup(file, file.resolveSibling(hall.id() + ".dat.gz.pre-1.2.0"));
-    var original = new Record(record.version(), record.boardVersion(), record.changes());
+    String release = hall.hasExpansion() ? "1.2.1" : "1.2.0";
+    Path backup =
+        DurableFiles.backup(file, file.resolveSibling(hall.id() + ".dat.gz.pre-" + release));
+    var original =
+        new Record(
+            record.version(),
+            record.boardVersion(),
+            record.changes(),
+            hall.structureVersion(),
+            hall.hasExpansion() ? record.expansion() : List.of(),
+            List.of());
     if (!read(backup, hall).equals(original)) throw new IOException("Original terrain changed");
     DurableFiles.publish(
         file,
@@ -182,8 +208,7 @@ final class HallRemoval {
       throws IOException {
     Record record = load(file, hall, partialCreate, work);
     boolean recorded = record.version() != 0;
-    boolean interrupted = hall.needsExpansion() && !record.expansion().isEmpty();
-    if (record.structureVersion() != hall.structureVersion() && !interrupted)
+    if (record.structureVersion() != hall.structureVersion() && !record.canResume(hall))
       throw new IOException("Hall structure and terrain revisions differ for " + hall.id());
     boolean mixed =
         work.main(
@@ -265,18 +290,20 @@ final class HallRemoval {
           }
         });
     var overlay = new HashMap<Point, Change>();
-    for (Change change : record.expansion()) {
-      Point p = change.point();
-      overlay.put(p, change);
-      Change base = changes.get(p);
-      // Return directly to the earliest terrain, never rebuild the old roof as an intermediate.
-      changes.put(
-          p,
-          new Change(
-              p,
-              base == null ? change.before() : base.before(),
-              change.generated(),
-              change.metadata()));
+    for (var layer : List.of(record.expansion(), record.fittings())) {
+      for (Change change : layer) {
+        Point p = change.point();
+        overlay.put(p, change);
+        Change base = changes.get(p);
+        // Return directly to the earliest terrain, never rebuild the old roof as an intermediate.
+        changes.put(
+            p,
+            new Change(
+                p,
+                base == null ? change.before() : base.before(),
+                change.generated(),
+                change.metadata()));
+      }
     }
     // Older undo records can still describe the removed second bed. A matching bed
     // here may have been placed by a player after the room was converted.
@@ -417,9 +444,13 @@ final class HallRemoval {
                 labels.get(change.point()),
                 addition == null ? record.version() : 3,
                 partialCreate);
-    // An admin may remove a hall part-way through a suspended expansion. The expansion
-    // never takes ownership of an old block entity, so only an exact plain source qualifies.
-    if (!matches && addition != null && hall.needsExpansion() && !(state instanceof TileState))
+    // Only the interrupted layer can still be showing its captured source. Never
+    // mistake a previous expansion's source for a block belonging to the current repair.
+    if (!matches
+        && addition != null
+        && record.canResume(hall)
+        && !(state instanceof TileState)
+        && (!hall.hasExpansion() || record.fittings().contains(addition)))
       matches = actual.equals(addition.before());
     var board = boards == null ? null : boards.edits.get(change.point());
     if (board != null) {
@@ -482,9 +513,7 @@ final class HallRemoval {
     // A suspended upgrade may have already published its second layer when the admin
     // switches to removal. The registry still described the old building at that point.
     if (saved.structureVersion() != hall.structureVersion()
-        && !(journal.action() == HallJournal.Action.REMOVE
-            && hall.needsExpansion()
-            && !saved.expansion().isEmpty()))
+        && !(journal.action() == HallJournal.Action.REMOVE && saved.canResume(hall)))
       throw new IOException("The retiring terrain record does not match " + hall.id());
   }
 
@@ -520,25 +549,34 @@ final class HallRemoval {
               : version == 2 && hall.layout() == HallLayout.FROSTLINE ? 2 : 1;
       if (boardVersion < 1 || boardVersion > hall.layout().boardVersion())
         throw new IOException("Unknown original board layout version");
-      boolean extended = version == 4;
+      boolean extended = version >= 4;
+      int structure = extended ? version - 2 : 1;
       int original = extended ? in.readInt() : version;
-      if (original < 0 || original > 3 || extended && hall.layout().structureVersion() != 2)
+      if (original < 0 || original > 3 || structure > hall.layout().structureVersion())
         throw new IOException("Invalid original terrain version for " + hall.id());
       var base = readChanges(in, false);
       List<Change> overlay = extended ? readChanges(in, true) : List.of();
       if (extended && original != 3 && overlay.isEmpty())
         throw new IOException("Missing expansion record");
-      if (!overlay.isEmpty()) {
-        var allowed = new java.util.HashSet<Point>();
-        for (var local : HallExpansion.of(hall.layout()).cells.keySet())
-          allowed.add(hall.at(local));
-        for (var edit : overlay) {
-          if (!allowed.contains(edit.point()))
-            throw new IOException("Out-of-plan expansion at " + edit.point() + " for " + hall.id());
-        }
-      }
+      if (!overlay.isEmpty())
+        validateLayer(hall, overlay, HallExpansion.of(hall.layout()).cells, "expansion");
+      List<Change> fittings = structure == 3 ? readChanges(in, true) : List.of();
+      if (!fittings.isEmpty())
+        validateLayer(hall, fittings, HallExpansion.of(hall.layout()).fittings, "fitting");
       if (in.read() != -1) throw new IOException("Trailing data in hall block record");
-      return new Record(original, boardVersion, base, extended ? 2 : 1, overlay);
+      return new Record(original, boardVersion, base, structure, overlay, fittings);
+    }
+  }
+
+  private static void validateLayer(
+      Hall hall, List<Change> layer, Map<Point, String> drawing, String description)
+      throws IOException {
+    var allowed = new java.util.HashSet<Point>();
+    for (var local : drawing.keySet()) allowed.add(hall.at(local));
+    for (var edit : layer) {
+      if (!allowed.contains(edit.point()))
+        throw new IOException(
+            "Out-of-plan " + description + " at " + edit.point() + " for " + hall.id());
     }
   }
 

@@ -131,8 +131,31 @@ final class HallExpansionTest {
     assertEquals(old.expanded(), new GuildData(file, registry.profiles).halls.get(old.id()));
     assertTrue(Files.notExists(folder.resolve("guild-state.yml.pre-1.2.0.1.bak")));
     Files.writeString(
-        file, Files.readString(file).replace("structure-version: 2", "structure-version: 3"));
+        file, Files.readString(file).replace("structure-version: 3", "structure-version: 4"));
     assertThrows(IllegalArgumentException.class, () -> new GuildData(file, registry.profiles));
+  }
+
+  @Test
+  void expansionAndRecoveryUseTheCommittedRegistrationForLecterns() throws Exception {
+    for (var layout : List.of(HallLayout.STONEWATCH, HallLayout.TIDEGLASS, HallLayout.RED_MESA)) {
+      var file = folder.resolve(layout.id + ".yml");
+      var registry = new GuildData(file, Map.of("frontier", Map.of()));
+      var old = old(layout, Facing.SOUTH);
+      var planned = old.expanded();
+      assertThrows(IllegalStateException.class, () -> registry.requireRegisteredHall(planned));
+      registry.addHall(old);
+      assertThrows(IllegalStateException.class, () -> registry.requireRegisteredHall(planned));
+
+      var committed = old.expanded();
+      registry.updateHall(committed);
+      assertNotSame(planned, committed);
+      assertSame(committed, registry.requireRegisteredHall(planned));
+
+      var recovered = new GuildData(file, registry.profiles);
+      assertSame(recovered.halls.get(old.id()), recovered.requireRegisteredHall(planned));
+      assertNotSame(committed, recovered.requireRegisteredHall(planned));
+      assertThrows(IllegalStateException.class, () -> recovered.requireRegisteredHall(old));
+    }
   }
 
   @Test
@@ -193,7 +216,7 @@ final class HallExpansionTest {
       byte[] bytes = Files.readAllBytes(file);
       var record = HallRemoval.load(file, old, false, HallWork.INLINE);
       assertEquals(version, record.version());
-      var expanded = record.expand(List.of(extra));
+      var expanded = record.expand(2, List.of(extra));
       HallRemoval.extend(file, old, expanded);
       assertArrayEquals(bytes, Files.readAllBytes(dir.resolve("test.dat.gz.pre-1.2.0.bak")));
       assertEquals(expanded, HallRemoval.load(file, next, false, HallWork.INLINE));
@@ -205,7 +228,7 @@ final class HallExpansionTest {
               HallRemoval.verifyRetired(
                   file, new HallJournal(old, HallJournal.Action.DISCARD_UNREGISTERED)));
       assertThrows(IOException.class, () -> HallRemoval.verifyRecord(file, old));
-      assertThrows(IllegalArgumentException.class, () -> expanded.expand(List.of(extra)));
+      assertThrows(IllegalArgumentException.class, () -> expanded.expand(2, List.of(extra)));
     }
   }
 
@@ -220,7 +243,8 @@ final class HallExpansionTest {
         new HallRemoval.Change(
             hall.at(new Point(-20, 0, 12)), "minecraft:water", "minecraft:oak_log", "");
     assertThrows(
-        IOException.class, () -> HallRemoval.extend(file, hall, record.expand(List.of(outside))));
+        IOException.class,
+        () -> HallRemoval.extend(file, hall, record.expand(2, List.of(outside))));
     assertArrayEquals(before, Files.readAllBytes(file));
   }
 
@@ -245,6 +269,7 @@ final class HallExpansionTest {
                 file,
                 hall,
                 record.expand(
+                    2,
                     List.of(
                         new HallRemoval.Change(
                             hall.at(new Point(0, -5, 10)),
@@ -252,5 +277,149 @@ final class HallExpansionTest {
                             "minecraft:air",
                             "")))));
     assertArrayEquals(bytes, Files.readAllBytes(file));
+  }
+
+  @Test
+  void fittingsOnlyChangeTheTwoExpandedPlansAndLeaveWorkstationsAlone() {
+    for (var layout : HallLayout.values()) {
+      var drawing = HallExpansion.of(layout);
+      if (layout != HallLayout.STONEWATCH && layout != HallLayout.TIDEGLASS) {
+        assertTrue(drawing.fittings.isEmpty());
+        continue;
+      }
+      assertEquals(3, layout.structureVersion());
+      assertEquals(drawing.previousFittings.keySet(), drawing.fittings.keySet());
+      for (var p : drawing.fittings.keySet()) {
+        var previous = drawing.previousFittings.get(p);
+        var next = drawing.fittings.get(p);
+        assertEquals(next, drawing.cells.get(p));
+        assertNotEquals(previous, next);
+        assertTrue(
+            previous.equals("air")
+                || previous.startsWith("dark_oak_fence[")
+                || previous.startsWith("spruce_stairs[")
+                || previous.contains("_trapdoor["));
+        if (previous.contains("_trapdoor[")) {
+          assertEquals(previous.replace("half=top", "facing=south,half=top"), next);
+        }
+      }
+      for (var facing : Facing.values()) {
+        Hall v2 = old(layout, facing).withStructureVersion(2);
+        assertTrue(v2.needsExpansion());
+        assertTrue(v2.hasExpansion());
+        assertEquals(layout.extent(), v2.extent());
+        assertEquals(v2.extent(), v2.expanded().extent());
+        assertEquals(v2.blockRecordIdentity(), v2.expanded().blockRecordIdentity());
+        assertEquals(v2.expanded(), new HallJournal(v2, HallJournal.Action.UPGRADE).footprint());
+        var protectedArea = new HallRegions();
+        protectedArea.add(v2);
+        var outer =
+            v2.at(
+                new Point(layout.extent().left(), layout.extent().high(), layout.extent().rear()));
+        assertTrue(protectedArea.contains(world, outer.x(), outer.y(), outer.z()));
+      }
+    }
+    var a = HallExpansion.of(HallLayout.STONEWATCH);
+    assertEquals("air", a.cells.get(new Point(-8, 6, 11)));
+    assertFalse(a.fittings.containsKey(new Point(-9, 6, 11)));
+    for (var p :
+        List.of(
+            new Point(-7, 6, 5),
+            new Point(-4, 6, 4),
+            new Point(4, 6, 4),
+            new Point(4, 6, 14),
+            new Point(3, 6, 5))) {
+      assertEquals("air", a.previousFittings.get(p));
+      assertTrue(a.fittings.get(p).startsWith("dark_oak_fence["));
+    }
+    var b = HallExpansion.of(HallLayout.TIDEGLASS);
+    for (int u = -1; u <= 1; u++) assertEquals("air", b.cells.get(new Point(u, 7, 18)));
+    assertEquals("spruce_stairs[facing=west,half=bottom]", b.cells.get(new Point(-2, 7, 18)));
+    assertEquals("spruce_stairs[facing=east,half=bottom]", b.cells.get(new Point(2, 7, 18)));
+    for (int u : new int[] {-3, 3}) assertFalse(b.fittings.containsKey(new Point(u, 7, 18)));
+  }
+
+  @Test
+  void existingExpandedRegistryGetsItsOwnBackupAndRemainsReadable() throws Exception {
+    var file = folder.resolve("guild-state.yml");
+    var registry = new GuildData(file, Map.of("frontier", Map.of()));
+    var v2 = old(HallLayout.STONEWATCH, Facing.NORTH).withStructureVersion(2);
+    registry.addHall(v2);
+    var original = Files.readAllBytes(file);
+    var reload = new GuildData(file, registry.profiles);
+    assertArrayEquals(
+        original, Files.readAllBytes(folder.resolve("guild-state.yml.pre-1.2.1.bak")));
+    assertArrayEquals(original, Files.readAllBytes(file));
+    assertEquals(v2, reload.halls.get(v2.id()));
+    new GuildData(file, registry.profiles);
+    assertFalse(Files.exists(folder.resolve("guild-state.yml.pre-1.2.1.1.bak")));
+    var pending = folder.resolve("test.pending");
+    var intent = new HallJournal(v2, HallJournal.Action.UPGRADE);
+    intent.write(pending);
+    assertEquals(intent, HallJournal.read(pending));
+    reload.updateHall(v2.expanded());
+    assertEquals(v2.expanded(), new GuildData(file, reload.profiles).halls.get(v2.id()));
+    assertArrayEquals(
+        original, Files.readAllBytes(folder.resolve("guild-state.yml.pre-1.2.1.bak")));
+  }
+
+  @Test
+  void interruptedRepairsKeepAllTerrainLayersAndTheEarlierExpansionTarget() throws Exception {
+    var hall = old(HallLayout.STONEWATCH, Facing.WEST);
+    var v2 = hall.withStructureVersion(2);
+    var next = hall.expanded();
+    var file = folder.resolve("test.dat.gz");
+    writeOld(file, hall, 3, "minecraft:andesite");
+    byte[] initial = Files.readAllBytes(file);
+    var base = HallRemoval.load(file, hall, false, HallWork.INLINE);
+    var seat = hall.at(new Point(-8, 6, 11));
+    var originalSeat =
+        new HallRemoval.Change(
+            seat, "minecraft:stone", "minecraft:spruce_stairs[facing=south,half=bottom]", "");
+    var expansion = base.expand(2, List.of(originalSeat));
+    HallRemoval.extend(file, hall, expansion);
+    var expandedBytes = Files.readAllBytes(file);
+    assertEquals(next, HallUpgrade.target(hall, base));
+    assertEquals(v2, HallUpgrade.target(hall, expansion));
+    assertEquals(next, HallUpgrade.target(v2, expansion));
+    var gap = new HallRemoval.Change(seat, originalSeat.generated(), "minecraft:air", "");
+    var repaired = expansion.expand(3, List.of(gap));
+    HallRemoval.extend(file, v2, repaired);
+    assertEquals(next, HallUpgrade.target(v2, repaired));
+    assertThrows(IOException.class, () -> HallUpgrade.target(hall, repaired));
+    assertEquals(repaired, HallRemoval.load(file, next, false, HallWork.INLINE));
+    assertEquals(base.changes(), repaired.changes());
+    assertEquals(expansion.expansion(), repaired.expansion());
+    assertEquals(List.of(gap), repaired.fittings());
+    HallRemoval.verifyRetired(file, new HallJournal(v2, HallJournal.Action.REMOVE));
+    assertThrows(IOException.class, () -> HallRemoval.verifyRecord(file, v2));
+    assertThrows(
+        IOException.class,
+        () -> HallRemoval.verifyRetired(file, new HallJournal(hall, HallJournal.Action.REMOVE)));
+    assertArrayEquals(initial, Files.readAllBytes(folder.resolve("test.dat.gz.pre-1.2.0.bak")));
+    assertArrayEquals(
+        expandedBytes, Files.readAllBytes(folder.resolve("test.dat.gz.pre-1.2.1.bak")));
+  }
+
+  @Test
+  void fittingsCannotClaimAnAdjacentBarrelEvenInsideTheOriginalDrawing() throws Exception {
+    var hall = old(HallLayout.TIDEGLASS, Facing.SOUTH);
+    var file = folder.resolve("test.dat.gz");
+    writeOld(file, hall, 3, "minecraft:clay");
+    var base = HallRemoval.load(file, hall, false, HallWork.INLINE);
+    var point = hall.at(new Point(-3, 7, 18));
+    var expansion =
+        base.expand(
+            2, List.of(new HallRemoval.Change(point, "minecraft:air", "minecraft:barrel", "")));
+    HallRemoval.extend(file, hall, expansion);
+    var v2 = hall.withStructureVersion(2);
+    var before = Files.readAllBytes(file);
+    var invalid =
+        expansion.expand(
+            3, List.of(new HallRemoval.Change(point, "minecraft:barrel", "minecraft:air", "")));
+    assertThrows(IOException.class, () -> HallRemoval.extend(file, v2, invalid));
+    assertArrayEquals(before, Files.readAllBytes(file));
+    HallRemoval.extend(file, v2, expansion.expand(3, List.of()));
+    HallRemoval.verifyRecord(file, hall.expanded());
   }
 }

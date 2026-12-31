@@ -1,0 +1,28 @@
+# Structure 3. Across / height / inward / 1.2.0 state / new state. Facing SOUTH.
+# Open the turn from the first flight to the carpet beside the library table.
+-8  6 11 spruce_stairs[facing=east,half=bottom] air
+# The newel above the library steps and both returns at the front of the gallery.
+-7  6  5 air dark_oak_fence[north=true,east=true]
+-6  6  5 dark_oak_fence[east=true] dark_oak_fence[east=true,west=true]
+-4  6  4 air dark_oak_fence[north=true,east=true]
+-3  6  4 dark_oak_fence[east=true] dark_oak_fence[east=true,west=true]
+ 3  6  4 dark_oak_fence[west=true] dark_oak_fence[north=true,east=true,west=true]
+ 4  6  4 air dark_oak_fence[north=true,west=true]
+# Carry the loft rail back to the entrance beam. Leave both stair lanes clear.
+ 3  5  5 air stripped_dark_oak_log[axis=z]
+ 3  6  5 air dark_oak_fence[north=true,east=true,south=true]
+ 3  6  6 dark_oak_fence[north=true] dark_oak_fence[north=true,south=true]
+ 4  6  8 air dark_oak_planks
+ 4  6  9 dark_oak_fence[north=true] dark_oak_fence[north=true,south=true]
+ 4  6 13 dark_oak_fence[south=true] dark_oak_fence[north=true,south=true]
+ 4  6 14 air dark_oak_fence[north=true,south=true,west=true]
+ 3  6 14 dark_oak_fence[west=true] dark_oak_fence[east=true,west=true]
+# Outer hinges fold back against the timber posts or the facade, away from the open air.
+-9  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-8  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-7  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-5  4 -5 dark_oak_trapdoor[half=top] dark_oak_trapdoor[facing=south,half=top]
+ 5  4 -5 dark_oak_trapdoor[half=top] dark_oak_trapdoor[facing=south,half=top]
+ 7  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 8  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 9  1  0 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]

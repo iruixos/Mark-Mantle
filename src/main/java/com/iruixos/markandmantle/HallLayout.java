@@ -215,7 +215,8 @@ enum HallLayout {
 
   int structureVersion() {
     return switch (this) {
-      case STONEWATCH, TIDEGLASS, RED_MESA -> 2;
+      case STONEWATCH, TIDEGLASS -> 3;
+      case RED_MESA -> 2;
       default -> 1;
     };
   }

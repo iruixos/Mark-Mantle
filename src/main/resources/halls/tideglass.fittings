@@ -1,0 +1,16 @@
+# Structure 3. Across / height / inward / 1.2.0 state / new state. Facing SOUTH.
+# Two seats face each other. Retain the barrel, lantern, table and three clear middle lanes.
+-2  7 18 spruce_stairs[facing=north,half=bottom] spruce_stairs[facing=west,half=bottom]
+-1  7 18 spruce_stairs[facing=north,half=bottom] air
+ 0  7 18 spruce_stairs[facing=north,half=bottom] air
+ 1  7 18 spruce_stairs[facing=north,half=bottom] air
+ 2  7 18 spruce_stairs[facing=north,half=bottom] spruce_stairs[facing=east,half=bottom]
+# Outer hinges fold back against the timber posts or the facade, away from the open air.
+-5  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-4  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-2  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+-1  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 1  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 2  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 4  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]
+ 5  7  3 spruce_trapdoor[half=top] spruce_trapdoor[facing=south,half=top]

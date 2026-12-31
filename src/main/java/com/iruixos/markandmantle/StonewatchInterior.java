@@ -15,7 +15,7 @@ final class StonewatchInterior {
 
   // The stairs replace one of the posts. Its old marker cannot claim a new stair on removal.
   static List<HallFixture> fixtures(Hall hall) {
-    return hall.needsExpansion()
+    return !hall.hasExpansion()
         ? FIXTURES
         : FIXTURES.stream()
             .filter(f -> !HallExpansion.of(hall.layout()).cells.containsKey(f.position()))

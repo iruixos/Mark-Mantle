@@ -24,9 +24,41 @@ import org.bukkit.block.structure.StructureRotation;
 final class HallExpansion {
   private static final Map<HallLayout, HallExpansion> DRAWINGS = new EnumMap<>(HallLayout.class);
   final Map<Point, String> cells;
+  final Map<Point, String> previousFittings;
+  final Map<Point, String> fittings;
   private final List<Point> flags;
 
-  private HallExpansion(Map<Point, String> cells) {
+  private HallExpansion(HallLayout layout, Map<Point, String> cells) {
+    var previous = new LinkedHashMap<Point, String>();
+    var revised = new LinkedHashMap<Point, String>();
+    if (layout.structureVersion() == 3) {
+      // Keep the previous drawing available for interrupted 1.2.0 transactions. A
+      // repair is allowed to target only a named cell from that exact drawing.
+      String path = "/halls/" + layout.id + ".fittings";
+      var stream = HallExpansion.class.getResourceAsStream(path);
+      if (stream == null) throw new IllegalStateException("Missing hall fittings " + path);
+      try (var input = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+        for (String line; (line = input.readLine()) != null; ) {
+          if (line.isBlank() || line.startsWith("#")) continue;
+          String[] row = line.trim().split(" +");
+          if (row.length != 5) throw new IllegalArgumentException("Invalid row in " + path);
+          var p =
+              new Point(
+                  Integer.parseInt(row[0]), Integer.parseInt(row[1]), Integer.parseInt(row[2]));
+          if (!row[3].equals(cells.get(p))
+              || row[3].equals(row[4])
+              || previous.putIfAbsent(p, row[3]) != null)
+            throw new IllegalArgumentException("Invalid fitting at " + p + " in " + path);
+          revised.put(p, row[4]);
+        }
+      } catch (IOException ex) {
+        throw new UncheckedIOException("Cannot read " + path, ex);
+      }
+      if (revised.isEmpty()) throw new IllegalArgumentException("Empty fittings " + path);
+      cells.putAll(revised);
+    }
+    previousFittings = Collections.unmodifiableMap(previous);
+    fittings = Collections.unmodifiableMap(revised);
     this.cells = Collections.unmodifiableMap(cells);
     flags =
         cells.entrySet().stream()
@@ -40,7 +72,7 @@ final class HallExpansion {
   }
 
   private static HallExpansion read(HallLayout layout) {
-    if (layout.structureVersion() == 1) return new HallExpansion(Map.of());
+    if (layout.structureVersion() == 1) return new HallExpansion(layout, Map.of());
     var extent = layout.extent();
     var palette = new HashMap<String, String>();
     var cells = new LinkedHashMap<Point, String>();
@@ -74,13 +106,26 @@ final class HallExpansion {
         }
       }
       if (cells.isEmpty()) throw new IllegalArgumentException("Empty drawing " + resource);
-      return new HallExpansion(cells);
+      return new HallExpansion(layout, cells);
     } catch (IOException ex) {
       throw new UncheckedIOException("Cannot read " + resource, ex);
     }
   }
 
   Map<Point, BlockData> edits(Hall hall) {
+    if (hall.structureVersion() == 2 && !previousFittings.isEmpty()) {
+      var original = new LinkedHashMap<>(cells);
+      original.putAll(previousFittings);
+      return rotate(hall, original);
+    }
+    return rotate(hall, cells);
+  }
+
+  Map<Point, BlockData> fittings(Hall hall) {
+    return rotate(hall, hall.structureVersion() == 2 ? previousFittings : fittings);
+  }
+
+  private static Map<Point, BlockData> rotate(Hall hall, Map<Point, String> cells) {
     var rotation =
         switch (hall.facing()) {
           case SOUTH -> StructureRotation.NONE;

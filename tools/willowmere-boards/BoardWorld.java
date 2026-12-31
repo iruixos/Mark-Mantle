@@ -261,6 +261,7 @@ final class BoardWorld {
                     String.join(",",props.entrySet().stream().map(Object::toString).toList()) + "]");
             return switch (m.getName()) {
                 case "getMaterial" -> mat;
+                case "getLightEmission" -> mat == Material.LANTERN ? 15 : mat == Material.WALL_TORCH ? 14 : 0;
                 case "isWaterlogged" -> Boolean.parseBoolean(props.getOrDefault("waterlogged", mat == Material.SEA_PICKLE ? "true" : "false"));
                 case "setWaterlogged" -> props.put("waterlogged", a[0].toString());
                 case "isOccupied" -> false;
@@ -430,6 +431,8 @@ final class BoardWorld {
     Block block(Point p) {
         return blocksByPosition.computeIfAbsent(p, ignored -> stub(Block.class,(m,a) -> switch (m) {
             case "getType" -> cell(p).shape.getMaterial();
+            // The board fixture models a settled source. Paper tests cover actual propagation.
+            case "getLightFromBlocks" -> (byte) cell(p).shape.getLightEmission();
             case "getBiome" -> biome;
             case "isPassable" -> cell(p).shape.getMaterial().isAir();
             case "isLiquid" -> false;

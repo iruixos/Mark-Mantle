@@ -1,3 +1,9 @@
+# Mark & Mantle 1.2.1
+
+[Release notes](RELEASE-NOTES-1.2.1.md) · [Installation](INSTALL.md#updating-an-existing-server)
+
+Bounty lecterns now work as soon as Stonewatch, Tideglass and Red Mesa Lodge finish expanding, including after a resumed upgrade. Existing Stonewatch and Tideglass halls receive [targeted repairs](docs/GUILD_HALLS.md#repairs-to-expanded-halls) to the upstairs paths, gallery railings and exterior trapdoors. Loading a hall also checks marked lanterns and wall torches for stale light readings after an interrupted save.
+
 # Mark & Mantle 1.2.0
 
 [Release notes](RELEASE-NOTES-1.2.0.md) · [Floor plans and relocation](docs/GUILD_HALLS.md)

@@ -141,7 +141,11 @@ public final class LedgerCheck {
         loadRotation();
         var index = MarkAndMantle.class.getDeclaredMethod("indexStations", Hall.class);
         index.setAccessible(true);
-        index.invoke(plugin, hall);
+        // Expansion and restart recovery reconstruct the plan separately from the saved hall.
+        // The station must bind to the actual registration even when given an equal record.
+        Hall drawing = hall.expanded();
+        check(drawing.equals(hall) && drawing != hall, "expected an independent expansion plan");
+        index.invoke(plugin, drawing);
         world.chunkLoad = new CompletableFuture<>(); // Keep a real D-rank search pending until its owner cancels.
     }
 
@@ -226,6 +230,29 @@ public final class LedgerCheck {
         ActionButton button(String label) { return buttons().stream().filter(b -> plain(b.label()).equals(label)).findFirst().orElseThrow(); }
         void click(String label) { run(command(button(label))); }
         void lastMessage(String fragment) { check(messages.getLast().contains(fragment), messages.toString()); }
+    }
+
+    private void expandedLecterns() {
+        leader.open(Rank.D);
+        String brief = command(leader.button("D contract 0 · Single target"));
+        leader.run(brief);
+        check(leader.title().equals("D contract 0"), "expanded lectern brief");
+        leader.click("Back to ledger");
+        check(leader.title().contains("Ledger"), "return to expanded lectern");
+
+        // A replacement can reuse the same ID, site and layout. An outstanding command
+        // for the previous registration must still fail, even when the record is equal.
+        String old = command(leader.button("D contract 0 · Single target"));
+        data.halls.put(hall.id(), hall.expanded());
+        try {
+            leader.view = null;
+            leader.run(old);
+            leader.lastMessage("lectern again");
+            check(leader.view == null, "a replaced hall accepted the previous offer");
+        } finally {
+            data.halls.put(hall.id(), hall);
+        }
+        System.out.println("PASS expanded lectern opens, navigates and rejects offers after same-site replacement");
     }
 
     private void browse() throws Exception {
@@ -618,6 +645,7 @@ public final class LedgerCheck {
 
     public static void main(String[] args) throws Exception {
         var check = new LedgerCheck();
+        check.expandedLecterns();
         check.adminLookup();
         check.changedMapConditions();
         check.hallEvents();

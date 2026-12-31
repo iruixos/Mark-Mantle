@@ -108,6 +108,17 @@ def check(plan: Path):
         require(any((x+dx,y,v+dv) in seen for dx,dv in DIRECTIONS.values()), "inaccessible service or bed", (x,y,v))
     for pos in DESTINATIONS[layout]:
         require(pos in seen, "unreachable destination", pos)
+    # An alternate path to the same room can hide a chair across a landing.
+    passages = []
+    if layout == "stonewatch":
+        passages = ([(x,5,11) for x in range(-8,-4)] + [(-8,5,v) for v in range(7,11)]
+                    + [(7,5,v) for v in range(6,14)] + [(6,5,6)]
+                    + [(x,10,12) for x in range(6)] + [(0,10,v) for v in (13,14)])
+    if layout == "tideglass":
+        passages = [(x,6,v) for x in (-1,0,1) for v in range(17,20)]
+    for x, y, v in passages:
+        require((x,y,v) in seen, "blocked upper walkway", (x,y+1,v))
+        require(not name((x,y,v)).endswith("_stairs"), "uneven upper walkway", (x,y,v))
     treads = 0
     for x, y, v, direction, height, width in FLIGHTS[layout]:
         dx, dv = DIRECTIONS[direction]
@@ -123,7 +134,7 @@ def check(plan: Path):
                 for h in range(y,y+3):
                     require(name((x,h,z)) == "air", "blocked guard post", (x,h,z))
     print(f"{plan.stem} routes={len(SERVICE[layout])+len(DESTINATIONS[layout])+len(beds)+treads}"
-          f" treads={treads} beds={len(beds)} guard_posts=2")
+          f" treads={treads} beds={len(beds)} guard_posts=2 walkway={len(passages)}")
 
 
 if __name__ == "__main__":

@@ -153,7 +153,7 @@ final class HallObstructions extends IOException {
 
     String text() {
       var lines =
-          new StringBuilder("Mark & Mantle · Guild hall expansion survey\n")
+          new StringBuilder("Mark & Mantle · Guild hall upgrade survey\n")
               .append("Hall ")
               .append(id)
               .append(" · ")
@@ -175,7 +175,7 @@ final class HallObstructions extends IOException {
               .append(command())
               .append(" scan\n")
               .append(
-                  "For a paused expansion, resolve the conflicts and retry with /mam guildhall"
+                  "For a paused upgrade, resolve the conflicts and retry with /mam guildhall"
                       + " upgrade ")
               .append(id)
               .append("\n\n")

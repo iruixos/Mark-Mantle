@@ -7,20 +7,20 @@ mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.2.0.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.2.1.jar`.
 
 ## Hall layouts
 
 The three text drawings under `src/main/resources/halls/` are sparse, south-facing layers. A palette code selects block data, `..` leaves the cell alone and `--` requires air. Each `@` sets the height from the entry floor. The row number is the distance inward from the entrance. Preview, construction and expansion use the same rotated cells. Treat a shipped drawing as recovery data. Give any future structural changes their own version so a paused build can still verify its recorded edits.
 
-The `roof-lighting/check.py` command below also exercises all six stock layouts in all four directions without skylight. It verifies lamp supports, a minimum of eight on spawnable floors and roofs and nonzero block light through three blocks of flat surrounding ground. `routes.py` checks stair direction, headroom, beds, guard posts, service access and connections to the new rooms. The [hall guide](../docs/GUILD_HALLS.md) covers practical placement.
+The `roof-lighting/check.py` command below also exercises all six stock layouts in all four directions without skylight. It verifies lamp supports, a minimum of eight on spawnable floors and roofs and nonzero block light through three blocks of flat surrounding ground. `routes.py` checks stair direction, headroom, beds, guard posts, service access and connections to the new rooms. It also requires level approaches to Stonewatch’s library, bunk and loft carpets and three clear lanes through the Tideglass seating area in every orientation. The [hall guide](../docs/GUILD_HALLS.md) covers practical placement.
 
 ## Prepare a main release
 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.2.0 --build
+python3 tools/verify-release.py --tag release-1.2.1 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 
@@ -47,7 +47,7 @@ These exercise contract parsing, defaults and migrations, wilderness searches, g
 
 Set the variables below to absolute paths to your own test inputs. RC and beta variables refer to the corresponding archived MarkAndMantle 1.0.0 builds.
 
-- `PREVIOUS` points to the original 1.1.2 JAR and `V111` to 1.1.1. These tests compare upgraded and fresh profiles, including the starter template. They check the turn-in lists, preservation of edited payouts and deleted contracts, validation failures, backup contents and repeat starts. The lectern fixture checks all ten rank and target combinations against the packaged gear weights.
+- `PREVIOUS` points to the original 1.1.2 JAR and `V111` to 1.1.1. These tests compare upgraded and fresh profiles, including the starter template. They check the turn-in lists, preservation of edited payouts and deleted contracts, validation failures, backup contents and repeat starts. The lectern fixture checks all ten rank and target combinations against the packaged gear weights. It indexes stations from a separate copy of the expanded hall, opens a ledger and a brief, and checks that replacing a hall invalidates the previous offers even at the same site.
 - `PAPER_GAME` is the patched Paper 26.4.1 game JAR containing vanilla data.
 - `GAME_CP` points to a text file with a colon-separated classpath of the unmodified Minecraft 26.4.1 server and its runtime libraries. Use absolute paths. The lighting fixture uses the vanilla lighting engine.
 - `TRADER_CP` points to a second classpath file for Paper 26.4.1 and its libraries, Mockito Core 5.20.0 and its dependencies. Set `MOCKITO` to that Mockito Core JAR.
