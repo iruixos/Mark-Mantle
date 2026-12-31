@@ -21,11 +21,11 @@ enum HallLayout {
       new Point(0, 1, 16),
       new Point(6, 1, 4),
       List.of(
-          new Point(-8, 1, 5),
-          new Point(-8, 1, 9),
-          new Point(-8, 1, 13),
+          new Point(8, 1, 7),
           new Point(8, 1, 13),
-          new Point(8, 1, 7))),
+          new Point(-8, 6, 13),
+          new Point(8, 6, 3),
+          new Point(0, 11, 15))),
   RED_MESA(
       "red-mesa",
       "badlands",
@@ -158,7 +158,7 @@ enum HallLayout {
   }
 
   int boardVersion() {
-    return this == WILLOWMERE || this == FROSTLINE ? 2 : 1;
+    return this == STONEWATCH || this == WILLOWMERE || this == FROSTLINE ? 2 : 1;
   }
 
   Point lectern(Rank rank) {

@@ -195,27 +195,35 @@ final class HallRemoval {
       boolean partialCreate,
       java.util.function.Consumer<org.bukkit.util.BoundingBox> checkProtection)
       throws IOException {
-    return undo(file, world, hall, partialCreate, checkProtection, HallWork.INLINE);
+    return undo(
+        file,
+        world,
+        hall,
+        partialCreate ? HallJournal.Action.CREATE : HallJournal.Action.REMOVE,
+        checkProtection,
+        HallWork.INLINE);
   }
 
   static Result undo(
       Path file,
       World world,
       Hall hall,
-      boolean partialCreate,
+      HallJournal.Action action,
       java.util.function.Consumer<org.bukkit.util.BoundingBox> checkProtection,
       HallWork work)
       throws IOException {
+    boolean partialCreate = action == HallJournal.Action.CREATE;
     Record record = load(file, hall, partialCreate, work);
     boolean recorded = record.version() != 0;
     if (record.structureVersion() != hall.structureVersion() && !record.canResume(hall))
       throw new IOException("Hall structure and terrain revisions differ for " + hall.id());
     boolean mixed =
-        work.main(
-            () ->
-                !partialCreate
-                    && hall.boardVersion() < hall.layout().boardVersion()
-                    && HallBoardUpdate.markers(world, hall).has(HallBoardUpdate.marker(hall)));
+        hall.layout() == HallLayout.STONEWATCH
+            ? action == HallJournal.Action.REMOVE_DURING_MOVE
+            : !partialCreate
+                && hall.boardVersion() < hall.layout().boardVersion()
+                && work.main(
+                    () -> HallBoardUpdate.markers(world, hall).has(HallBoardUpdate.marker(hall)));
     HallBoardUpdate boards =
         mixed || !partialCreate && record.boardVersion() < hall.boardVersion()
             ? work.main(() -> new HallBoardUpdate(hall))
@@ -224,18 +232,6 @@ final class HallRemoval {
     for (Change change : record.changes()) changes.put(change.point(), change);
     work.step(
         () -> {
-          if (boards != null) {
-            boards.edits.forEach(
-                (p, edit) -> {
-                  // prepare() omitted points already equal to the old blueprint. Their original
-                  // material matters just as much as recorded terrain under the old stations.
-                  String before =
-                      recorded && hall.layout() == HallLayout.WILLOWMERE
-                          ? edit.previous().data().getAsString()
-                          : "minecraft:air";
-                  retrofit(changes, p, edit.replacement().data(), before, null);
-                });
-          }
           if (!partialCreate && hall.layout() == HallLayout.STONEWATCH) {
             // The raised stairs cover an old retrofit. On upgraded halls its marker
             // still supplies the original air underneath the later expansion layer.
@@ -305,6 +301,22 @@ final class HallRemoval {
                 change.metadata()));
       }
     }
+    // The stations were the last layer installed. In particular the removed
+    // gallery shelves may themselves cover terrain captured during expansion.
+    if (boards != null)
+      work.step(
+          () -> {
+            boards.edits.forEach(
+                (p, edit) -> {
+                  // prepare() omitted points already equal to the old blueprint. Their original
+                  // material matters just as much as recorded terrain under the old stations.
+                  String before =
+                      recorded && hall.layout() == HallLayout.WILLOWMERE
+                          ? edit.previous().data().getAsString()
+                          : "minecraft:air";
+                  retrofit(changes, p, edit.replacement().data(), before, null);
+                });
+          });
     // Older undo records can still describe the removed second bed. A matching bed
     // here may have been placed by a player after the room was converted.
     var formerBeds =
@@ -458,7 +470,9 @@ final class HallRemoval {
           board.replacement().matches(state, boards.newHall)
               || hall.layout() == HallLayout.FROSTLINE && board.replacement().emptyLectern(state)
               || mixed
-                  && (board.previous().matches(state, boards.oldHall) || board.intermediate(state));
+                  && (board.previous().matches(state, boards.oldHall)
+                      || boards.oldHall.needsBoardMove() && board.previous().emptyLectern(state)
+                      || board.intermediate(state));
     }
     if (!matches
         || formerBeds.contains(change.point()) && state.getType() == org.bukkit.Material.BLUE_BED) {
@@ -513,7 +527,7 @@ final class HallRemoval {
     // A suspended upgrade may have already published its second layer when the admin
     // switches to removal. The registry still described the old building at that point.
     if (saved.structureVersion() != hall.structureVersion()
-        && !(journal.action() == HallJournal.Action.REMOVE && saved.canResume(hall)))
+        && !(journal.removal() && saved.canResume(hall)))
       throw new IOException("The retiring terrain record does not match " + hall.id());
   }
 

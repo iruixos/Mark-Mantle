@@ -14,10 +14,20 @@ record HallJournal(Hall hall, Action action) {
     CREATE,
     REMOVE,
     DISCARD_UNREGISTERED,
-    UPGRADE
+    UPGRADE,
+    MOVE_BOARDS,
+    REMOVE_DURING_MOVE
   }
 
-  private static final int VERSION = 4;
+  private static final int VERSION = 5;
+
+  boolean upgrade() {
+    return action == Action.UPGRADE || action == Action.MOVE_BOARDS;
+  }
+
+  boolean removal() {
+    return action == Action.REMOVE || action == Action.REMOVE_DURING_MOVE;
+  }
 
   Hall footprint() {
     return hall.needsExpansion() && (action == Action.UPGRADE || action == Action.REMOVE)
@@ -53,6 +63,9 @@ record HallJournal(Hall hall, Action action) {
               version < 4 ? 1 : in.readInt());
       if (action == Action.UPGRADE && (version < 4 || !hall.needsExpansion()))
         throw new IOException("Invalid hall upgrade intent");
+      if ((action == Action.MOVE_BOARDS || action == Action.REMOVE_DURING_MOVE)
+          && (version < 5 || !hall.needsBoardMove()))
+        throw new IOException("Invalid Stonewatch station transaction");
       if (version == 1 && !in.readBoolean() && hall.layout() == HallLayout.FROSTLINE)
         hall = hall.withBoardVersion(2);
       if (in.read() != -1) throw new IOException("Trailing hall transaction data");

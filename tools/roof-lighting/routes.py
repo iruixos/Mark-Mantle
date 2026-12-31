@@ -8,7 +8,7 @@ DIRECTIONS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)
 # Five boards, reception, trader and the three possible recycling mounts. Always keep
 # an adjacent approach even if the chosen wall changes after an admin remodel.
 SERVICE = {
-    "stonewatch": [(-8,0,5), (-8,0,9), (-8,0,13), (8,0,13), (8,0,7),
+    "stonewatch": [(8,0,7), (8,0,13), (-8,5,13), (8,5,3), (0,10,15),
                    (0,0,16), (6,0,4), (-5,0,16), (5,0,16), (9,0,5)],
     "tideglass": [(-8,0,7), (-8,0,12), (8,0,7), (-4,6,7), (4,6,7),
                   (0,0,10), (-5,6,15), (-5,0,5), (-3,0,5), (5,0,5)],
@@ -16,7 +16,7 @@ SERVICE = {
                  (0,0,10), (-12,0,16), (-4,0,4), (4,0,4), (-12,0,6)],
 }
 DESTINATIONS = {
-    "stonewatch": [(-5,0,5), (-6,5,11), (-8,5,13), (0,5,-2), (5,5,6), (5,10,12), (0,10,14)],
+    "stonewatch": [(-5,0,5), (-6,5,11), (-7,5,13), (0,5,-2), (5,5,6), (5,10,12), (0,10,14)],
     "tideglass": [(5,0,11), (5,6,18), (-15,0,8), (-14,1,15), (-14,6,9), (0,6,2),
                   (-11,6,15), (-12,6,15), (-11,18,16), (-14,18,19), (-14,18,11),
                   (-18,18,15), (-5,0,27), (5,0,27), (12,0,16)],
@@ -111,8 +111,27 @@ def check(plan: Path):
     # An alternate path to the same room can hide a chair across a landing.
     passages = []
     if layout == "stonewatch":
+        desks = SERVICE[layout][:5]
+        actual = {(x,y-1,v) for x,y,v in blocks if name((x,y,v)) == "lectern"}
+        require(actual == set(desks), "missing or duplicate station", entry)
+        for (x,y,v), facing in zip(desks, ("west", "west", "east", "north", "south")):
+            dx, dv = DIRECTIONS[facing]
+            reader = (x+dx, y, v+dv)
+            book = (x, y+1, v)
+            sign = (x-dx, y+2, v-dv)
+            require(reader in seen, "cannot stand in front of book", reader)
+            require(name(sign) == "dark_oak_sign", "missing desk label", sign)
+            face = re.search("facing=([a-z]+)", blocks[book])
+            ux, uv = DIRECTIONS[face[1] if face else "north"]
+            for _ in range(turns):
+                ux, uv = -uv, ux
+            require((dx,dv) == (ux,uv), "book turned away from reader", book)
+        for p in [(-9,7,12), (-9,7,15)]:
+            require(name(p) == "lantern", "missing gallery light", p)
+        for x in (-1, 1):
+            require(name((x,11,15)) == "cartography_table", "missing map table", (x,11,15))
         passages = ([(x,5,11) for x in range(-8,-4)] + [(-8,5,v) for v in range(7,11)]
-                    + [(7,5,v) for v in range(6,14)] + [(6,5,6)]
+                    + [(7,5,v) for v in range(4,14)] + [(6,5,6), (8,5,4), (8,5,5), (9,5,5)]
                     + [(x,10,12) for x in range(6)] + [(0,10,v) for v in (13,14)])
     if layout == "tideglass":
         passages = [(x,6,v) for x in (-1,0,1) for v in range(17,20)]

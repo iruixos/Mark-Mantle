@@ -1,3 +1,9 @@
+# Mark & Mantle 1.2.2
+
+[Release notes](RELEASE-NOTES-1.2.2.md) · [Stonewatch floor plans](docs/GUILD_HALLS.md#stonewatch) · [Installation](INSTALL.md#updating-an-existing-server)
+
+Stonewatch’s five bounty desks now span three floors. Look for D and C near the trader, B at the library landing, A by the front window and S in the map loft. Expanded halls move their books in place, leaving exterior changes and existing terrain records intact.
+
 # Mark & Mantle 1.2.1
 
 [Release notes](RELEASE-NOTES-1.2.1.md) · [Installation](INSTALL.md#updating-an-existing-server)

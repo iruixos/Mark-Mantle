@@ -3,16 +3,22 @@ package com.iruixos.markandmantle;
 import com.iruixos.markandmantle.GuildData.Hall;
 import com.iruixos.markandmantle.GuildData.Point;
 import com.iruixos.markandmantle.GuildData.Rank;
+import com.iruixos.markandmantle.HallObstructions.Entry;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Banner;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.BlockSupport;
 import org.bukkit.block.Lectern;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.BlockData;
@@ -60,6 +66,98 @@ final class HallBoardUpdate {
     return null;
   }
 
+  // The Stonewatch move has its own preflight. Only its actual edits, supports
+  // and reading positions matter, even when a previous roof repair is blocked.
+  void survey(World world, boolean resuming) throws HallObstructions {
+    var conflicts = new ArrayList<Entry>();
+    var bounds = HallSiteChecks.bounds(edits.keySet());
+    HallSiteChecks.visitOccupants(
+        world,
+        bounds,
+        edits,
+        null,
+        (entity, point) ->
+            conflicts.add(
+                Entry.entity(point, entity.getType().name(), edits.get(point).replacement.data())));
+    for (var entry : edits.entrySet()) {
+      Point p = entry.getKey();
+      var state = HallBuilder.block(world, p).getState();
+      Edit edit = entry.getValue();
+      if (!safeToMove(state, edit, resuming)) {
+        String expected = edit.previous.data().getMaterial().name();
+        if (edit.previous.book() != null) expected = edit.previous.book() + "-rank guild book";
+        if (edit.previous.sign() != null) expected = edit.previous.sign() + "-rank guild sign";
+        conflicts.add(
+            Entry.block(
+                p,
+                state.getBlockData(),
+                edit.replacement.data(),
+                "station move expected " + expected));
+      }
+      if (edit.replacement.data().getMaterial() == Material.DARK_OAK_PLANKS)
+        floor(world, p, conflicts);
+    }
+    for (Rank rank : Rank.values()) {
+      Point book = newHall.lectern(rank);
+      BlockFace front = newHall.rankSignFacing(rank);
+      Point reader = new Point(book.x() + front.getModX(), book.y(), book.z() + front.getModZ());
+      floor(world, book, conflicts);
+      floor(world, reader, conflicts);
+      if (rank == Rank.D || rank == Rank.C) floor(world, newHall.rankSign(rank), conflicts);
+      // The desk lamp at S is retired by the move itself. Anything else
+      // over the pages or in the reader's way must stay untouched.
+      Point above = new Point(book.x(), book.y() + 1, book.z());
+      if (!edits.containsKey(above)) {
+        var block = HallBuilder.block(world, above);
+        if (!block.isPassable() || block.isLiquid())
+          conflicts.add(
+              Entry.block(
+                  above,
+                  block.getBlockData(),
+                  Bukkit.createBlockData(Material.AIR),
+                  "clear space above the " + rank + "-rank book"));
+      }
+      for (int up = 0; up <= 1; up++) {
+        Point p = new Point(reader.x(), reader.y() + up, reader.z());
+        var block = HallBuilder.block(world, p);
+        if (block.isPassable() && !block.isLiquid()
+            || up == 0 && Tag.WOOL_CARPETS.isTagged(block.getType())) continue;
+        conflicts.add(
+            Entry.block(
+                p,
+                block.getBlockData(),
+                Bukkit.createBlockData(Material.AIR),
+                "clear standing room at the " + rank + "-rank lectern"));
+      }
+    }
+    if (!conflicts.isEmpty()) throw new HallObstructions(world, oldHall, conflicts);
+  }
+
+  private static void floor(World world, Point feet, List<Entry> conflicts) {
+    Point p = new Point(feet.x(), feet.y() - 1, feet.z());
+    var actual = HallBuilder.block(world, p).getBlockData();
+    if (!actual.isFaceSturdy(BlockFace.UP, BlockSupport.FULL)) {
+      conflicts.add(
+          new Entry(
+              p,
+              actual.getMaterial().name(),
+              "SOLID FLOOR",
+              "support for the station or its reader",
+              actual.getMaterial() == Material.LIGHT,
+              actual.getAsString()));
+    }
+  }
+
+  private boolean safeToMove(BlockState state, Edit edit, boolean resuming) {
+    // The owner may already have removed the library shelves or the desk lamp.
+    return state.getType().isAir()
+        || edit.previous.matches(state, oldHall)
+        || resuming
+            && (edit.replacement.matches(state, newHall)
+                || edit.previous.emptyLectern(state)
+                || edit.intermediate(state));
+  }
+
   void verifyApplied(World world) {
     for (var entry : edits.entrySet()) {
       if (!entry
@@ -71,10 +169,33 @@ final class HallBoardUpdate {
   }
 
   void apply(World world) {
-    for (var entry : edits.entrySet()) {
+    var ordered = new ArrayList<>(edits.entrySet());
+    if (oldHall.needsBoardMove()) {
+      // Retire the lamps before replacing their tables and shelves. Even a
+      // physics-free lectern update can detach decorations above it.
+      ordered.sort(
+          java.util.Comparator.comparingInt(
+              e ->
+                  e.getValue().replacement.data().getMaterial().isAir()
+                      ? -e.getKey().y() + oldHall.floor()
+                      : e.getKey().y() - oldHall.floor()));
+    }
+    for (var entry : ordered) {
       var block = HallBuilder.block(world, entry.getKey());
       BoardBlock board = entry.getValue().replacement;
-      if (board.matches(block.getState(), newHall)) continue;
+      var state = block.getState();
+      if (board.matches(state, newHall)) continue;
+      if (oldHall.needsBoardMove()) {
+        // Recheck after each preceding block change. Paper otherwise drops a
+        // removed lectern's book into the aisle, even with physics disabled.
+        if (!safeToMove(state, entry.getValue(), true))
+          throw new IllegalStateException("Station changed at " + entry.getKey());
+        if (state instanceof Lectern lectern && board.book() == null) {
+          lectern.getSnapshotInventory().clear();
+          if (!lectern.update(false, false))
+            throw new IllegalStateException("Could not retire guild book at " + entry.getKey());
+        }
+      }
       block.setBlockData(board.data(), false);
       if (board.book() != null) HallBuilder.stockBoard(world, newHall, board.book());
       if (board.sign() != null)

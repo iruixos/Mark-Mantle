@@ -247,6 +247,8 @@ final class BoardWorld {
 
     private BlockData data(Material mat, TreeMap<String,String> props) {
         Class<?> api = mat == Material.LECTERN ? org.bukkit.block.data.type.Lectern.class
+                : mat == Material.DARK_OAK_SIGN || mat.name().endsWith("_BANNER") && !mat.name().endsWith("_WALL_BANNER")
+                    ? org.bukkit.block.data.Rotatable.class
                 : mat == Material.SEA_PICKLE ? org.bukkit.block.data.type.SeaPickle.class
                 : mat.name().endsWith("COPPER_CHEST") ? org.bukkit.block.data.type.Chest.class
                 : mat == Material.POLISHED_BLACKSTONE_BUTTON ? org.bukkit.block.data.type.Switch.class
@@ -271,6 +273,12 @@ final class BoardWorld {
                         || mat.name().endsWith("SANDSTONE") || mat.name().endsWith("_GLASS") || mat==Material.PACKED_MUD
                         || mat==Material.CALCITE || mat==Material.POLISHED_ANDESITE;
                 case "clone" -> data(mat,new TreeMap<>(props));
+                case "setRotation" -> {
+                    int index = List.of(BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST).indexOf(a[0]);
+                    if (index < 0) throw new AssertionError(a[0]);
+                    props.put("rotation", String.valueOf(index * 4));
+                    yield null;
+                }
                 case "rotate" -> {
                     var cardinal = List.of("north","east","south","west");
                     int turn = switch ((org.bukkit.block.structure.StructureRotation)a[0]) {
@@ -320,6 +328,7 @@ final class BoardWorld {
         ItemStack cooking;
         List<Pattern> patterns = List.of();
         boolean waxed, glowing, stored, lidOpen;
+        DyeColor color = DyeColor.BLACK;
         final PersistentDataContainer tags = tags();
         final Map<Side,List<Component>> text = new EnumMap<>(Side.class);
         Cell(BlockData shape) {
@@ -359,6 +368,7 @@ final class BoardWorld {
                 });
                 case "getSnapshotInventory" -> stub(LecternInventory.class,(call,args) -> switch (call) {
                     case "isEmpty" -> !stored && book == null;
+                    case "clear" -> { book=null; yield null; }
                     case "getItem" -> book;
                     case "setItem" -> { book=(ItemStack)args[1]; yield null; }
                     default -> unexpected(call);
@@ -368,7 +378,8 @@ final class BoardWorld {
                     yield stub(SignSide.class,(call,args) -> switch (call) {
                         case "line" -> args.length == 1 ? lines.get((int)args[0]) : lines.set((int)args[0],(Component)args[1]);
                         case "lines" -> lines;
-                        case "getColor" -> DyeColor.BLACK;
+                        case "getColor" -> color;
+                        case "setColor" -> { color = (DyeColor)args[0]; yield null; }
                         case "isGlowingText" -> glowing;
                         case "setGlowingText" -> { glowing = (boolean)args[0]; yield null; }
                         default -> unexpected(call);

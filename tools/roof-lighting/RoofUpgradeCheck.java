@@ -258,6 +258,18 @@ public final class RoofUpgradeCheck {
         }
         for (Rank rank : Rank.values()) {
             var sign = hall.rankSign(rank);
+            if (hall.stonewatchBoards()) {
+                var standards = switch (rank) {
+                    case D, C -> List.of(new Point(sign.x(), sign.y() + 2, sign.z()));
+                    case B -> List.of(hall.at(new Point(-9,7,14)));
+                    case A -> List.of(hall.at(new Point(9,7,2)));
+                    case S -> List.of(hall.at(new Point(-1,12,16)), hall.at(new Point(1,12,16)));
+                };
+                for (var point : standards)
+                    check(world.block(point).getState() instanceof Banner flag && flag.getPatterns().isEmpty(),
+                            "missing or decorated Stonewatch standard for " + rank);
+                continue;
+            }
             var banner = (Banner) world.block(new Point(sign.x(), sign.y() + 2, sign.z())).getState();
             check(banner.getPatterns().isEmpty(), "guild crest on rank " + rank);
         }

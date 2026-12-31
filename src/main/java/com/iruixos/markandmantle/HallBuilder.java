@@ -266,7 +266,7 @@ final class HallBuilder {
           buildLayout(builder, hall);
           layout.style.fixtures.forEach(builder::fixture);
           lightNewRoof(builder, layout);
-          builder.blocks.putAll(HallExpansion.of(layout).edits(hall));
+          builder.expand();
         });
     Map<Point, BlockData> edits = new LinkedHashMap<>();
     Map<Point, String> before = new LinkedHashMap<>();
@@ -338,6 +338,8 @@ final class HallBuilder {
   static Map<Point, BlockData> blueprint(Hall hall) {
     PlanBuilder builder = new PlanBuilder(hall);
     buildLayout(builder, hall);
+    // The library shelves and map desk are part of the expanded floor plan.
+    if (hall.layout() == HallLayout.STONEWATCH && hall.hasExpansion()) builder.expand();
     return builder.blocks;
   }
 
@@ -361,9 +363,8 @@ final class HallBuilder {
       }
       case FROSTLINE -> FrostlineHall.build(builder, hall.facing(), hall.legacyFrostlineBoards());
     }
-    for (Rank rank : Rank.values()) {
-      builder.station(rank);
-    }
+    // In Stonewatch the upper stations must be drawn on top of the expansion.
+    if (!hall.stonewatchBoards()) for (Rank rank : Rank.values()) builder.station(rank);
   }
 
   private static void lightNewRoof(PlanBuilder b, HallLayout layout) {
@@ -610,6 +611,15 @@ final class HallBuilder {
     for (int row = 0; row < lines.size(); row++) {
       sign.getSide(Side.FRONT).line(row, Component.text(lines.get(row)));
     }
+    // The standing dark oak rank signs in Stonewatch sit in shadow between
+    // the pillars. Use the same high contrast on the upper floors at night.
+    if (sign.getType() == Material.DARK_OAK_SIGN
+        && lines.size() == 3
+        && lines.get(2).equals("Bounties")) {
+      var front = sign.getSide(Side.FRONT);
+      front.setColor(org.bukkit.DyeColor.WHITE);
+      front.setGlowingText(true);
+    }
     sign.setWaxed(true);
   }
 
@@ -777,6 +787,11 @@ final class HallBuilder {
           lantern(u, 5, v, true);
         }
       }
+    }
+
+    void expand() {
+      blocks.putAll(HallExpansion.of(hall.layout()).edits(hall));
+      if (hall.stonewatchBoards()) StonewatchInterior.stations(this, hall);
     }
 
     void station(Rank rank) {

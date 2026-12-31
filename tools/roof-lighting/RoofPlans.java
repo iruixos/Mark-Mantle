@@ -72,12 +72,12 @@ public final class RoofPlans {
     }
 
     private static void legacyRankSigns(BoardWorld fixture, HallBuilder.Plan plan) {
-        var hall = plan.hall();
+        var hall = plan.hall().withBoardVersion(1);
         var rank = Rank.D;
         var point = hall.rankSign(rank);
         var destination = fixture.block(point);
         var old = destination.getRelative(BlockFace.UP);
-        old.setBlockData(plan.edits().get(point), false);
+        old.setBlockData(HallBuilder.blueprint(hall).get(point), false);
         Sign sign = (Sign) old.getState();
         HallBuilder.label(sign, java.util.List.of("", rank + "-Rank", "Bounties"));
         sign.getSide(Side.BACK).line(1,Component.text("Owner note"));

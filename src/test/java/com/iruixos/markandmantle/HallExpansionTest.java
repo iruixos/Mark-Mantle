@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.iruixos.markandmantle.GuildData.Hall;
 import com.iruixos.markandmantle.GuildData.Point;
+import com.iruixos.markandmantle.GuildData.Rank;
 import com.iruixos.markandmantle.HallBuilder.Facing;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -32,7 +33,7 @@ final class HallExpansionTest {
         -31,
         facing,
         layout,
-        layout.boardVersion(),
+        layout == HallLayout.STONEWATCH ? 1 : layout.boardVersion(),
         true,
         1);
   }
@@ -155,6 +156,101 @@ final class HallExpansionTest {
       assertSame(recovered.halls.get(old.id()), recovered.requireRegisteredHall(planned));
       assertNotSame(committed, recovered.requireRegisteredHall(planned));
       assertThrows(IllegalStateException.class, () -> recovered.requireRegisteredHall(old));
+    }
+  }
+
+  @Test
+  void stonewatchStationsMoveIndependentlyOfExteriorRepairsInEveryDirection() {
+    var readers =
+        Map.of(
+            Rank.D,
+            new Point(7, 1, 7),
+            Rank.C,
+            new Point(7, 1, 13),
+            Rank.B,
+            new Point(-7, 6, 13),
+            Rank.A,
+            new Point(8, 6, 4),
+            Rank.S,
+            new Point(0, 11, 14));
+    for (var facing : Facing.values()) {
+      var original = old(HallLayout.STONEWATCH, facing);
+      assertFalse(original.needsBoardMove());
+      assertThrows(IllegalArgumentException.class, () -> original.withBoardVersion(2));
+      for (int version : List.of(2, 3)) {
+        var built = original.withStructureVersion(version);
+        assertTrue(built.needsBoardMove());
+        assertTrue(built.needsUpgrade());
+        var moved = built.withBoardVersion(2);
+        assertEquals(version == 2, moved.needsExpansion());
+        assertFalse(moved.needsBoardMove());
+        assertFalse(moved.expanded().needsUpgrade());
+        assertEquals(built.extent(), moved.extent());
+        assertEquals(built.blockRecordIdentity(), moved.blockRecordIdentity());
+        assertEquals(built.lectern(Rank.S), moved.lectern(Rank.D));
+        assertEquals(built.lectern(Rank.A), moved.lectern(Rank.C));
+        var unique = new HashSet<Point>();
+        for (var rank : Rank.values()) {
+          var book = moved.lectern(rank);
+          assertTrue(unique.add(book));
+          var f = moved.rankSignFacing(rank);
+          assertEquals(
+              moved.at(readers.get(rank)),
+              new Point(book.x() + f.getModX(), book.y(), book.z() + f.getModZ()));
+          assertEquals(
+              new Point(book.x() - f.getModX(), book.y() + 1, book.z() - f.getModZ()),
+              moved.rankSign(rank));
+        }
+      }
+    }
+  }
+
+  @Test
+  void unmarkedStonewatchKeepsOriginalBooksUntilTheNewRegistrationIsDurable() throws Exception {
+    var file = folder.resolve("guild-state.yml");
+    var registry = new GuildData(file, Map.of("frontier", Map.of()));
+    var built = old(HallLayout.STONEWATCH, Facing.EAST).expanded();
+    registry.addHall(built);
+    var yaml = Files.readString(file);
+    assertTrue(yaml.contains("board-layout-version: 1"));
+    Files.writeString(file, yaml.replaceFirst("(?m)^ +board-layout-version: 1$", ""));
+    var bytes = Files.readAllBytes(file);
+    var before = new GuildData(file, registry.profiles);
+    var backup = folder.resolve("guild-state.yml.pre-1.2.2.bak");
+    assertArrayEquals(bytes, Files.readAllBytes(backup));
+    assertArrayEquals(bytes, Files.readAllBytes(file));
+    assertEquals(built, before.halls.get(built.id()));
+    var moved = built.withBoardVersion(2);
+    assertThrows(IllegalStateException.class, () -> before.requireRegisteredHall(moved));
+    before.updateHall(moved);
+    var committed = new GuildData(file, registry.profiles);
+    assertEquals(moved, committed.requireRegisteredHall(moved));
+    assertThrows(IllegalStateException.class, () -> committed.requireRegisteredHall(built));
+    assertArrayEquals(bytes, Files.readAllBytes(backup));
+    assertTrue(Files.notExists(folder.resolve("guild-state.yml.pre-1.2.2.1.bak")));
+  }
+
+  @Test
+  void stationJournalsCanResumeOrRemoveOnlyAnExpandedHallAwaitingTheMove() throws Exception {
+    var path = folder.resolve("test.pending");
+    var original = old(HallLayout.STONEWATCH, Facing.NORTH);
+    var built = original.expanded();
+    for (var action :
+        List.of(HallJournal.Action.MOVE_BOARDS, HallJournal.Action.REMOVE_DURING_MOVE)) {
+      var intent = new HallJournal(built, action);
+      intent.publish(path);
+      assertEquals(intent, HallJournal.read(path));
+      assertEquals(built, intent.footprint());
+      assertEquals(action == HallJournal.Action.MOVE_BOARDS, intent.upgrade());
+      assertEquals(action == HallJournal.Action.REMOVE_DURING_MOVE, intent.removal());
+      for (var invalid :
+          List.of(
+              original,
+              built.withBoardVersion(2),
+              old(HallLayout.TIDEGLASS, Facing.NORTH).expanded())) {
+        new HallJournal(invalid, action).publish(path);
+        assertThrows(IOException.class, () -> HallJournal.read(path));
+      }
     }
   }
 

@@ -2,7 +2,7 @@
 
 [Floor plans](#floor-plans) · [Lighting](#lighting) · [Existing worlds](#existing-worlds) · [Obstructions](#what-can-block-an-upgrade) · [Move a hall](#move-a-hall) · [Recovery](#recovery)
 
-**Back up the worlds and plugin data before starting Paper.** Stonewatch, Tideglass and Red Mesa Lodge halls still on their original layouts expand automatically in their current locations. Halls that already expanded on 1.2.0 receive only the [repairs described below](#repairs-to-expanded-halls). A hill in the way of a balcony or a seam of ore under the new cistern can be cut away. Test the upgrade on a copy of the server first.
+**Back up the worlds and plugin data before starting Paper.** Stonewatch, Tideglass and Red Mesa Lodge halls still on their original layouts expand automatically in their current locations. Expanded Stonewatch halls get the [interior station move](#stonewatch-station-move). Halls from 1.2.0 may also need [fitting repairs](#repairs-to-expanded-halls). A hill in the way of a balcony or a seam of ore under the new cistern can be cut away. Test the upgrade on a copy of the server first.
 
 ## Floor plans
 
@@ -14,13 +14,20 @@ One square is one block. The entrance is at the bottom of each drawing. Heights 
 | Tideglass (`tideglass`) | 37 × 30 | −4 to +28 | 0, +6, +18 |
 | Red Mesa Lodge (`red-mesa`) | 29 × 26 | −6 to +17 | −5, 0, +5, +10 |
 
-These spans include the roof, banners, crane and piers. Allow space for the entrance steps and for grading under foundations. Hall ID, profile, entrance, facing, desks and boards stay in place when an existing building expands.
+These spans include the roof, banners, crane and piers. Allow space for the entrance steps and for grading under foundations. An expansion keeps the same hall ID, profile, entrance and facing. The station move changes only Stonewatch.
 
 ### Stonewatch
 
 [Great hall](halls/Stonewatch-great-hall.png) · [Gallery and balcony](halls/Stonewatch-gallery.png) · [Map loft](halls/Stonewatch-map-loft.png)
 
-The first stair rises to a fenced gallery overlooking the great hall. Turn past the cartography table to reach the library carpet. Browse the library, find three bunks or step outside onto the sheltered balcony. A second stair climbs to the map loft. Allow five blocks in front of the original entrance and six more above the old roof.
+| Floor | Book | How to find it |
+| --- | --- | --- |
+| Great hall | [D and C](halls/Stonewatch-DC.png) | Turn right from the entrance. D has the white banner in the former S bay, closest to the trader. The green banner farther along marks C in the former A bay. |
+| Gallery | [B](halls/Stonewatch-B.png) | Take the stairs on the left of the great hall. Turn left at the landing. Two lanterns light the blue banner and desk where the corner bookcases stood. |
+| Gallery | [A](halls/Stonewatch-A.png) | Follow the gallery past the bunks towards the front of the hall. The yellow banner and book face you from the window beside the loft stairs. |
+| Map loft | [S](halls/Stonewatch-S.png) | Climb the second flight. Follow the carpet to the red banners between the two remaining map tables. |
+
+Both stair lanes stay open. The former D, C and B desks leave a clear aisle alongside the first staircase. For a first expansion, allow five blocks in front of the original entrance and six more above the old roof.
 
 ### Tideglass
 
@@ -55,9 +62,18 @@ Animals, spawners, spawn eggs, raids, commands and custom encounters keep their 
 
 Excavation follows the construction drawing. The plugin records the blocks it changes, including air, terrain and permitted water. The normal cut and fill limit applies to grading a new site. Purpose-built foundations, rooms and clearances have their own depths. Dirt, stone, natural vegetation, ore and other allowed terrain materials can be indistinguishable from landscaping made of the same blocks. Move anything valuable first. Lava, persistent leaves and unexpected block entities can stop work. CoreProtect history is used separately for wilderness searches.
 
+### Stonewatch station move
+
+The move runs automatically when the world loads. A Stonewatch hall that already has a gallery and loft can receive the new stations independently of the 1.2.0 fitting repairs. A hall without the upper floors completes its expansion first. If an earlier build was interrupted, let it finish recovery before starting another operation.
+
+- **What changes** · The five books, signs, banners and their counters move together. B replaces the corner shelves and reuses their two lights. S replaces the middle map table and lamp. The stairs, carpets, bunks, barrel, trader, reception and recycling station stay in place.
+- **What can stay** · Changes to windows, roof, shutters, porch, landscaping or other unrelated blocks do not prevent the station move. It does no grading or excavation. An older fitting repair may still report a conflict of its own after the books have moved.
+- **What can pause the move** · The plugin checks the edited blocks, supports and the space a player needs to read each book. It protects custom signs, books, banners, containers and other unexpected blocks. Players or entities in the way trigger an automatic retry. The old desks remain usable if the initial survey finds a conflict.
+- **How to retry** · Check `/mam guildhall list` for `station move`. Use `/mam guildhall obstructions <id>` for coordinates. After clearing a reported obstruction, `/mam guildhall obstructions <id> scan` checks again without moving anything. Use `/mam guildhall upgrade <id>` to retry. The new books work as soon as the move finishes.
+
 ### Repairs to expanded halls
 
-Version 1.2.1 automatically checks a small set of positions in halls built or expanded on 1.2.0. Existing rooms and terrain outside these repairs stay in place. New builds and first-time expansions include the corrections from the start.
+The separate repair introduced in 1.2.1 checks a small set of positions in halls built or expanded on 1.2.0. Existing rooms and terrain outside these repairs stay in place. New builds and first-time expansions include the corrections from the start.
 
 | Layout | Positions checked for changes | What to look for |
 | --- | ---: | --- |
@@ -114,6 +130,7 @@ The commands below move an example hall with ID `harbor`, layout `tideglass` and
 
 Keep `plugins/MarkAndMantle/guild-state.yml` together with the `hall-blocks/` folder. Keep the original backups. The active `<id>.dat.gz` records the original terrain and each subsequent set of changes. Different previous backups receive numbered suffixes.
 
+- Before updating a registry with the previous Stonewatch stations, the plugin saves `guild-state.yml.pre-1.2.2.bak`. The registry records the new book locations using `board-layout-version: 2`. The move leaves the original terrain record intact for later removal.
 - The first read of an unversioned registry containing expandable halls saves `guild-state.yml.pre-1.2.0.bak`. Before extending a saved original terrain record, the plugin keeps `hall-blocks/<id>.dat.gz.pre-1.2.0.bak`.
 - With existing 1.2.0 Stonewatch or Tideglass halls awaiting repair, the plugin saves `guild-state.yml.pre-1.2.1.bak`. Before changing each affected terrain record, it keeps `hall-blocks/<id>.dat.gz.pre-1.2.1.bak`. An interrupted 1.2.0 expansion with its original drawing already recorded finishes that drawing first, then schedules the smaller repair.
 

@@ -327,7 +327,9 @@ final class GuildData {
         throw new IllegalArgumentException(
             "Unsupported structure version " + structureVersion + " for " + id);
       }
-      if (boardVersion < 1 || boardVersion > layout.boardVersion())
+      if (boardVersion < 1
+          || boardVersion > layout.boardVersion()
+          || layout == HallLayout.STONEWATCH && boardVersion > 1 && structureVersion < 2)
         throw new IllegalArgumentException(
             "Unsupported board layout version " + boardVersion + " for " + id);
     }
@@ -397,6 +399,18 @@ final class GuildData {
     // Version 2 already occupies the full building, even while its fittings are being repaired.
     boolean hasExpansion() {
       return structureVersion >= 2;
+    }
+
+    boolean stonewatchBoards() {
+      return layout == HallLayout.STONEWATCH && boardVersion == 2;
+    }
+
+    boolean needsBoardMove() {
+      return layout == HallLayout.STONEWATCH && hasExpansion() && boardVersion == 1;
+    }
+
+    boolean needsUpgrade() {
+      return needsExpansion() || needsBoardMove();
     }
 
     HallLayout.Extent extent() {
@@ -474,6 +488,8 @@ final class GuildData {
     }
 
     Point localLectern(Rank rank) {
+      if (layout == HallLayout.STONEWATCH && boardVersion == 1)
+        return StonewatchInterior.originalLectern(rank);
       if (legacyFrostlineBoards()) return FrostlineHall.legacyLectern(rank);
       if (layout == HallLayout.WILLOWMERE && boardVersion == 1) {
         if (rank == Rank.B) return new Point(-8, 6, 17);
@@ -483,6 +499,10 @@ final class GuildData {
     }
 
     BlockFace rankSignFacing(Rank rank) {
+      if (stonewatchBoards()) {
+        var offset = StonewatchInterior.counterOffset(rank);
+        return facing.direction(-offset.x(), -offset.z());
+      }
       int side = Integer.signum(localLectern(rank).x());
       return side == 0 ? facing.direction(0, 1) : facing.direction(-side, 0);
     }
@@ -872,6 +892,10 @@ final class GuildData {
     }
     if (halls.values().stream().anyMatch(hall -> hall.hasExpansion() && hall.needsExpansion())) {
       DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.1"));
+    }
+    if (halls.values().stream()
+        .anyMatch(h -> h.layout() == HallLayout.STONEWATCH && h.boardVersion() == 1)) {
+      DurableFiles.backup(file, file.resolveSibling(file.getFileName() + ".pre-1.2.2"));
     }
   }
 
