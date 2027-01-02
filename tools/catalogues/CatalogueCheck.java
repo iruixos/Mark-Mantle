@@ -136,10 +136,17 @@ final class CatalogueCheck {
         for (boolean isOp : List.of(false, true)) {
             server.players.put(UUID.randomUUID(), FixtureServer.stub(Player.class, (method, args) -> switch (method) {
                 case "isOp" -> isOp;
+                case "hasPermission" -> isOp && MarkAndMantle.ADMIN_PERMISSION.equals(args[0]);
                 case "sendMessage" -> (isOp ? op : visitor).add(args[0].toString());
                 default -> FixtureServer.unexpected(method);
             }));
         }
+        server.players.put(UUID.randomUUID(), FixtureServer.stub(Player.class, (method, args) -> switch (method) {
+            case "isOp" -> true;
+            case "hasPermission" -> false;
+            case "sendMessage" -> throw new AssertionError("Debug message sent despite denied admin permission");
+            default -> FixtureServer.unexpected(method);
+        }));
         var log = plugin.getLogger();
         log.addHandler(new Handler() {
             public void publish(LogRecord record) { if (record.getMessage().startsWith("[Structure Debug]")) console.add(record.getMessage()); }

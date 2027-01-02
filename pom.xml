@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.iruixos</groupId>
     <artifactId>markandmantle</artifactId>
-    <version>1.2.2</version>
+    <version>1.2.3</version>
     <name>Mark &amp; Mantle</name>
     <url>https://iruixos.com/#plugins/markandmantle</url>
     <description>Guild halls and ranked mob bounties for Minecraft Paper.</description>
@@ -17,8 +17,9 @@
     </licenses>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.build.outputTimestamp>2026-12-31T21:31:11Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2027-01-02T00:55:00Z</project.build.outputTimestamp>
         <maven.compiler.release>25</maven.compiler.release>
+        <mockito.version>5.20.0</mockito.version>
         <paper.version>26.4.1.build.88-beta</paper.version>
     </properties>
     <repositories>
@@ -42,6 +43,12 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -72,6 +79,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
+                <configuration>
+                    <argLine>-javaagent:"${session.localRepository.basedir}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

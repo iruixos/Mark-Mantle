@@ -100,7 +100,7 @@ final class Parties {
     List<Player> candidates =
         enabled() && !locked && id.equals(leader) && roster.size() < limit()
             ? Bukkit.getOnlinePlayers().stream()
-                .filter(q -> !q.equals(p))
+                .filter(q -> !q.equals(p) && GuildAccess.mutual(p, q))
                 .filter(
                     q ->
                         q.hasPermission(MarkAndMantle.USE_PERMISSION)
@@ -159,7 +159,7 @@ final class Parties {
                 name(member)
                     + (member.equals(leader) ? " (Leader)" : "")
                     + "\n"
-                    + (Bukkit.getPlayer(member) != null ? "Online" : "Offline")
+                    + (GuildAccess.visible(p, Bukkit.getPlayer(member)) ? "Online" : "Offline")
                     + "\n\n",
                 NamedTextColor.BLACK);
         if (!locked && id.equals(leader) && !member.equals(id))
@@ -167,7 +167,8 @@ final class Parties {
         pages.add(line);
       }
     for (var entry : invites.entrySet())
-      if (entry.getValue().recipient().equals(id)) {
+      if (entry.getValue().recipient().equals(id)
+          && GuildAccess.mutual(p, Bukkit.getPlayer(entry.getValue().leader()))) {
         pages.add(
             Component.text(
                     "Party invitation\n\nFrom " + name(entry.getValue().leader()) + "\n\n",
@@ -250,7 +251,7 @@ final class Parties {
             return;
           }
           Player target = MarkAndMantle.onlinePlayer(args[1]);
-          if (target == null
+          if (!GuildAccess.mutual(p, target)
               || target.equals(p)
               || !target.hasPermission(MarkAndMantle.USE_PERMISSION)) {
             fail(p, "That adventurer is unavailable.");
@@ -305,7 +306,7 @@ final class Parties {
           var members = new HashSet<>(data.roster(host));
           Player hostPlayer = Bukkit.getPlayer(host);
           if (!enabled()
-              || hostPlayer == null
+              || !GuildAccess.mutual(p, hostPlayer)
               || !hostPlayer.hasPermission(MarkAndMantle.USE_PERMISSION)
               || !data.leaderOf(host).equals(host)
               || busy(host)

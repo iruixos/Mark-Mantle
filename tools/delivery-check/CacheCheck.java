@@ -228,6 +228,8 @@ public final class CacheCheck {
             }
             case "getWorld" -> location.getWorld();
             case "isOnline" -> true;
+            case "isDead" -> false;
+            case "getGameMode" -> org.bukkit.GameMode.SURVIVAL;
             case "getExp" -> 0f;
             case "getLevel","getTotalExperience" -> 0;
             case "saveData" -> null;
@@ -450,6 +452,8 @@ public final class CacheCheck {
         final World world = stub(World.class,(m,a) -> switch(m) {
             case "getUID" -> server.worldId;
             case "getName" -> "cache-placement";
+            case "getWorldBorder" -> stub(org.bukkit.WorldBorder.class,
+                    (method, args) -> method.equals("isInside") ? true : unexpected(method));
             case "isChunkLoaded" -> true;
             case "getMinHeight" -> -64;
             case "getMaxHeight" -> 320;
@@ -535,6 +539,7 @@ public final class CacheCheck {
         hunter.interruptFeedback = true;
         try {
             singleton.set(null,stub(Server.class,(m,a) -> switch(m) {
+                case "getSpawnRadius" -> 0;
                 case "getMap" -> null;
                 case "getMinecraftVersion" -> previous.getMinecraftVersion();
                 case "getBukkitVersion" -> previous.getBukkitVersion();

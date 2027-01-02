@@ -130,6 +130,7 @@ final class GearRecycler implements Listener {
   private List<ItemStack> tray(Player p) {
     byte[] bytes = p.getPersistentDataContainer().get(DEPOSITS, PersistentDataType.BYTE_ARRAY);
     if (bytes == null) return new ArrayList<>();
+    StoredItemData.checkDeposits(bytes);
     var result = new ArrayList<ItemStack>();
     for (ItemStack item : ItemStack.deserializeItemsFromBytes(bytes)) {
       if (item == null || item.isEmpty()) continue;
@@ -148,6 +149,7 @@ final class GearRecycler implements Listener {
     byte[] before = pdc.get(DEPOSITS, PersistentDataType.BYTE_ARRAY);
     ItemStack[] previous = p.getInventory().getStorageContents();
     byte[] bytes = contents.isEmpty() ? null : ItemStack.serializeItemsAsBytes(contents);
+    if (bytes != null) StoredItemData.checkDeposits(bytes);
     try {
       if (bytes == null) pdc.remove(DEPOSITS);
       else pdc.set(DEPOSITS, PersistentDataType.BYTE_ARRAY, bytes);
@@ -163,6 +165,10 @@ final class GearRecycler implements Listener {
   }
 
   void returnGear(Player p) {
+    if (!GuildAccess.canTransact(p)) {
+      p.sendMessage("You cannot withdraw deposits right now.");
+      return;
+    }
     try {
       var items = tray(p);
       if (items.isEmpty()) {
@@ -186,8 +192,7 @@ final class GearRecycler implements Listener {
 
   private boolean access(Player p, Spot spot) {
     if (!plugin.servingHall(spot.hall())
-        || !p.hasPermission(MarkAndMantle.USE_PERMISSION)
-        || p.getGameMode() == GameMode.SPECTATOR
+        || !GuildAccess.canTransact(p)
         || !p.getWorld().getUID().equals(spot.hall().world())
         || !spot.loaded(p.getWorld())) return false;
     Block chest = spot.chest(p.getWorld()), button = spot.button(p.getWorld());

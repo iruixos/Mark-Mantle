@@ -198,8 +198,7 @@ final class Encounters implements Listener {
 
   private static boolean canDrive(Player player, Hall hall) {
     return hall != null
-        && !player.isDead()
-        && player.hasPermission(MarkAndMantle.USE_PERMISSION)
+        && GuildAccess.canTransact(player)
         && player.getWorld().getUID().equals(hall.world());
   }
 
@@ -868,10 +867,8 @@ final class Encounters implements Listener {
 
   private static boolean eligible(Player player, World world) {
     return player != null
-        && player.isOnline()
-        && !player.isDead()
-        && world.equals(player.getWorld())
-        && player.hasPermission(MarkAndMantle.USE_PERMISSION);
+        && GuildAccess.canTransact(player)
+        && world.equals(player.getWorld());
   }
 
   private static boolean hasAttack(CombatLoadout combat, Rank rank) {

@@ -72,14 +72,32 @@ public final class RecyclingCheck {
                 && Objects.equals(tags.get(stamp,PersistentDataType.STRING),s.tags.get(stamp,PersistentDataType.STRING)); }
         public boolean equals(Object other) { return other instanceof Stack s && isSimilar(s) && amount == s.amount; }
         public int hashCode() { return Objects.hash(type,amount,levels); }
-        public Stack clone() { return decode(serializeAsBytes()); }
+        public Stack clone() { return unpack(pack()); }
+        // Keep the fixture's simple item fields inside a real compressed compound.
         public byte[] serializeAsBytes() {
-            return (type + " " + amount + " " + levels + " " + tags.getOrDefault(stamp,PersistentDataType.STRING,"")
-                    + " " + (title == null ? "" : encode(title)) + " " + (lines == null ? "" : String.join(",",lines.stream().map(Stack::encode).toList())))
-                    .getBytes(StandardCharsets.UTF_8);
+            var bytes = new java.io.ByteArrayOutputStream();
+            try (var data = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(bytes))) {
+                data.writeByte(10); data.writeUTF("");
+                data.writeByte(8); data.writeUTF("fixture"); data.writeUTF(pack());
+                data.writeByte(0);
+            } catch (java.io.IOException failure) { throw new AssertionError(failure); }
+            return bytes.toByteArray();
+        }
+        private String pack() {
+            return type + " " + amount + " " + levels + " " + tags.getOrDefault(stamp,PersistentDataType.STRING,"")
+                    + " " + (title == null ? "" : encode(title)) + " " + (lines == null ? "" : String.join(",",lines.stream().map(Stack::encode).toList()));
         }
         public static Stack decode(byte[] bytes) {
-            var fields = new String(bytes,StandardCharsets.UTF_8).split(" ",-1);
+            try (var data = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(bytes)))) {
+                if (data.readByte()!=10 || !data.readUTF().isEmpty() || data.readByte()!=8
+                        || !data.readUTF().equals("fixture")) throw new AssertionError("Unexpected fixture header");
+                var stack = unpack(data.readUTF());
+                if (data.readByte()!=0 || data.read()!=-1) throw new AssertionError("Unexpected fixture trailer");
+                return stack;
+            } catch (java.io.IOException failure) { throw new AssertionError(failure); }
+        }
+        private static Stack unpack(String raw) {
+            var fields = raw.split(" ",-1);
             var s = new Stack(Material.valueOf(fields[0]), Integer.parseInt(fields[1]));
             s.levels = Integer.parseInt(fields[2]);
             if (!fields[3].isEmpty()) s.tags.set(stamp,PersistentDataType.STRING,fields[3]);
@@ -87,8 +105,8 @@ public final class RecyclingCheck {
             if (!fields[5].isEmpty()) s.lines=Arrays.stream(fields[5].split(",")).map(Stack::component).toList();
             return s;
         }
-        public Map<String,Object> serialize() { return Map.of("value",new String(serializeAsBytes(),StandardCharsets.UTF_8)); }
-        public static Stack deserialize(Map<String,Object> data) { return decode(data.get("value").toString().getBytes(StandardCharsets.UTF_8)); }
+        public Map<String,Object> serialize() { return Map.of("value",pack()); }
+        public static Stack deserialize(Map<String,Object> data) { return unpack(data.get("value").toString()); }
     }
 
     private final BoardWorld world = new BoardWorld();
@@ -234,7 +252,7 @@ public final class RecyclingCheck {
             case "getUniqueId" -> id; case "getName" -> "Hunter" + id.toString().substring(0,8); case "getWorld" -> world.world; case "getGameMode" -> GameMode.SURVIVAL;
             case "getLocation" -> spot.chest(world.world).getLocation();
             case "getInventory" -> storage; case "getOpenInventory" -> view; case "getPersistentDataContainer" -> tags;
-            case "isOnline","hasPermission" -> true; case "getExp" -> 0f; case "getTotalExperience","getLevel" -> 0;
+            case "isOnline","hasPermission" -> true; case "isDead" -> false; case "getExp" -> 0f; case "getTotalExperience","getLevel" -> 0;
             case "sendMessage" -> { messages.add(a[a.length-1].toString());yield null; }
             case "playSound" -> {
                 if (a[1] == Sound.BLOCK_NOTE_BLOCK_BELL) bonusNotes.add((float)a[a.length - 1]);

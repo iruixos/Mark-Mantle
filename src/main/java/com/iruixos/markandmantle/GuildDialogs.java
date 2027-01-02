@@ -66,7 +66,7 @@ final class GuildDialogs {
             DialogAction.customClick(
                 (response, audience) -> {
                   if (audience instanceof Player p
-                      && p.getUniqueId().equals(owner.getUniqueId())
+                      && p == owner
                       && p.isOnline()
                       && p.hasPermission(MarkAndMantle.USE_PERMISSION)) run.run();
                 },

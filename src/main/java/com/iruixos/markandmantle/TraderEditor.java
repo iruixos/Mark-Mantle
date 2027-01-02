@@ -72,7 +72,7 @@ final class TraderEditor implements AutoCloseable {
 
   static boolean allowed(CommandSender sender) {
     return (sender instanceof Player || sender instanceof ConsoleCommandSender)
-        && sender.hasPermission(MarkAndMantle.ADMIN_PERMISSION);
+        && GuildAccess.canManage(sender);
   }
 
   void command(CommandSender sender, boolean editor, String[] args) {

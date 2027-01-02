@@ -101,7 +101,25 @@ final class StructureProtection {
             x + radius + 1,
             world.getMaxHeight(),
             z + radius + 1);
+    if (!automaticSite(plugin.getServer(), world, box)) return "Server border or protected spawn";
     return registeredRegion(world, box);
+  }
+
+  // Bounty terrain and reward chests are placed without an administrator selecting each block.
+  // Test the complete footprint, including a spawn square wholly enclosed by a larger survey.
+  static boolean automaticSite(org.bukkit.Server server, World world, BoundingBox box) {
+    var border = world.getWorldBorder();
+    if (!border.isInside(new org.bukkit.Location(world, box.getMinX(), 0, box.getMinZ()))
+        || !border.isInside(new org.bukkit.Location(world, Math.ceil(box.getMaxX()) - 1, 0,
+            Math.ceil(box.getMaxZ()) - 1))) return false;
+    int radius = server.getSpawnRadius();
+    if (radius <= 0 || server.getRespawnWorld() != world) return true;
+    var spawn = world.getSpawnLocation();
+    return box.getMaxX() <= (long) spawn.getBlockX() - radius
+        || box.getMaxZ() <= (long) spawn.getBlockZ() - radius
+        || box.getMinX() > (long) spawn.getBlockX() + radius
+        || box.getMinZ() > (long) spawn.getBlockZ() + radius
+        || server.getOperators().isEmpty();
   }
 
   /** Current claims, locks and registered infrastructure also apply to operator-placed halls. */
@@ -211,6 +229,20 @@ final class StructureProtection {
           && (!suite.isEnabled() || !Boolean.FALSE.equals(graveQuery.invoke(suite, world, box)));
     } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
       return true;
+    }
+  }
+
+  boolean canTrade(Player player, org.bukkit.entity.Entity trader) {
+    Plugin wg = Bukkit.getPluginManager().getPlugin("WorldGuard");
+    if (!guard || wg == null) return true;
+    if (!wg.isEnabled()) return false;
+    try {
+      Object query = wg.getClass().getMethod("createProtectionQuery").invoke(wg);
+      return Boolean.TRUE.equals(query.getClass()
+          .getMethod("testEntityInteract", Object.class, org.bukkit.entity.Entity.class)
+          .invoke(query, player, trader));
+    } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+      return false;
     }
   }
 

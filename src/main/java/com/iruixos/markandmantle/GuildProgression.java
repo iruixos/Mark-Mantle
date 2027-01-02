@@ -963,6 +963,8 @@ final class GuildProgression implements Listener {
   }
 
   void claimMilestone(Player p, String id, DeliveryJournal deliveries) throws IOException {
+    if (!GuildAccess.canTransact(p))
+      throw new IllegalArgumentException("You cannot claim a milestone right now.");
     Milestone m = milestone(id);
     if (claimed(p, m)) throw new IllegalArgumentException("You already claimed " + m.name);
     String kind = "milestone-" + m.id;

@@ -194,7 +194,8 @@ public final class LedgerCheck {
             player = stub(Player.class, (m, args) -> switch (m) {
                 case "getUniqueId" -> id;
                 case "getName" -> name;
-                case "isOnline" -> true;
+                case "isOnline", "canSee" -> true;
+                case "getGameMode" -> org.bukkit.GameMode.SURVIVAL;
                 case "isDead" -> false;
                 case "hasPermission" -> permitted && args[0].equals("markandmantle.use");
                 case "getWorld" -> world.world;
@@ -624,6 +625,7 @@ public final class LedgerCheck {
     private void adminLookup() {
         var admin = stub(Player.class, (m, args) -> switch(m) {
             case "hasPermission" -> args[0].equals("markandmantle.admin");
+            case "isOnline", "canSee" -> true;
             case "sendMessage" -> {leader.messages.add(plain((Component)args[0]));yield null;}
             default -> unexpected(m);
         });

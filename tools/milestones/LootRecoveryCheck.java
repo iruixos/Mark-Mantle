@@ -106,6 +106,7 @@ final class LootRecoveryCheck {
         var messages = new ArrayList<Object>();
         Player player = stub(Player.class, (method,args) -> switch (method) {
             case "isOp" -> op;
+            case "hasPermission" -> op && MarkAndMantle.ADMIN_PERMISSION.equals(args[0]);
             case "sendMessage" -> messages.add(args[0]);
             default -> unexpected(method);
         });

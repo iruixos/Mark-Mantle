@@ -1,3 +1,9 @@
+# Mark & Mantle 1.2.3
+
+[Release notes](RELEASE-NOTES-1.2.3.md) · [Installation](INSTALL.md#updating-an-existing-server)
+
+Guild permissions, hidden player visibility, protected sites and validation of stored items and trader imports.
+
 # Mark & Mantle 1.2.2
 
 [Release notes](RELEASE-NOTES-1.2.2.md) · [Stonewatch floor plans](docs/GUILD_HALLS.md#stonewatch) · [Installation](INSTALL.md#updating-an-existing-server)

@@ -66,6 +66,7 @@ final class FixtureServer {
             case "getOnlinePlayers" -> players.values();
             case "isPrimaryThread" -> Thread.currentThread() == mainThread;
             case "getCurrentTick" -> tick;
+            case "getSpawnRadius" -> 0;
             case "getTPS" -> new double[]{tps, tps, tps};
             case "createBlockData" -> {
                 var material = (org.bukkit.Material) args[0];

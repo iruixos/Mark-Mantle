@@ -7,7 +7,7 @@ mvn -B -ntp clean verify
 python3 tools/verify-release.py
 ```
 
-The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.2.2.jar`.
+The verifier checks the version, README, artwork, release notes, plugin descriptor, Maven metadata, licence, packaged resources and Java class set. It can also run from an extracted source archive. A local build outputs `target/MarkAndMantle-1.2.3.jar`.
 
 ## Hall layouts
 
@@ -20,7 +20,7 @@ The `roof-lighting/check.py` command below also exercises all six stock layouts 
 Commit the reviewed changes on `main`. Then run the following commands.
 
 ```sh
-python3 tools/verify-release.py --tag release-1.2.2 --build
+python3 tools/verify-release.py --tag release-1.2.3 --build
 (cd target && sha256sum -c SHA256SUMS)
 ```
 

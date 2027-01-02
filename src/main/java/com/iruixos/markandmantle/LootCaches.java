@@ -352,7 +352,8 @@ final class LootCaches implements Listener {
             Set.copyOf(participants));
     BoundingBox box = footprint(cache);
     World world = cache.chest().getWorld();
-    if (plugin.hasProtectedBlocks(world, box) || protection.registeredRegion(world, box) != null)
+    if (!StructureProtection.automaticSite(plugin.getServer(), world, box)
+        || plugin.hasProtectedBlocks(world, box) || protection.registeredRegion(world, box) != null)
       return false;
     pendingPlacements.add(claim);
     boolean placed;
@@ -363,6 +364,7 @@ final class LootCaches implements Listener {
               && origin.distanceSquared(player.getLocation()) <= 100
               && plugin.gearAvailable(player, claim.hunt())
               && siteStillFree(cache)
+              && StructureProtection.automaticSite(plugin.getServer(), world, box)
               && !plugin.hasProtectedBlocks(world, box)
               && protection.registeredRegion(world, box) == null
               && write(cache, player, hunt, personal);
@@ -593,6 +595,7 @@ final class LootCaches implements Listener {
 
   private boolean free(Block block) {
     return block.getType().isAir()
+        && StructureProtection.automaticSite(plugin.getServer(), block.getWorld(), BoundingBox.of(block))
         && !protectedBlocks.containsKey(block)
         && block
             .getWorld()
@@ -859,6 +862,11 @@ final class LootCaches implements Listener {
   @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
   public void open(InventoryOpenEvent event) {
     Cache cache = cacheFor(event.getInventory());
+    if (cache != null && (!(event.getPlayer() instanceof Player viewer)
+        || !GuildAccess.canTransact(viewer))) {
+      event.setCancelled(true);
+      return;
+    }
     if (cache != null && !cache.permits(event.getPlayer().getUniqueId())) {
       event.setCancelled(true);
       event
@@ -878,7 +886,7 @@ final class LootCaches implements Listener {
             .runTask(
                 plugin,
                 () -> {
-                  if (!player.isOnline()
+                  if (!GuildAccess.canTransact(player)
                       || !player.getWorld().equals(cache.chest().getWorld())
                       || player.getLocation().distanceSquared(cache.chest().getLocation()) > 100)
                     return;

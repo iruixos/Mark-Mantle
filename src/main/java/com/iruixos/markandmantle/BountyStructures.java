@@ -455,7 +455,7 @@ final class BountyStructures implements org.bukkit.event.Listener {
     if (debugConsole) plugin.getLogger().info(line);
     if (debugOperators)
       for (var player : Bukkit.getOnlinePlayers()) {
-        if (player.isOp())
+        if (player.isOp() && player.hasPermission(MarkAndMantle.ADMIN_PERMISSION))
           player.sendMessage(
               net.kyori.adventure.text.Component.text(
                   line, net.kyori.adventure.text.format.NamedTextColor.YELLOW));

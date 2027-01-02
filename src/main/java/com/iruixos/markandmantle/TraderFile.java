@@ -73,7 +73,7 @@ final class TraderFile {
     var ids = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
     for (var pair : mapping(top.get("wares")).entrySet()) {
       String id = pair.getKey();
-      if (!id.matches("[A-Za-z0-9_-]+") || !ids.add(id))
+      if (!id.matches("[A-Za-z0-9_-]{1,128}") || !ids.add(id))
         throw new IllegalArgumentException("Invalid or duplicate trader ID.");
       if (records.size() >= 512)
         throw new IllegalArgumentException("At most 512 active offers can be imported.");
@@ -82,7 +82,7 @@ final class TraderFile {
         throw new IllegalArgumentException(
             id + " requires exactly item and price. Rocket flight plans must stay in comments.");
       String item = scalar(fields.get("item"), Tag.STR);
-      if (item.isBlank() || item.length() > 1024 || item.contains("\n"))
+      if (item.isBlank() || item.length() > 1024 || item.chars().anyMatch(Character::isISOControl))
         throw new IllegalArgumentException("Invalid item in " + id);
       Node amount = fields.get("price");
       Object value;

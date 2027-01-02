@@ -333,7 +333,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     // wandering under the new balcony must not indefinitely block its own upgrade.
     hallGuards = new HallGuards(data, this::servingHall);
     hallGuards.start(this);
-    guildTraders = new GuildTraders(data, this::editableHall, GuildTraderShop.load(this));
+    guildTraders = new GuildTraders(data, this::servingHall, GuildTraderShop.load(this),
+        bountyStructures.protection());
     guildTraders.start(this);
     traderEditor = new TraderEditor(this, guildTraders);
     getServer().getScheduler().runTaskTimer(this, traderEditor::tick, 5, 5);
@@ -1158,7 +1159,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     }
     if (args[0].equalsIgnoreCase("rewardchest")) {
       Player target = onlinePlayer(args[1]);
-      if (target == null || !target.isOnline()) {
+      if (!GuildAccess.visible(sender, target)) {
         error(sender, "The hunter must be online. Use their exact name or UUID.");
         return;
       }
@@ -1415,7 +1416,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   }
 
   private void warnOperatorAboutLoot(Player player) {
-    if (lootRecoveryWarning != null && player.isOp()) {
+    if (lootRecoveryWarning != null && player.isOp() && player.hasPermission(ADMIN_PERMISSION)) {
       player.sendMessage(
           Component.text("[Mark & Mantle] " + lootRecoveryWarning, NamedTextColor.YELLOW));
     }
@@ -1514,14 +1515,16 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           switch (args[0].toLowerCase(Locale.ROOT)) {
             case "trader" ->
                 TraderEditor.allowed(sender) && args.length == 2 ? TraderEditor.ACTIONS : List.of();
-            case "bounty" -> bountyChoices(canHunt, admin, args);
+            case "bounty" -> bountyChoices(sender, canHunt, admin, args);
             case "party" ->
                 !canHunt
                     ? List.of()
                     : args.length == 2
                         ? List.of("menu", "status", "invite", "leave", "disband")
                         : args.length == 3 && args[1].equalsIgnoreCase("invite")
-                            ? Bukkit.getOnlinePlayers().stream().map(Player::getName).toList()
+                            ? Bukkit.getOnlinePlayers().stream()
+                                .filter(target -> target != sender && GuildAccess.mutual((Player) sender, target))
+                                .map(Player::getName).toList()
                             : List.of();
             case "guildhall" -> {
               if (builder && args.length == 3 && args[1].equalsIgnoreCase("maintenance")) {
@@ -1532,7 +1535,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
               if (builder && args.length == 2) options.add("maintenance");
               yield options;
             }
-            case "bountycooldown" -> admin ? cooldownChoices(args) : List.of();
+            case "bountycooldown" -> admin ? cooldownChoices(sender, args) : List.of();
             case "rank" ->
                 !admin
                     ? List.of()
@@ -1569,7 +1572,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         .toList();
   }
 
-  private List<String> bountyChoices(boolean canHunt, boolean admin, String[] args) {
+  private List<String> bountyChoices(CommandSender sender, boolean canHunt, boolean admin, String[] args) {
     if (args.length == 2) {
       List<String> choices = new ArrayList<>();
       if (canHunt) choices.addAll(List.of("status", "forfeit", "abandon", "claim", "board"));
@@ -1582,15 +1585,15 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       if (args.length == 4) return List.of("D", "C", "B", "A", "S", "all");
     }
     if (admin && args.length == 3 && args[1].equalsIgnoreCase("rewardchest"))
-      return Bukkit.getOnlinePlayers().stream().map(Player::getName).sorted().toList();
+      return GuildAccess.onlineNames(sender).sorted().toList();
     if (admin
         && args.length == 3
         && (args[1].equalsIgnoreCase("recover") || args[1].equalsIgnoreCase("inspect")))
       return java.util.stream.Stream.concat(
-              Bukkit.getOnlinePlayers().stream().map(Player::getName),
+              GuildAccess.onlineNames(sender),
               // Tab completion runs on the server thread. Never load a player file per hunt.
               data.hunts.keySet().stream()
-                  .filter(id -> Bukkit.getPlayer(id) == null)
+                  .filter(id -> !GuildAccess.visible(sender, Bukkit.getPlayer(id)))
                   .map(
                       id -> {
                         var name = recentPlayerNames.get(id);
@@ -1707,7 +1710,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         .toList();
   }
 
-  private static List<String> cooldownChoices(String[] args) {
+  private static List<String> cooldownChoices(CommandSender sender, String[] args) {
     if (args.length == 2) {
       return List.of("reset");
     }
@@ -1715,7 +1718,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       return List.of();
     }
     return switch (args.length) {
-      case 3 -> Bukkit.getOnlinePlayers().stream().map(Player::getName).sorted().toList();
+      case 3 -> GuildAccess.onlineNames(sender).sorted().toList();
       case 4 -> List.of("D", "C", "B", "A", "S", "all");
       default -> List.of();
     };
@@ -2006,7 +2009,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     hallWork.submit(
         world,
         () ->
-            Bukkit.getWorld(hall.world()) == world
+            GuildAccess.canManage(sender) && Bukkit.getWorld(hall.world()) == world
                 && data.halls.get(id) == hall
                 && pendingHalls.get(id) == pending
                 && !activeHallWrites.contains(id),
@@ -2017,7 +2020,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                 work,
                 () -> {
                   if (movingBoards(hall, pending)) {
-                    moveBoards(world, hall, pending, work, true);
+                    moveBoards(world, hall, pending, work, true, sender);
                   } else {
                     var area = HallUpgrade.bounds(hall);
                     work.step(() -> expansionSite(world, hall, area));
@@ -2081,7 +2084,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         () -> {
           if (Bukkit.getWorld(hall.world()) != world
               || pendingHalls.get(id) != intent
-              || intent == null && data.halls.get(id) != hall) return false;
+              || intent == null && (data.halls.get(id) != hall || !GuildAccess.canManage(sender))) return false;
           acquired[0] = activeHallWrites.add(id);
           return acquired[0];
         },
@@ -2198,7 +2201,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
 
   // An interior change must not invoke the terrain survey, border checks or
   // exterior fitting repair. The terrain archive is retained byte for byte.
-  private void moveBoards(World world, Hall hall, HallJournal pending, HallWork work, boolean scan)
+  private void moveBoards(World world, Hall hall, HallJournal pending, HallWork work, boolean scan,
+      CommandSender sender)
       throws IOException {
     var saved = HallRemoval.load(blockRecord(hall), hall, true, work);
     if (saved.structureVersion() != hall.structureVersion()
@@ -2244,7 +2248,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           work.step(check);
           if (scan) return;
           if (pending == null)
-            beginHall(new HallJournal(hall, HallJournal.Action.MOVE_BOARDS), work);
+            beginHall(new HallJournal(hall, HallJournal.Action.MOVE_BOARDS), work, sender);
           work.step(
               () -> {
                 check.run();
@@ -2276,12 +2280,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       // The world and registry were committed before shutdown. Never repeat a completed build.
       HallRemoval.verifyRecord(file, next);
     } else if (moving) {
-      moveBoards(world, hall, pending, work, false);
+      moveBoards(world, hall, pending, work, false, sender);
     } else {
       var area = HallUpgrade.bounds(hall);
       HallWork.Action site = () -> expansionSite(world, hall, area);
       work.step(site);
-      work.atSite(world, area, () -> applyExpansion(world, hall, pending, original, work, site));
+      work.atSite(world, area, () -> applyExpansion(world, hall, pending, original, work, site, sender));
     }
     finishHall(next, work);
     work.step(
@@ -2315,7 +2319,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       HallJournal pending,
       HallRemoval.Record original,
       HallWork work,
-      HallWork.Action site)
+      HallWork.Action site,
+      CommandSender sender)
       throws IOException {
     work.step(site);
     HallUpgrade plan = HallUpgrade.plan(world, hall, original, work);
@@ -2329,7 +2334,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           if (hallGuards != null) hallGuards.retire(hall.id());
           guard.run();
         });
-    if (pending == null) beginHall(new HallJournal(hall, HallJournal.Action.UPGRADE), work);
+    if (pending == null) beginHall(new HallJournal(hall, HallJournal.Action.UPGRADE), work, sender);
     if (original.structureVersion() != plan.next.structureVersion())
       HallRemoval.extend(blockRecord(hall), hall, plan.record);
     plan.check(world, work, false);
@@ -2351,9 +2356,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
         });
   }
 
-  private void beginHall(HallJournal journal, HallWork work) throws IOException {
+  // Authorize on the main thread just before the first durable intent. Once persisted,
+  // transaction recovery must still run after the original administrator disconnects.
+  private void beginHall(HallJournal journal, HallWork work, CommandSender sender) throws IOException {
     work.step(
         () -> {
+          if (!GuildAccess.canManage(sender)) throw new IOException("Hall administration access changed.");
           if (!unreadableHallJournals.isEmpty())
             throw new IOException("Repair the unreadable hall journal first.");
         });
@@ -2557,10 +2565,12 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
             () -> true,
             work -> {
               if (suspendedUpgrade) {
+                if (!work.main(() -> GuildAccess.canManage(sender)))
+                  throw new IOException("Hall administration access changed.");
                 journal.publish(hallJournalFile(hall));
                 work.step(() -> pendingHalls.put(hall.id(), journal));
               } else {
-                beginHall(journal, work);
+                beginHall(journal, work, sender);
               }
             },
             failure ->
@@ -2950,6 +2960,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
           HallWork.Action guard =
               () -> {
                 if (previews.get(player.getUniqueId()) != preview
+                    || preview.until() <= System.currentTimeMillis()
                     || !player.isOnline()
                     || player.getWorld() != site.world()
                     || !player.hasPermission(ADMIN_PERMISSION))
@@ -2966,7 +2977,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
                       "The site changed after previewing. Preview it again.");
                 validateHallSite(site, current, null);
               });
-          beginHall(new HallJournal(hall, HallJournal.Action.DISCARD_UNREGISTERED), work);
+          beginHall(new HallJournal(hall, HallJournal.Action.DISCARD_UNREGISTERED), work, player);
           placeHall(player, site.world(), current, work);
         },
         failure -> {
@@ -3891,7 +3902,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
       String who = "You";
       if (!completed.equals(id)) {
         Player member = Bukkit.getPlayer(completed);
-        who = member == null ? "A party member" : member.getName();
+        who = GuildAccess.visible(player, member) ? member.getName() : "A party member";
       }
       return who
           + " already completed "
@@ -3901,9 +3912,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     Rank rank = offer.station().rank();
     for (UUID member : data.roster(id)) {
       Player p = Bukkit.getPlayer(member);
-      if (p == null
-          || !p.hasPermission(USE_PERMISSION)
-          || p.isDead()
+      if (!GuildAccess.mutual(player, p)
+          || !GuildAccess.canTransact(p)
           || !p.getWorld().equals(player.getWorld())
           || p.getLocation().distanceSquared(player.getLocation()) > 32 * 32)
         return "Every party member must be online and within 32 blocks.";
@@ -4170,7 +4180,7 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
     if (current == null
         || !current.complete()
         || !current.id().equals(hunt.id())
-        || (guildWrites != null && !player.isOnline())) {
+        || !GuildAccess.canTransact(player)) {
       claiming.remove(owner);
       return;
     }
@@ -4272,8 +4282,8 @@ public final class MarkAndMantle extends JavaPlugin implements Listener {
   boolean redeemGear(Player player, UUID owner, String huntId) {
     // Public chests and claim slips bypass the command dispatcher. Respect explicit denials there
     // too.
-    if (!player.hasPermission(USE_PERMISSION)) {
-      error(player, "You do not have permission to claim guild equipment.");
+    if (!GuildAccess.canTransact(player)) {
+      error(player, "You cannot claim guild equipment right now.");
       return false;
     }
     Hunt hunt = data.hunts.get(owner);

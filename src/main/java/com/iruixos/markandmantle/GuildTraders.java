@@ -41,6 +41,7 @@ final class GuildTraders implements Listener {
   private final Set<String> refreshing = new HashSet<>();
   private final GuildData data;
   private final Predicate<Hall> active;
+  private final StructureProtection protection;
   private GuildTraderShop shop;
   private boolean stopped;
 
@@ -48,8 +49,10 @@ final class GuildTraders implements Listener {
     shop = replacement;
   }
 
-  GuildTraders(GuildData data, Predicate<Hall> active, GuildTraderShop shop) {
+  GuildTraders(GuildData data, Predicate<Hall> active, GuildTraderShop shop,
+      StructureProtection protection) {
     this.data = data;
+    this.protection = protection;
     this.active = active;
     this.shop = shop;
   }
@@ -211,11 +214,13 @@ final class GuildTraders implements Listener {
         && post != null
         && trader.equals(post.npc)
         && trader.isValid()
+        && GuildAccess.canTransact(player)
         && player.getWorld().equals(trader.getWorld())
-        && player.getLocation().distanceSquared(trader.getLocation()) <= 64;
+        && player.getLocation().distanceSquared(trader.getLocation()) <= 64
+        && protection.canTrade(player, trader);
   }
 
-  @EventHandler(ignoreCancelled = true)
+  @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
   public void interact(PlayerInteractEntityEvent event) {
     Entity target = event.getRightClicked();
     if (!isTrader(target)) return;

@@ -21,9 +21,11 @@
 
 Pick up a contract at one of six guild halls and follow your map to a lone mark or a pack. Hunt solo or invite friends, earn promotions from D to S and record your kills in the guild journal. The 348 contracts include A-rank camps and S-rank watchtowers. Back at the hall, trade with the Guild Trader, recycle spare gear and claim milestone rewards.
 
-**Mark & Mantle 1.2.2** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
+**Mark & Mantle 1.2.3** on `main` runs on **Paper 26.4.1** with **Java 25**. Tested on build 88 beta. Players can join with a vanilla **Minecraft Java Edition 26.4.1** client.
 
-[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Rewards](docs/BOUNTY_REWARDS.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.2.2.md)
+[Published downloads](https://github.com/iruixos/Mark-Mantle/releases) · [Installation](INSTALL.md) · [First bounty](#your-first-bounty) · [Bounty balance](docs/BOUNTY_BALANCE.md) · [Rewards](docs/BOUNTY_REWARDS.md) · [Commands](#commands-and-permissions) · [Release notes](RELEASE-NOTES-1.2.3.md)
+
+**Security update.** Guild menus check player access again before a transaction. Invitations require both players to be able to see each other. Operators need `markandmantle.admin` to receive staff notices.
 
 **Stonewatch’s bounty books now lead you up through the hall.** Start with D and C in the stone bays beside the trader. Find B in the library corner, A by the front window at the foot of the loft stairs and S between the two map tables upstairs. [See the floor plans and in-game views](docs/GUILD_HALLS.md#stonewatch).
 
@@ -167,7 +169,7 @@ You can leave a deposit, disconnect or use another hall while a station holds so
 
 ## Requirements and installation
 
-This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.2.2.jar.sig` beside `MarkAndMantle-1.2.2.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
+This release includes a detached Ed25519 signature. For a manual install, keep `MarkAndMantle-1.2.3.jar.sig` beside `MarkAndMantle-1.2.3.jar` in `plugins/` for VanillaPlusSuite’s verified plugin list. [iruixos Courier](https://github.com/iruixos/Courier) verifies and retains the signature when it stages an update.
 
 The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed, guild construction respects private death chests. Halls, bounty sites and guild reward chests check their footprints before editing, and companion plugins can see the same reservations through the guild protection API.
 
@@ -176,7 +178,7 @@ The standalone JAR includes all six halls. With VanillaPlusSuite 1.6.0 installed
 - Use a POSIX server filesystem that supports hard links, atomic file replacement and directory syncing for the guild data. Native Windows server storage is unsupported. This requirement applies to the Paper host. Players can join from Windows.
 
 1. Stop the server. On an upgrade, back up worlds, player data, plugin data and protection databases together. Include the Mark & Mantle journals, pending rewards and hall restoration records.
-2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.2.2.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
+2. Check the [permission migration](INSTALL.md#permissions). Put `MarkAndMantle-1.2.3.jar` in `plugins/`. Replace the previous MarkAndMantle JAR and keep `plugins/MarkAndMantle/` and the current CoreProtect database.
 3. Start Paper and check its startup log for MarkAndMantle and the detected protection integrations. On a fresh server, place a guild hall using the commands below.
 
 **Upgrading from BountyGuild.** Remove the old BountyGuild JAR before startup. If only `plugins/BountyGuild/` exists, Mark & Mantle migrates it automatically. If both data folders exist, startup stops so the operator can reconcile the saved data. Update custom grants and denials as described under [commands and permissions](#commands-and-permissions). For optional companion compatibility and the rollback procedure, see the [installation guide](INSTALL.md).
@@ -413,6 +415,6 @@ mvn clean verify
 python3 tools/verify-release.py
 ```
 
-Install `target/MarkAndMantle-1.2.2.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.2.2 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
+Install `target/MarkAndMantle-1.2.3.jar` on the server. To reproduce the release from a clean `main` checkout, run `python3 tools/verify-release.py --tag release-1.2.3 --build`. This builds the exact Git source archive locally. See [build and regression checks](tools/README.md) for the optional integrations.
 
 Maintained by **iruixos** · [MIT licence](LICENSE) · [Release history](RELEASE_NOTES.md)

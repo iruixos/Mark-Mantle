@@ -162,6 +162,7 @@ final class BoardWorld {
                         ? banners && ((Material) args[0]).name().endsWith("_BANNER") : unexpected(method));
             }
             case "getConsoleSender" -> console;
+            case "getSpawnRadius" -> 0;
             case "getWorld" -> world;
             case "getScheduler" -> scheduler;
             case "getPluginManager" -> stub(org.bukkit.plugin.PluginManager.class, (method,args) -> switch (method) {

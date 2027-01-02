@@ -111,6 +111,10 @@ public final class DeliveryCheck {
             default -> throw new AssertionError(name);
         });
         final Player player = proxy(Player.class,(name,args) -> switch(name) {
+            case "isOnline" -> true;
+            case "hasPermission" -> MarkAndMantle.USE_PERMISSION.equals(args[0]);
+            case "isDead" -> false;
+            case "getGameMode" -> org.bukkit.GameMode.SURVIVAL;
             case "getPersistentDataContainer" -> pdc;
             case "getInventory" -> inventory;
             case "getUniqueId" -> id();

@@ -43,7 +43,9 @@ final class SearchCheck {
         var player = stub(Player.class, (name, args) -> switch (name) {
             case "getUniqueId" -> id;
             case "getName" -> id.toString();
-            case "hasPermission", "isOnline" -> true;
+            case "hasPermission", "isOnline", "canSee" -> true;
+            case "isDead" -> false;
+            case "getGameMode" -> org.bukkit.GameMode.SURVIVAL;
             case "sendMessage" -> {
                 if (args[0] instanceof Component message) {
                     for (var child : message.children()) {

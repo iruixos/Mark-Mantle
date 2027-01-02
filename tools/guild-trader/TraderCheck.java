@@ -156,6 +156,7 @@ public class TraderCheck {
                 && "op".equals(nodes.getString(MarkAndMantle.ADMIN_PERMISSION + "/default"))
                 && "op".equals(nodes.getString(HallProtection.BYPASS + "/default")), "permission defaults");
         var delegate = mock(Player.class);
+        when(delegate.isOnline()).thenReturn(true);
         when(delegate.hasPermission("markandmantle.use")).thenReturn(true);
         when(delegate.hasPermission("markandmantle.hall.bypass")).thenReturn(true);
         check(!TraderEditor.allowed(delegate), "guild use and maintenance do not grant editor access");
@@ -655,7 +656,9 @@ public class TraderCheck {
             return npc;
         }).when(world).spawn(any(Location.class), eq(WanderingTrader.class), org.mockito.ArgumentMatchers.<Consumer<WanderingTrader>>any());
         var shop = GuildTraderShop.load(plugin);
-        var traders = new GuildTraders(guild, h -> true, shop);
+        var guard = mock(StructureProtection.class);
+        when(guard.canTrade(any(), any())).thenReturn(true);
+        var traders = new GuildTraders(guild, h -> true, shop, guard);
         traders.refresh(); traders.refresh();
         check(spawned.size() == 1, "one trader in reloaded hall");
         var npc = spawned.getFirst();
@@ -671,6 +674,11 @@ public class TraderCheck {
         var interaction = new PlayerInteractEntityEvent(player, npc, EquipmentSlot.HAND);
         traders.interact(interaction);
         check(interaction.isCancelled() && top.getHolder() instanceof GuildInventory, "chest opens from trader");
+        when(guard.canTrade(player, npc)).thenReturn(false);
+        click(11);
+        check(top.getHolder() == null, "protection changes close the open shop");
+        when(guard.canTrade(player, npc)).thenReturn(true);
+        traders.interact(new PlayerInteractEntityEvent(player, npc, EquipmentSlot.HAND));
         click(11); click(0); click(11);
         verify(world).playSound(npc, Sound.ENTITY_WANDERING_TRADER_NO, SoundCategory.NEUTRAL, .9f, 1f);
         click(0);
@@ -693,7 +701,7 @@ public class TraderCheck {
         check(!spawned.getLast().isValid() && spawned.size() == 2, "unloaded hall");
         loaded.set(true); traders.refresh(); traders.stop();
         check(spawned.size() == 3 && !spawned.getLast().isValid(), "reload and disable");
-        var next = new GuildTraders(guild, h -> true, shop);
+        var next = new GuildTraders(guild, h -> true, shop, guard);
         next.refresh();
         guild.halls.clear(); next.refresh();
         check(spawned.size() == 4 && !spawned.getLast().isValid(), "restart and hall removal");
@@ -754,7 +762,9 @@ public class TraderCheck {
         var residents = new ArrayList<WanderingTrader>();
         var natural = resident(residents, home.clone().add(0, 0, 2), null);
         var foreign = resident(residents, home.clone().add(2, 0, 0), "other-hall");
-        var traders = new GuildTraders(data, h -> true, shop);
+        var site = mock(StructureProtection.class);
+        when(site.canTrade(any(), any())).thenReturn(true);
+        var traders = new GuildTraders(data, h -> true, shop, site);
         var spawns = new AtomicInteger();
         var rejectNext = new AtomicBoolean(false);
         var stopNext = new AtomicBoolean(false);
@@ -832,6 +842,11 @@ public class TraderCheck {
             BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup())
                     .forEach(DataComponentInitializers.PendingComponents::apply);
             var test = new TraderCheck();
+            var items = List.of(stack(Material.DIAMOND_HELMET, 1), stack(Material.IRON_AXE, 1));
+            var deposit = ItemStack.serializeItemsAsBytes(items);
+            StoredItemData.checkDeposits(deposit);
+            check(Arrays.asList(ItemStack.deserializeItemsFromBytes(deposit)).equals(items), "native deposit round-trip");
+            out.println("PASS Paper item frame checks and native deposit round-trip");
             test.permissions(); out.println("PASS permission names, defaults and delegated editor access");
             test.payments(); out.println("PASS 3,276 tender combinations, full inventories, change, equipment and 21,312 emerald ceiling");
             test.shop(); out.println("PASS native chest prices, cancel, confirm, repeat clicks, pagination, YAML validation and stale quotes");
